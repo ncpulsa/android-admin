@@ -305,3 +305,9 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Pemeriksaan ini dilakukan dengan membaca source backend. Tidak ada endpoint yang dipanggil ke produksi selama audit.
 
 - Menu **Testing Live** pada APK hanya mengambil `GET /api/admin/test-transactions/options` dan memanggil `POST /api/admin/test-transactions/preview` untuk menghitung simulasi. Endpoint backend `POST /submit` adalah jalur berbeda yang memotong saldo dan membuat transaksi; endpoint itu tidak dipanggil atau dihubungkan ke tombol APK. Tetap perlakukan preview sebagai request server, bukan operasi lokal murni.
+
+## Privacy display audit — 22 December 2026
+- Wallet and commission list screens mask member email and phone values before display. Search still runs against server-side values; only presentation is masked.
+- The wallet endpoint supports `search`, `limit`, and `offset`; commission list supports `limit` and returns `items`, `exchanges`, `resellers`, `summary`, `commission_settings`, and minimum thresholds.
+- Menu review: all declared menu labels have either a dedicated screen route or an intentional preview fallback. Permission policy covers each item; privileged configuration/administration entries are Super Admin only. Server authorization remains authoritative.
+- No production API request, build, or device test was performed during this audit.
