@@ -280,6 +280,34 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         execute("/api/customer-service/number", "PUT", JSONObject().put("whatsapp_number", number).toString(), true).close()
     }
 
+    fun updateWhatsAppGatewayConfig(url:String,secret:String):JSONObject {
+        require(url.startsWith("https://") && url.length <= 2048 && (secret.isBlank() || secret.length in 32..512))
+        val body=JSONObject().put("gateway_url",url.trim())
+        if(secret.isNotBlank()) body.put("gateway_secret",secret)
+        val response=execute("/api/whatsapp/config","PUT",body.toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun testWhatsAppGateway():JSONObject {
+        val response=execute("/api/whatsapp/test","POST","{}",true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun whatsappGatewayRuntimeStatus():JSONObject {
+        val response=execute("/api/whatsapp/status","GET",authenticated=true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun connectWhatsAppGateway():JSONObject {
+        val response=execute("/api/whatsapp/connect","POST","{}",true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun disconnectWhatsAppGateway():JSONObject {
+        val response=execute("/api/whatsapp/disconnect","POST","{}",true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun customerServiceNumber(): JSONObject {
         val response = execute("/api/customer-service/number", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
