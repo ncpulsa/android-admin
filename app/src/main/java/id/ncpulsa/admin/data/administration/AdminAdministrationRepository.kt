@@ -1,0 +1,49 @@
+package id.ncpulsa.admin.data.administration
+
+import android.content.Context
+import id.ncpulsa.admin.data.auth.AdminSessionStore
+import id.ncpulsa.admin.data.network.AdminApiClient
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+internal class AdminAdministrationRepository(context: Context) {
+    private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
+
+    suspend fun driveStatus(): DriveAdminStatus = withContext(Dispatchers.IO) {
+        val config = api.googleDriveConfig()
+        val status = api.googleDriveStatus()
+        DriveAdminStatus(
+            config.optBoolean("configured"), status.optBoolean("connected"),
+            config.optString("client_id"), config.optBoolean("secret_saved"),
+            status.optString("google_email", config.optString("google_email")),
+            status.optString("message", "Status Google Drive belum tersedia.")
+        )
+    }
+
+    suspend fun admins(): Pair<List<ManagedAdmin>, List<AdminRole>> = withContext(Dispatchers.IO) {
+        val json = api.adminManagement()
+        val admins = json.optJSONArray("admins")?.let { rows -> (0 until rows.length()).mapNotNull { i ->
+            val r=rows.optJSONObject(i) ?: return@mapNotNull null
+            ManagedAdmin(r.optString("id"),r.optString("username"),r.optString("display_name"),
+                r.optString("email"),r.optString("status"),r.optString("role_id"),
+                r.optString("role_name"),r.optString("last_login_at"))
+        } }.orEmpty()
+        val roles = json.optJSONArray("roles")?.let { rows -> (0 until rows.length()).mapNotNull { i ->
+            val r=rows.optJSONObject(i) ?: return@mapNotNull null
+            AdminRole(r.optString("id"),r.optString("name"),r.optString("description"))
+        } }.orEmpty()
+        admins to roles
+    }
+
+    suspend fun deletionRequests(status: String): List<AccountDeletionRequest> = withContext(Dispatchers.IO) {
+        val rows=api.accountDeletionRequests(status).optJSONArray("items")
+        rows?.let { arr -> (0 until arr.length()).mapNotNull { i ->
+            val r=arr.optJSONObject(i) ?: return@mapNotNull null
+            AccountDeletionRequest(r.optString("id"),r.optString("user_id"),r.optString("username"),
+                r.optString("name"),r.optString("email"),r.optString("phone"),r.optString("reason"),
+                r.optString("status"),r.optString("admin_note"),r.optString("requested_at"),
+                r.optString("reviewed_at"),r.optString("completed_at"),r.optLong("wallet_balance"),
+                r.optLong("commission_balance"))
+        } }.orEmpty()
+    }
+}
