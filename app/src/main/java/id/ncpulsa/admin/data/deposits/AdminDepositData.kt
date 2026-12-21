@@ -1,3 +1,5 @@
+import android.graphics.Bitmap
+
 package id.ncpulsa.admin.data.deposits
 
 internal data class AdminDepositData(
@@ -13,3 +15,5 @@ internal data class AdminDepositsPage(
     val items: List<AdminDepositData>, val summary: AdminDepositSummary,
     val limit: Int, val offset: Int
 )
+
+internal data class DepositProofPreview(val bitmap: Bitmap, val mimeType: String)
