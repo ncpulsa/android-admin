@@ -28,9 +28,9 @@ fun DashboardDigiflazzCard() {
                 Column(Modifier.weight(1f)) {
                     Text("Saldo Digiflazz", color = Muted, fontSize = 12.sp)
                     Text("Rp —", color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text("Belum diperbarui dari server", color = Muted, fontSize = 11.sp)
+                    Text("Integrasi saldo provider belum diaktifkan", color = Muted, fontSize = 11.sp)
                 }
-                OutlinedButton(onClick = { }, shape = RoundedCornerShape(10.dp)) {
+                OutlinedButton(onClick = { }, enabled = false, shape = RoundedCornerShape(10.dp)) {
                     Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                     Text("Refresh")
