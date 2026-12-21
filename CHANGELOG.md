@@ -1,3 +1,10 @@
+## 2026-12-22 — transparansi efek samping endpoint
+
+- Menjelaskan pada layar Deposit bahwa backend otomatis mengubah deposit kedaluwarsa menjadi expired saat daftar dimuat.
+- Mengubah keterangan Google Drive agar jelas bahwa pemeriksaan status menghubungi Google.
+- Mendokumentasikan bahwa pemeriksaan Drive dapat memperbarui refresh token terenkripsi ketika token diperbarui oleh Google.
+- Audit dilakukan melalui source code; tidak ada pemanggilan API produksi.
+
 
 ## 2026-12-22 — layar status operasional
 
