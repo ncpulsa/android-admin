@@ -23,9 +23,10 @@ import id.ncpulsa.admin.data.transactions.AdminTransactionsPage
 import id.ncpulsa.admin.data.transactions.AdminTransactionsRepository
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import java.util.Locale
-import java.util.TimeZone
 
 @Composable
 internal fun TransactionsScreen(modifier: Modifier = Modifier) {
@@ -151,7 +152,7 @@ private fun formatRupiah(value: Long): String =
     "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(value)
 
 private fun formatWib(value: String): String = runCatching {
-    val input = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
-    val output = SimpleDateFormat("dd MMM yyyy, HH:mm 'WIB'", Locale("id", "ID")).apply { timeZone = TimeZone.getTimeZone("Asia/Jakarta") }
-    output.format(input.parse(value) ?: return@runCatching value)
+    DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm 'WIB'", Locale("id", "ID"))
+        .withZone(ZoneId.of("Asia/Jakarta"))
+        .format(Instant.parse(value))
 }.getOrDefault(value)
