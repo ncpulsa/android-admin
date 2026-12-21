@@ -18,8 +18,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-internal fun LoginPreviewScreen(onPreview: () -> Unit) {
-    var email by remember { mutableStateOf("") }
+internal fun LoginPreviewScreen(
+    onLogin: (String, String) -> Unit,
+    isLoading: Boolean,
+    errorMessage: String?
+) {
+    var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
     Column(
@@ -38,34 +42,45 @@ internal fun LoginPreviewScreen(onPreview: () -> Unit) {
         Spacer(Modifier.height(34.dp))
         Text("Masuk ke akun admin", fontSize = 21.sp, fontWeight = FontWeight.SemiBold, color = Ink)
         Spacer(Modifier.height(8.dp))
-        Text("Gunakan akun admin NcPulsa yang sudah terdaftar.", color = Muted, fontSize = 14.sp)
+        Text("Gunakan username atau email admin NcPulsa.", color = Muted, fontSize = 14.sp)
         Spacer(Modifier.height(24.dp))
         OutlinedTextField(
-            value = email, onValueChange = { email = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Email admin") },
-            singleLine = true,
+            value = username, onValueChange = { username = it },
+            modifier = Modifier.fillMaxWidth(), label = { Text("Username atau email") },
+            singleLine = true, enabled = !isLoading,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             shape = RoundedCornerShape(12.dp)
         )
         Spacer(Modifier.height(14.dp))
         OutlinedTextField(
             value = password, onValueChange = { password = it },
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text("Password") },
-            singleLine = true,
+            modifier = Modifier.fillMaxWidth(), label = { Text("Password") },
+            singleLine = true, enabled = !isLoading,
             visualTransformation = PasswordVisualTransformation(),
             shape = RoundedCornerShape(12.dp)
         )
+        if (!errorMessage.isNullOrBlank()) {
+            Spacer(Modifier.height(12.dp))
+            Text(errorMessage, color = MaterialTheme.colorScheme.error, fontSize = 13.sp)
+        }
         Spacer(Modifier.height(22.dp))
         Button(
-            onClick = onPreview,
+            onClick = { onLogin(username.trim(), password) },
+            enabled = !isLoading && username.isNotBlank() && password.isNotBlank(),
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(12.dp)
-        ) { Text("Lihat Pratinjau Desain", fontWeight = FontWeight.SemiBold) }
+        ) {
+            if (isLoading) {
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                Spacer(Modifier.width(10.dp))
+                Text("Menghubungkan...")
+            } else {
+                Text("Masuk", fontWeight = FontWeight.SemiBold)
+            }
+        }
         Spacer(Modifier.height(14.dp))
         Text(
-            "MODE DESAIN — tombol hanya membuka pratinjau. Login server belum diaktifkan.",
+            "Login menggunakan sesi admin NcPulsa. Notifikasi perangkat didaftarkan setelah login berhasil.",
             color = Muted, fontSize = 11.sp
         )
     }
