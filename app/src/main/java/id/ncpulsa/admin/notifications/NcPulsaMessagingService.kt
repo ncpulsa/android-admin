@@ -6,14 +6,19 @@ import android.content.Context
 import android.os.Build
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
+import id.ncpulsa.admin.data.auth.AdminAuthRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /** Receives operational FCM messages without exposing remote payload text in notifications. */
 internal class NcPulsaMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         FcmTokenStore.save(this, token)
-        // Registration is performed after an authenticated session is available.
-        // A token refresh while logged out is retained locally and never logged.
-        com.google.firebase.messaging.FirebaseMessaging.getInstance().token
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            AdminAuthRepository(this@NcPulsaMessagingService).registerCurrentDevice()
+        }
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
