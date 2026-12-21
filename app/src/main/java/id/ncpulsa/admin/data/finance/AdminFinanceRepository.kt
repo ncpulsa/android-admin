@@ -9,6 +9,12 @@ import org.json.JSONObject
 
 internal class AdminFinanceRepository(context:Context){
  private val api=AdminApiClient(AdminSessionStore(context.applicationContext))
+ suspend fun createBankAccount(bankName:String,accountName:String,accountNumber:String,active:Boolean) = withContext(Dispatchers.IO) {
+  api.createBankAccount(bankName,accountName,accountNumber,active)
+ }
+ suspend fun updateBankAccount(id:String,bankName:String,accountName:String,accountNumber:String,active:Boolean) = withContext(Dispatchers.IO) {
+  api.updateBankAccount(id,bankName,accountName,accountNumber,active)
+ }
  suspend fun bankAccounts():List<AdminBankAccount> = withContext(Dispatchers.IO){
   val rows=api.bankAccounts().optJSONArray("items")
   rows?.let{a->(0 until a.length()).mapNotNull{i->val r=a.optJSONObject(i)?:return@mapNotNull null
