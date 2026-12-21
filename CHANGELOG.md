@@ -24,3 +24,10 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Menetapkan aturan UI untuk status, konfirmasi aksi berisiko, masking data sensitif, pagination 10 data, waktu WIB, serta tidak ada auto-refresh.
 - Dokumen KTP/selfie tetap melalui Google Drive; tidak dipindahkan ke R2.
 - Tidak menjalankan build APK dan tidak melakukan deployment.
+## [0.1.0-design] - 2026-12-22 — spesifikasi interaksi dan komponen
+
+- Menambahkan `docs/INTERACTION-AND-COMPONENT-SPEC.md` berisi pola komponen bersama dan rincian interaksi untuk seluruh modul.
+- Merinci desain Pengguna, Verifikasi Identitas, Deposit, Live Chat, Produk/Harga, Transaksi/Testing Live, Rekening/Wallet, Provider, komunikasi, Admin, Audit Log, Hapus Akun, Promo, Laporan, dan Akun Demo.
+- Menegaskan bahwa navigasi pratinjau boleh berfungsi lokal, tetapi tidak boleh ada notifikasi sukses palsu, data operasional rekaan, atau aksi tulis yang tampak aktif tanpa API.
+- Integrasi harus dimulai dengan audit API read-only dan integrasi baca; aksi tulis menunggu persetujuan eksplisit.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, maupun konfigurasi Cloudflare. Tidak menjalankan build APK.
