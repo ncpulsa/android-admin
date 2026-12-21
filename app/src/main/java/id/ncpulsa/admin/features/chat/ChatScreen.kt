@@ -218,7 +218,7 @@ private fun ChatTicketRow(ticket: AdminChatTicket, onClick: () -> Unit) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(displayName, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1)
-                Text(formatChatTime(ticket.lastMessageAt.ifBlank { ticket.updatedAtFallback() }), color = Muted, fontSize = 10.sp)
+                Text(formatChatTime(ticket.lastMessageAt), color = Muted, fontSize = 10.sp)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(ticket.lastMessage.ifBlank { ticket.subject.ifBlank { "Mulai percakapan" } }, color = Muted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f))
@@ -358,4 +358,3 @@ private fun formatChatTime(value: String): String = runCatching {
         .withZone(ZoneId.of("Asia/Jakarta")).format(instant)
 }.getOrDefault(value)
 
-private fun AdminChatTicket.updatedAtFallback(): String = lastMessageAt
