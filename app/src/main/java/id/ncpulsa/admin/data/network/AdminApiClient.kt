@@ -241,6 +241,17 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun decideDeposit(id: String, decision: String, note: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        require(decision in setOf("approved", "rejected") && note.length <= 500)
+        execute(
+            "/api/deposits/$id/decision",
+            "POST",
+            JSONObject().put("decision", decision).put("note", note.trim()).toString(),
+            true
+        ).close()
+    }
+
     fun chatTickets(limit: Int = 50, status: String = ""): JSONObject {
         require(limit in 1..100)
         require(status.isBlank() || status in setOf("new", "processing", "resolved", "closed"))
