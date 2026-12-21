@@ -28,7 +28,8 @@ internal class AdminDepositsRepository(context: Context) {
                         username = row.optString("username"), amount = row.optLong("amount"),
                         status = row.optString("status"), expiresAt = row.optString("expires_at"),
                         createdAt = row.optString("created_at"), updatedAt = row.optString("updated_at"),
-                        adminNote = row.optString("admin_note")
+                        adminNote = row.optString("admin_note"),
+                        hasProof = row.optBoolean("has_proof")
                     )
                 }
             }.orEmpty()

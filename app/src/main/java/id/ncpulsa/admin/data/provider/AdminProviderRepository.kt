@@ -23,11 +23,19 @@ internal class AdminProviderRepository(context: Context) {
 
     suspend fun digiflazzBalance(): DigiflazzBalance = withContext(Dispatchers.IO) {
         val payload = api.digiflazzBalance()
-        val amount = payload.optDouble("deposit", Double.NaN)
+        // Worker GET /api/provider/digiflazz/balance returns `balance` (not `deposit`).
+        // Keep `deposit` as a compatibility fallback for older relay responses.
+        val amount = when {
+            payload.has("balance") && !payload.isNull("balance") -> payload.optDouble("balance", Double.NaN)
+            payload.has("deposit") && !payload.isNull("deposit") -> payload.optDouble("deposit", Double.NaN)
+            else -> Double.NaN
+        }
         require(amount.isFinite() && amount >= 0.0) {
             payload.optString("message").ifBlank { "Server tidak mengirim nilai saldo Digiflazz yang valid." }
         }
-        DigiflazzBalance(amount, payload.optString("mode").ifBlank { "development" },
+        DigiflazzBalance(amount, payload.optString("mode").ifBlank {
+            if (payload.optBoolean("live")) "production" else "unknown"
+        },
             payload.optString("message").ifBlank { "Saldo berhasil dibaca." })
     }
 
