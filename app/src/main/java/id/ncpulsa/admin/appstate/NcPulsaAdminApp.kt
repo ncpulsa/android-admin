@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import id.ncpulsa.admin.data.auth.AdminAuthRepository
 import id.ncpulsa.admin.data.network.AdminIdentity
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 @Composable
@@ -38,10 +39,15 @@ internal fun NcPulsaAdminApp() {
     suspend fun restore() {
         restoringSession = true
         restoreError = null
-        runCatching { repository.restoreSession() }
-            .onSuccess { admin = it }
-            .onFailure { restoreError = it.message ?: "Koneksi belum tersedia. Coba lagi." }
-        restoringSession = false
+        try {
+            admin = repository.restoreSession()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            restoreError = error.message ?: "Koneksi belum tersedia. Coba lagi."
+        } finally {
+            restoringSession = false
+        }
     }
 
     LaunchedEffect(repository) { restore() }
@@ -71,10 +77,15 @@ internal fun NcPulsaAdminApp() {
                     loginLoading = true
                     loginError = null
                     scope.launch {
-                        runCatching { repository.login(username, password) }
-                            .onSuccess { admin = it }
-                            .onFailure { loginError = it.message ?: "Login gagal. Periksa koneksi dan akun admin." }
-                        loginLoading = false
+                        try {
+                            admin = repository.login(username, password)
+                        } catch (cancelled: CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            loginError = error.message ?: "Login gagal. Periksa koneksi dan akun admin."
+                        } finally {
+                            loginLoading = false
+                        }
                     }
                 },
                 isLoading = loginLoading,
