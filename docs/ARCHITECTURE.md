@@ -282,3 +282,10 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Logout mencoba mencabut registrasi FCM perangkat, menghapus cookie sesi lokal, lalu menghapus salinan token FCM lokal.
 - Token sesi admin di backend bersifat stateless dan belum memiliki daftar pencabutan individual. Jika token dicuri, penghapusan cookie pada perangkat saja tidak membatalkan token tersebut sebelum kedaluwarsa. Ini tetap menjadi risiko backend yang belum ditangani.
 - Tidak ada secret service account Firebase di repository. File `google-services.json` hanya konfigurasi aplikasi Android dan bukan kredensial server FCM HTTP v1.
+
+### Privasi pratinjau notifikasi FCM
+
+- Aplikasi native tidak lagi menampilkan title/body mentah dari payload FCM saat callback `onMessageReceived`; teks notifikasi dibuat generik berdasarkan kategori.
+- Notifikasi disetel `VISIBILITY_PRIVATE` agar pratinjau layar kunci mengikuti kebijakan privasi Android.
+- Catatan penting: Android/Firebase dapat menampilkan otomatis payload tipe `notification` ketika aplikasi berada di background, tanpa memanggil `onMessageReceived`. Backend harus mengirim data-only payload untuk alur ini, atau memastikan title/body notification payload selalu generik dan tidak memuat NIK, nomor telepon, saldo, isi chat, maupun data transaksi.
+- Tidak ada perubahan backend untuk memaksa data-only payload; hal ini perlu audit dan persetujuan terpisah.
