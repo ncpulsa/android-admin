@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-private fun PreviewSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+internal fun PreviewSection(title: String, content: @Composable ColumnScope.() -> Unit) {
     Card(
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(14.dp),
@@ -31,7 +31,7 @@ private fun PreviewSection(title: String, content: @Composable ColumnScope.() ->
 }
 
 @Composable
-private fun PreviewRecord(
+internal fun PreviewRecord(
     leftLabel: String,
     leftValue: String,
     rightLabel: String,
@@ -54,7 +54,7 @@ private fun PreviewRecord(
 }
 
 @Composable
-private fun PreviewActionHint(text: String) {
+internal fun PreviewActionHint(text: String) {
     Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Icon(Icons.Default.Info, contentDescription = null, tint = Amber, modifier = Modifier.size(16.dp))
         Text(text, fontSize = 11.sp, color = Muted)
@@ -62,7 +62,7 @@ private fun PreviewActionHint(text: String) {
 }
 
 @Composable
-private fun PreviewChatBubble(
+internal fun PreviewChatBubble(
     sender: String,
     message: String,
     isAdmin: Boolean = false,
@@ -83,7 +83,7 @@ private fun PreviewChatBubble(
 }
 
 @Composable
-private fun PreviewNotice(text: String) {
+internal fun PreviewNotice(text: String) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Icon(Icons.Default.Info, contentDescription = null, tint = Amber, modifier = Modifier.size(15.dp))
         Text(text, fontSize = 11.sp, color = Muted)
