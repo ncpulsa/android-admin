@@ -13,21 +13,86 @@ import id.ncpulsa.admin.data.finance.AdminBankAccount
 import id.ncpulsa.admin.data.finance.AdminFinanceRepository
 import kotlinx.coroutines.launch
 
-@Composable internal fun BankAccountsScreen(modifier:Modifier=Modifier){
- val context=LocalContext.current;val repo=remember(context){AdminFinanceRepository(context)};val scope=rememberCoroutineScope()
- var rows by remember{mutableStateOf<List<AdminBankAccount>>(emptyList())};var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
- fun load(){scope.launch{loading=true;error=null;runCatching{repo.bankAccounts()}.onSuccess{rows=it}.onFailure{error=it.message?:"Rekening bank gagal dimuat."};loading=false}}
- LaunchedEffect(repo){load()}
- Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-  FinanceHeader("Rekening Bank","Daftar rekening tujuan deposit • hanya baca",loading,::load)
-  error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
-  LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
-   item{FinanceInfoCard("Ringkasan",listOf("Total rekening" to rows.size.toString(),"Aktif" to rows.count{it.active}.toString(),"Nonaktif" to rows.count{!it.active}.toString()),"Perubahan rekening tidak tersedia dari APK tahap ini.")}
-   items(rows,key={it.id}){r->FinanceInfoCard(r.bankName,listOf(
-    "Nama pemilik" to r.accountName,"Nomor rekening" to r.accountNumber,
-    "Status" to if(r.active)"Aktif" else "Nonaktif","Dibuat" to r.createdAt
-   ),"ID rekening: "+r.id)}
-   if(rows.isEmpty()&&!loading&&error==null)item{Text("Belum ada rekening bank.",fontSize=11.sp)}
-  }
- }
+@Composable
+internal fun BankAccountsScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repo = remember(context) { AdminFinanceRepository(context) }
+    val scope = rememberCoroutineScope()
+    var rows by remember { mutableStateOf<List<AdminBankAccount>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var selected by remember { mutableStateOf<AdminBankAccount?>(null) }
+    var editing by remember { mutableStateOf(false) }
+    var bank by remember { mutableStateOf("") }
+    var owner by remember { mutableStateOf("") }
+    var number by remember { mutableStateOf("") }
+    var active by remember { mutableStateOf(true) }
+
+    fun load() {
+        scope.launch {
+            loading = true; error = null
+            runCatching { repo.bankAccounts() }.onSuccess { rows = it }
+                .onFailure { error = it.message ?: "Rekening bank gagal dimuat." }
+            loading = false
+        }
+    }
+    LaunchedEffect(repo) { load() }
+
+    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        FinanceHeader("Rekening Bank", "Tambah, ubah, dan aktif/nonaktifkan rekening deposit", loading, ::load)
+        Button(onClick = { editing = false; selected = null; bank = ""; owner = ""; number = ""; active = true }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Rekening") }
+        message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            item { FinanceInfoCard("Ringkasan", listOf("Total rekening" to rows.size.toString(), "Aktif" to rows.count { it.active }.toString(), "Nonaktif" to rows.count { !it.active }.toString()), "Perubahan tersimpan langsung melalui API dan dapat dimuat ulang.") }
+            items(rows, key = { it.id }) { r ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(r.bankName, style = MaterialTheme.typography.titleMedium)
+                        Text(r.accountName + " • " + r.accountNumber, style = MaterialTheme.typography.bodyMedium)
+                        Text(if (r.active) "Aktif" else "Nonaktif", style = MaterialTheme.typography.bodySmall)
+                        OutlinedButton(onClick = { editing = true; selected = r; bank = r.bankName; owner = r.accountName; number = r.accountNumber; active = r.active }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Rekening") }
+                    }
+                }
+            }
+            if (rows.isEmpty() && !loading && error == null) item { Text("Belum ada rekening bank.", fontSize = 11.sp) }
+        }
+    }
+
+    if (!editing || selected != null) {
+        val showDialog = (selected != null) || (bank.isEmpty() && owner.isEmpty() && number.isEmpty() && message == null && !loading)
+        if (showDialog) AlertDialog(
+            onDismissRequest = { selected = null; bank = " "; owner = " "; number = " " },
+            title = { Text(if (selected == null) "Tambah rekening" else "Ubah rekening") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(bank, { bank = it }, label = { Text("Nama bank") }, singleLine = true)
+                    OutlinedTextField(owner, { owner = it }, label = { Text("Nama pemilik") }, singleLine = true)
+                    OutlinedTextField(number, { number = it }, label = { Text("Nomor rekening") }, singleLine = true)
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(active, { active = it }); Text("Rekening aktif")
+                    }
+                }
+            },
+            confirmButton = {
+                Button(enabled = !saving && bank.trim().length >= 2 && owner.trim().length >= 2 && number.filterNot { it.isWhitespace() || it == '-' }.matches(Regex("\\d{5,30}")),
+                    onClick = {
+                        scope.launch {
+                            saving = true
+                            runCatching {
+                                val target = selected
+                                if (target == null) repo.createBankAccount(bank, owner, number, active)
+                                else repo.updateBankAccount(target.id, bank, owner, number, active)
+                            }.onSuccess {
+                                message = "Rekening berhasil disimpan."; selected = null; bank = " "; owner = " "; number = " "; load()
+                            }.onFailure { error = it.message ?: "Rekening gagal disimpan." }
+                            saving = false
+                        }
+                    }) { Text(if (saving) "Menyimpan..." else "Simpan") }
+            },
+            dismissButton = { TextButton(enabled = !saving, onClick = { selected = null; bank = " "; owner = " "; number = " " }) { Text("Batal") } }
+        )
+    }
 }
