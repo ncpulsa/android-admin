@@ -22,7 +22,8 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
             JSONObject().put("username", usernameOrEmail.trim()).put("password", password).toString(), false)
         response.use { result ->
             val cookie = result.headers("Set-Cookie").firstOrNull { it.startsWith("np_session=") }
-                ?.substringBefore(';')?.substringAfter("np_session=")?.takeIf { it.isNotBlank() }
+                ?.substringBefore(';')?.substringAfter("np_session=")
+                ?.takeIf { it.length in 40..4096 && it.matches(Regex("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+")) }
                 ?: throw IOException("Server tidak mengirim sesi admin yang valid.")
             sessionStore.save(cookie)
             parseAdmin(result.body?.string().orEmpty())
