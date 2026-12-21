@@ -46,6 +46,14 @@ internal class AdminChatRepository(context: Context) {
         }.orEmpty()
     }
 
+    suspend fun resolveTicket(ticketId: String) = withContext(Dispatchers.IO) {
+        api.resolveChatTicket(ticketId)
+    }
+
+    suspend fun permanentlyDeleteTicket(ticketId: String) = withContext(Dispatchers.IO) {
+        api.permanentlyDeleteChatTicket(ticketId)
+    }
+
     suspend fun sendReply(ticketId: String, message: String) = withContext(Dispatchers.IO) {
         require(message.isNotBlank() && message.length <= 5000)
         api.replyToChat(ticketId, message.trim())
