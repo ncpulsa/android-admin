@@ -6,10 +6,15 @@ import id.ncpulsa.admin.data.network.AdminApiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Read-only access to the existing deposit list endpoint. */
+/** Access to existing deposit list and decision endpoints. */
 internal class AdminDepositsRepository(context: Context) {
     private val context = context.applicationContext
     private val api = AdminApiClient(AdminSessionStore(this.context))
+    suspend fun decide(id: String, decision: String, note: String) = withContext(Dispatchers.IO) {
+        require(id.isNotBlank() && decision in setOf("approved", "rejected") && note.length <= 500)
+        api.decideDeposit(id, decision, note)
+    }
+
     suspend fun loadPage(limit: Int = 10, offset: Int = 0, status: String = "all"): AdminDepositsPage =
         withContext(Dispatchers.IO) {
             require(limit in 1..100 && offset >= 0)
