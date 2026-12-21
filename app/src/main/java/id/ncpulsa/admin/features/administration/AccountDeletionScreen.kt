@@ -19,11 +19,13 @@ import kotlinx.coroutines.launch
  val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val scope=rememberCoroutineScope()
  var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")}
  var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
+ var selected by remember{mutableStateOf<AccountDeletionRequest?>(null)};var decision by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var actionLoading by remember{mutableStateOf(false)};var message by remember{mutableStateOf<String?>(null)}
  fun load(){scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}}
  LaunchedEffect(status){load()}
  val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
  Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
-  AdministrationHeader("Permintaan Hapus Akun","Tinjauan permintaan member • hanya baca",loading,::load)
+  AdministrationHeader("Permintaan Hapus Akun","Tinjau dan proses permintaan member",loading,::load)
+  message?.let{Text(it,color=MaterialTheme.colorScheme.primary,fontSize=11.sp)}
   Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value},label={Text(label,fontSize=10.sp)})}}
   error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
   LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
@@ -36,8 +38,42 @@ import kotlinx.coroutines.launch
      "Diminta" to r.requestedAt,"Ditinjau" to r.reviewedAt,"Selesai" to r.completedAt,
      "Alasan" to r.reason,"Catatan admin" to r.adminNote
     ),"ID permintaan: "+r.id)
+    if(r.status=="requested"){
+     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+      OutlinedButton(onClick={selected=r;decision="rejected";note=""},modifier=Modifier.weight(1f)){Text("Tolak")}
+      Button(onClick={selected=r;decision="approved";note=""},modifier=Modifier.weight(1f)){Text("Setujui")}
+     }
+    } else if(r.status=="approved"){
+     Button(onClick={selected=r;decision="complete"},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Selesaikan penghapusan")}
+    }
    }
    if(rows.isEmpty()&&!loading&&error==null)item{Text("Tidak ada permintaan pada filter ini.",fontSize=11.sp)}
   }
  }
+ if(selected!=null){
+  val target=selected!!
+  val completing=decision=="complete"
+  AlertDialog(
+   onDismissRequest={if(!actionLoading)selected=null},
+   title={Text(when(decision){"approved"->"Setujui permintaan?";"rejected"->"Tolak permintaan?";else->"Hapus data akun permanen?"})},
+   text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+    Text(target.name.ifBlank{target.username}+" • @"+target.username)
+    if(completing) Text("Profil akan dianonimkan dan dokumen identitas dihapus dari Google Drive. Riwayat transaksi/keuangan tetap dipertahankan. Pastikan saldo, komisi, dan transaksi sudah selesai.",color=MaterialTheme.colorScheme.error)
+    else OutlinedTextField(value=note,onValueChange={if(it.length<=500)note=it},label={Text("Catatan admin (opsional)")},minLines=2,maxLines=4)
+   }},
+   confirmButton={Button(enabled=!actionLoading,onClick={
+    scope.launch{
+     actionLoading=true
+     runCatching{if(completing)repo.completeDeletion(target.id) else repo.decideDeletion(target.id,decision,note)}
+      .onSuccess{message=when(decision){"approved"->"Permintaan disetujui dan akses akun dikunci.";"rejected"->"Permintaan penghapusan ditolak.";else->"Penghapusan/anonymisasi akun selesai."};selected=null;load()}
+      .onFailure{error=it.message?:"Tindakan gagal diproses."}
+     actionLoading=false
+    }
+   },colors=ButtonDefaults.buttonColors(containerColor=if(completing)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)){
+    Text(if(actionLoading)"Memproses..." else when(decision){"approved"->"Ya, Setujui";"rejected"->"Ya, Tolak";else->"Hapus permanen"})
+   }},
+   dismissButton={TextButton(enabled=!actionLoading,onClick={selected=null}){Text("Batal")}}
+  )
+ }
+
 }
