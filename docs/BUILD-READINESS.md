@@ -30,9 +30,10 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 ## Jalur build manual dan checklist
 
 - Workflow `.github/workflows/build-admin-apk.yml` hanya menggunakan `workflow_dispatch` (manual), tidak berjalan otomatis saat push atau update PR.
-- Workflow memasang JDK 17, Android SDK platform/build-tools 35, dan Gradle 8.9 secara eksplisit. Workflow belum dijalankan.
+- Workflow memasang JDK 17, Android SDK platform/build-tools 35, dan Gradle 8.9 secara eksplisit. Workflow menjalankan `testDebugUnitTest` sebelum `assembleDebug`. Workflow belum dijalankan.
 - [ ] Lengkapi Gradle Wrapper resmi jika build lokal melalui Android Studio/Termux diperlukan.
 - [ ] Setelah persetujuan build diberikan, jalankan workflow manual atau build lokal yang sudah memiliki wrapper.
+- [ ] Pastikan workflow lulus unit test dan kompilasi; jika gagal, perbaiki source lalu ulangi hanya setelah persetujuan.
 - [ ] Perbaiki seluruh error compile tanpa menghapus atau menurunkan fitur.
 - [x] Menambahkan unit test awal untuk formatter privasi dan permission policy.
 - [ ] Jalankan unit test; perluasan test session store/API error handling dan model parser masih diperlukan.
