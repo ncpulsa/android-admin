@@ -83,3 +83,10 @@ Tidak ada build, workflow GitHub Actions, permintaan API produksi, perubahan bac
 - README sebelumnya menyebut Gradle Wrapper sebagai prasyarat mutlak sebelum build apa pun. Pernyataan itu dikoreksi: workflow GitHub Actions memasang Gradle 8.9 secara eksplisit sehingga tidak membutuhkan wrapper; wrapper tetap dibutuhkan untuk build lokal standar melalui `./gradlew`.
 - Konfigurasi workflow telah dibaca ulang. Urutannya adalah JDK 17, Android SDK 35, Gradle 8.9, unit test, kemudian build debug APK dan upload artifact. Workflow masih manual dan belum dijalankan.
 - Status tetap **belum build-ready** sampai compile/unit test lulus dan pengujian perangkat dilakukan. Tidak ada workflow yang dijalankan dalam pemeriksaan ini.
+
+## Kebijakan versi setiap build (22 Desember 2026)
+
+- Setiap workflow build menghasilkan versionCode dan versionName baru. versionCode bertambah setidaknya 100 untuk setiap workflow run baru; setiap rerun attempt dalam run yang sama menaikkan satu angka. versionName mencantumkan nomor run dan attempt.
+- Workflow memeriksa nomor run terbaru melalui GitHub Actions API dan menolak rerun dari run lama apabila ada run yang lebih baru. Jika build perlu diulang setelah ada build lain, jalankan Run workflow baru; jangan rerun run lama.
+- Versi dihasilkan sebelum unit test dan kompilasi, sehingga percobaan yang gagal tetap memakai nomor versi tersendiri. Jangan mengulang versi yang pernah dialokasikan.
+- Local baseline versionCode/versionName hanya fallback; build resmi melalui workflow wajib menggunakan environment version yang dihasilkan oleh langkah tersebut.
