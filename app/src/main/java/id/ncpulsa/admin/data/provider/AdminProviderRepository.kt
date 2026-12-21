@@ -10,6 +10,16 @@ import org.json.JSONObject
 internal class AdminProviderRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
 
+    suspend fun digiflazzBalance(): DigiflazzBalance = withContext(Dispatchers.IO) {
+        val payload = api.digiflazzBalance()
+        val amount = payload.optDouble("deposit", Double.NaN)
+        require(amount.isFinite() && amount >= 0.0) {
+            payload.optString("message").ifBlank { "Server tidak mengirim nilai saldo Digiflazz yang valid." }
+        }
+        DigiflazzBalance(amount, payload.optString("mode").ifBlank { "development" },
+            payload.optString("message").ifBlank { "Saldo berhasil dibaca." })
+    }
+
     suspend fun digiflazzSnapshot(): DigiflazzProviderSnapshot = withContext(Dispatchers.IO) {
         val statusJson = api.digiflazzStatus()
         val controlJson = api.digiflazzControl()
