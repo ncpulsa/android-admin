@@ -195,11 +195,11 @@ private fun ChatInbox(
         }
         if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 16.dp))
         if (!loading && tickets.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                 Text("Belum ada percakapan.", color = Muted, fontSize = 13.sp)
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize()) {
+            LazyColumn(Modifier.weight(1f).fillMaxWidth()) {
                 items(tickets, key = { it.id }) { ticket ->
                     ChatTicketRow(ticket = ticket, onClick = { onOpen(ticket) })
                     HorizontalDivider(color = Color(0xFFF0F1F2), thickness = 0.7.dp)
@@ -256,7 +256,7 @@ private fun ChatConversation(
     LaunchedEffect(messages.size) {
         if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
     }
-    Column(modifier.fillMaxSize().background(ChatCanvas)) {
+    Column(modifier.fillMaxSize().imePadding().background(ChatCanvas)) {
         Row(
             Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
