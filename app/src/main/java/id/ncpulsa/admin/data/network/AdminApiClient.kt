@@ -282,18 +282,26 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     private fun parseAdmin(json: String): AdminIdentity =
         JSONObject(json).getJSONObject("admin").toIdentity()
 
-    private fun JSONObject.toIdentity() = AdminIdentity(
-        id = optString("id"), username = optString("username"),
-        displayName = optString("display_name").ifBlank { optString("username") },
-        role = optString("role").ifBlank { "Admin" },
-        permissions = buildSet {
-            val values = optJSONArray("permissions") ?: return@buildSet
-            for (index in 0 until values.length()) {
-                val permission = values.optString(index)
-                if (permission.isNotBlank()) add(permission)
-            }
+    private fun JSONObject.toIdentity(): AdminIdentity {
+        val id = optString("id").trim()
+        val username = optString("username").trim()
+        require(id.isNotBlank() && username.isNotBlank()) {
+            "Respons identitas admin dari server tidak lengkap."
         }
-    )
+        return AdminIdentity(
+            id = id,
+            username = username,
+            displayName = optString("display_name").trim().ifBlank { username },
+            role = optString("role").trim().ifBlank { "Admin" },
+            permissions = buildSet {
+                val values = optJSONArray("permissions") ?: return@buildSet
+                for (index in 0 until values.length()) {
+                    val permission = values.optString(index).trim()
+                    if (permission.isNotBlank()) add(permission)
+                }
+            }
+        )
+    }
 
     private fun execute(path: String, method: String, body: String? = null, authenticated: Boolean): okhttp3.Response {
         val builder = Request.Builder().url(API_BASE + path)
