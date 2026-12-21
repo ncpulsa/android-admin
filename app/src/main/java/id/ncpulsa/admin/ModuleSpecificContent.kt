@@ -10,7 +10,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 @Composable
-private fun ModuleSpecificContent(title: String) {
+internal fun ModuleSpecificContent(title: String) {
     when (title) {
         "Pengguna" -> {
             PreviewSection("Daftar pengguna") {
