@@ -42,6 +42,10 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var selectedDeposit by remember { mutableStateOf<AdminDepositData?>(null) }
+    var selectedDecision by remember { mutableStateOf("") }
+    var decisionNote by remember { mutableStateOf("") }
+    var decisionLoading by remember { mutableStateOf(false) }
 
     val load: (Int, String) -> Unit = { targetOffset, targetStatus ->
         scope.launch {
@@ -124,7 +128,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                 Text(if (page!!.items.isEmpty()) "Belum ada deposit pada filter ini." else "Tidak ada hasil pada halaman ini.",
                     color = Muted, modifier = Modifier.padding(vertical = 18.dp))
             }
-            items(visible, key = { it.id }) { DepositCard(it) }
+            items(visible, key = { it.id }) { item -> DepositCard(item) { decision -> selectedDeposit = item; selectedDecision = decision; decisionNote = "" } }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load((offset - (page?.limit ?: 50)).coerceAtLeast(0), status) },
@@ -132,6 +136,34 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             Text("Halaman " + (offset / (page?.limit ?: 50) + 1), fontSize = 10.sp, color = Muted)
             Button(onClick = { load(offset + (page?.limit ?: 50), status) },
                 enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 50)) { Text("Berikutnya") }
+        }
+        if (selectedDeposit != null) {
+            val deposit = selectedDeposit!!
+            val approving = selectedDecision == "approved"
+            AlertDialog(
+                onDismissRequest = { if (!decisionLoading) selectedDeposit = null },
+                title = { Text(if (approving) "Setujui deposit?" else "Tolak deposit?") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(deposit.username + " • " + formatRupiah(deposit.amount))
+                        Text("ID deposit: " + deposit.id, color = Muted, fontSize = 11.sp)
+                        Text(if (approving) "Saldo anggota akan bertambah setelah server berhasil memproses persetujuan." else "Deposit akan ditolak dan saldo anggota tidak ditambahkan.", color = Muted, fontSize = 11.sp)
+                        OutlinedTextField(value = decisionNote, onValueChange = { if (it.length <= 500) decisionNote = it }, modifier = Modifier.fillMaxWidth(), label = { Text("Catatan admin (opsional)") }, minLines = 2, maxLines = 3)
+                    }
+                },
+                confirmButton = {
+                    Button(enabled = !decisionLoading, onClick = {
+                        scope.launch {
+                            decisionLoading = true
+                            runCatching { repository.decide(deposit.id, selectedDecision, decisionNote) }
+                                .onSuccess { selectedDeposit = null; load(offset, status) }
+                                .onFailure { error = it.message ?: "Keputusan deposit gagal disimpan." }
+                            decisionLoading = false
+                        }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = if (approving) TealDark else MaterialTheme.colorScheme.error)) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak") }
+                },
+                dismissButton = { TextButton(enabled = !decisionLoading, onClick = { selectedDeposit = null }) { Text("Batal") } }
+            )
         }
     }
 }
@@ -148,7 +180,7 @@ private fun SummaryTile(label: String, value: Int, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun DepositCard(item: AdminDepositData) {
+private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
     val statusColor = when (item.status.lowercase()) {
         "approved" -> TealDark
         "rejected" -> MaterialTheme.colorScheme.error
@@ -171,6 +203,12 @@ private fun DepositCard(item: AdminDepositData) {
             Text(if (item.hasProof) "Bukti transfer tersedia" else "Belum ada bukti transfer",
                 color = if (item.hasProof) TealDark else Muted, fontSize = 10.sp)
             if (item.adminNote.isNotBlank()) Text("Catatan: " + item.adminNote, color = Muted, fontSize = 10.sp)
+            if (item.status.equals("pending", ignoreCase = true)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { onDecision("approved") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = TealDark)) { Text("Setujui", fontSize = 11.sp) }
+                    OutlinedButton(onClick = { onDecision("rejected") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Tolak", fontSize = 11.sp) }
+                }
+            }
         }
     }
 }
