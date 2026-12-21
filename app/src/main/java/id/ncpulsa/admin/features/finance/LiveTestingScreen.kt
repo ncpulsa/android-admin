@@ -54,7 +54,7 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         Text("Pilih member", style = MaterialTheme.typography.titleSmall)
         LazyColumn(Modifier.weight(0.65f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            items(members.take(100), key = { it.id }) { m ->
+            items(members, key = { it.id }) { m ->
                 Card(Modifier.fillMaxWidth().clickable {
                     member = m; quote = null; result = null; pendingRequestId = null
                 }, colors = CardDefaults.cardColors(containerColor = if (member?.id == m.id) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)) {
@@ -67,7 +67,7 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
         }
         Text("Pilih produk", style = MaterialTheme.typography.titleSmall)
         LazyColumn(Modifier.weight(0.65f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-            items(products.take(100), key = { it.id }) { p ->
+            items(products, key = { it.id }) { p ->
                 Card(Modifier.fillMaxWidth().clickable {
                     product = p; quote = null; result = null; pendingRequestId = null
                 }, colors = CardDefaults.cardColors(containerColor = if (product?.id == p.id) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surface)) {
