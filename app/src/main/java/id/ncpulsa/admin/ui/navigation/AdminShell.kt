@@ -52,8 +52,6 @@ internal fun AdminShell(
     admin: AdminIdentity,
     activeMenu: String,
     onMenuSelected: (String) -> Unit,
-    menuSheetOpen: Boolean,
-    onMenuSheetChange: (Boolean) -> Unit,
     onLogout: () -> Unit
 ) {
     var notificationSettingsOpen by remember { mutableStateOf(false) }
