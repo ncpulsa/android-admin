@@ -1,3 +1,10 @@
+## 2026-12-22 — aturan versi unik untuk setiap build APK
+
+- Baseline Gradle dinaikkan dari `0.1.0-design (1)` menjadi `0.1.1-design (2)`.
+- Workflow `workflow_dispatch` kini membuat `versionName` dan `versionCode` berbeda untuk setiap run serta rerun attempt; versi diinjeksi ke Gradle dan nama artifact.
+- Build tetap manual; tidak ada workflow yang dijalankan dan tidak ada APK yang dibuat.
+- Aturan versi dan prosedur build diperjelas pada `docs/VERSIONING-AND-UPDATE-RULES.md`.
+
 ## 2026-12-22 — validasi identitas dan pipeline test-first
 
 - Parser login dan endpoint profil admin sekarang mensyaratkan ID serta username non-kosong sebelum identitas diterima.
