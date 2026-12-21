@@ -61,7 +61,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
     var loading by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var showContactDetails by remember { mutableStateOf(false) }
+    var showContactDetails by remember { mutableStateOf(false) }\n    var showDeleteConfirmation by remember { mutableStateOf(false) }\n    var chatActionLoading by remember { mutableStateOf(false) }
 
     fun refreshTickets() {
         scope.launch {
@@ -105,6 +105,37 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    fun resolveSelectedTicket() {
+        val ticket = selected ?: return
+        if (ticket.status in listOf("resolved", "closed") || chatActionLoading) return
+        scope.launch {
+            chatActionLoading = true
+            runCatching { repository.resolveTicket(ticket.id) }
+                .onSuccess {
+                    selected = ticket.copy(status = "resolved")
+                    refreshTickets()
+                }
+                .onFailure { error = it.message ?: "Percakapan gagal diselesaikan." }
+            chatActionLoading = false
+        }
+    }
+    fun deleteSelectedTicket() {
+        val ticket = selected ?: return
+        if (ticket.status != "closed" || chatActionLoading) return
+        scope.launch {
+            chatActionLoading = true
+            runCatching { repository.permanentlyDeleteTicket(ticket.id) }
+                .onSuccess {
+                    showDeleteConfirmation = false
+                    selected = null
+                    messages = emptyList()
+                    refreshTickets()
+                }
+                .onFailure { error = it.message ?: "Percakapan gagal dihapus." }
+            chatActionLoading = false
+        }
+    }
+
     LaunchedEffect(filter) { refreshTickets() }
     val filtered = tickets.filter {
         val q = search.trim().lowercase(Locale("id", "ID"))
@@ -140,7 +171,24 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             loading = loading,
             sending = sending,
             error = error,
-            onRefresh = { openTicket(selected!!) }
+            onRefresh = { openTicket(selected!!) },\n            onResolve = ::resolveSelectedTicket,\n            onDelete = { showDeleteConfirmation = true },\n            actionLoading = chatActionLoading
+        )
+    }
+    if (showDeleteConfirmation && selected?.status == "closed") {
+        AlertDialog(
+            onDismissRequest = { if (!chatActionLoading) showDeleteConfirmation = false },
+            title = { Text("Hapus percakapan permanen?") },
+            text = { Text("Seluruh riwayat pesan percakapan ini akan dihapus dan tidak dapat dipulihkan.") },
+            confirmButton = {
+                Button(
+                    onClick = ::deleteSelectedTicket,
+                    enabled = !chatActionLoading,
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                ) { Text(if (chatActionLoading) "Menghapus..." else "Hapus permanen") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDeleteConfirmation = false }, enabled = !chatActionLoading) { Text("Batal") }
+            }
         )
     }
 }
@@ -276,7 +324,28 @@ private fun ChatConversation(
                 Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = TealDark)
             }
         }
-        if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp))
+        if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp))\n        if (ticket.status != "closed") {
+            Row(
+                Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                if (ticket.status != "resolved") {
+                    TextButton(onClick = onResolve, enabled = !actionLoading) {
+                        Text(if (actionLoading) "Memproses..." else "Tandai Selesai", color = TealDark)
+                    }
+                }
+            }
+        } else {
+            Row(
+                Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                TextButton(onClick = onDelete, enabled = !actionLoading) {
+                    Text("Hapus permanen", color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
