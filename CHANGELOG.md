@@ -247,3 +247,12 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Tidak menambahkan tindakan penyesuaian saldo, perubahan nominal komisi, atau pembayaran/penukaran.
 - Tidak mengubah Worker, D1, Admin Panel produksi, APK Member, atau penyimpanan identitas.
 - Belum menjalankan build APK atau kompilasi Kotlin.
+
+
+## 2026-12-22 — Laporan dan Audit Log read-only
+
+- Menambahkan filter rentang tanggal untuk ringkasan transaksi, deposit, komisi, pengguna per level, dan produk terlaris.
+- Menambahkan daftar aktivitas audit admin terbaru.
+- Kolom IP dan detail mentah audit tidak ditampilkan.
+- Tidak mengubah Worker, D1, Admin Panel produksi, APK Member, atau file identitas.
+- Belum menjalankan build APK atau kompilasi Kotlin.
