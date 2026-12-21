@@ -1,3 +1,11 @@
+## [0.1.0-design] - 2026-12-22 — audit metadata lampiran Live Chat
+
+- Mengonfirmasi endpoint riwayat admin mengirim field attachment_key, tetapi endpoint balasan admin yang diaudit hanya menerima teks.
+- Model pesan APK kini memetakan attachment_key; bubble menampilkan indikator jika metadata lampiran tersedia tanpa membocorkan nilai key.
+- Tidak membuat upload, URL unduhan, atau akses file karena kontrak endpoint dan otorisasi lampiran belum tersedia/terverifikasi.
+- Menambahkan hasil audit ke docs/ARCHITECTURE.md.
+- Tidak mengubah backend, Worker, D1, Google Drive, R2, Admin Panel produksi, atau APK Member. Tidak menjalankan build APK.
+
 ## [0.1.0-design] - 2026-12-22 — detail kontak Live Chat
 
 - Menambahkan tombol informasi pada header percakapan untuk membuka detail kontak member.
