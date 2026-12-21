@@ -22,6 +22,10 @@ internal class AdminFinanceRepository(context:Context){
     r.optString("account_name"),r.optInt("is_active")==1,r.optString("created_at"),r.optString("updated_at"))
   }}.orEmpty()
  }
+ suspend fun sendPromo(title:String,message:String,imageUrl:String):JSONObject = withContext(Dispatchers.IO) {
+  api.sendPromotionBroadcast(title,message,imageUrl)
+ }
+ suspend fun deletePromo(id:String) = withContext(Dispatchers.IO) { api.deletePromotionHistory(id) }
  suspend fun promoHistory():List<PromoBroadcast> = withContext(Dispatchers.IO){
   val rows=api.promotionHistory().optJSONArray("items")
   rows?.let{a->(0 until a.length()).mapNotNull{i->val r=a.optJSONObject(i)?:return@mapNotNull null
