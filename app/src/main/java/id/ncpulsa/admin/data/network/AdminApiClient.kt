@@ -55,10 +55,9 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         }
     }
 
-    fun permanentlyDeleteMember(id:String):JSONObject {
-        require(id.isNotBlank())
-        val response=execute("/api/users/$id/permanent","DELETE",authenticated=true)
-        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    fun permanentlyDeleteMember(id: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        execute("/api/users/$id/permanent", "DELETE", authenticated = true).close()
     }
 
     fun updateUser(id: String, name: String, email: String, phone: String, level: String, status: String) {
