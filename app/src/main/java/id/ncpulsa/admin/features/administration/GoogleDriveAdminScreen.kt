@@ -1,5 +1,7 @@
 package id.ncpulsa.admin.features.administration
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,6 +25,7 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
     var clientSecret by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
+    var connecting by remember { mutableStateOf(false) }
     var disconnectConfirm by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
@@ -53,7 +56,7 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                 "Akun Google" to data.googleEmail,
                 "Koneksi Drive" to if (data.connected) "Terhubung" else "Tidak terhubung"
             ), data.message)
-            Text("Dokumen KTP dan selfie tetap disimpan di Google Drive. APK tidak memindahkan dokumen ke Cloudflare R2.", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
+            Text("Dokumen KTP dan selfie tetap disimpan di Google Drive. APK tidak memindahkan dokumen ke Cloudflare R2. Proses izin dibuka di browser tanpa membagikan cookie sesi admin.", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
         }
         if (isSuperAdmin) {
             OutlinedTextField(clientId, { clientId = it }, modifier = Modifier.fillMaxWidth(),
@@ -72,6 +75,27 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                         saving = false
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial Drive") }
+
+            Button(enabled = !saving && !connecting && status?.configured == true,
+                onClick = {
+                    scope.launch {
+                        connecting = true; error = null; message = null
+                        runCatching {
+                            val authorizationUrl = repo.startDriveOAuth()
+                            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(authorizationUrl)))
+                        }.onSuccess {
+                            message = "Browser Google dibuka. Selesaikan izin, lalu kembali ke aplikasi dan periksa status koneksi."
+                        }.onFailure {
+                            error = it.message ?: "Halaman otorisasi Google gagal dibuka."
+                        }
+                        connecting = false
+                    }
+                }, modifier = Modifier.fillMaxWidth()) {
+                Text(if (connecting) "Menyiapkan Google..." else if (status?.connected == true) "Hubungkan Ulang Akun Google" else "Hubungkan Akun Google")
+            }
+            OutlinedButton(enabled = !loading && !connecting, onClick = ::load, modifier = Modifier.fillMaxWidth()) {
+                Text("Periksa Status Google Drive")
+            }
             if (status?.connected == true) {
                 OutlinedButton(enabled = !saving, onClick = { disconnectConfirm = true }, modifier = Modifier.fillMaxWidth()) {
                     Text("Putuskan Akun Google")
