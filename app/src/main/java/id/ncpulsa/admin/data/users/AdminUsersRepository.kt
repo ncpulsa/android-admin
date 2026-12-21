@@ -12,6 +12,8 @@ internal data class AdminUsersPage(val items: List<AdminUserData>, val limit: In
 internal class AdminUsersRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
 
+    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
     suspend fun updateUser(user: AdminUserData, name: String, email: String, phone: String, level: String, status: String) =
         withContext(Dispatchers.IO) {
             api.updateUser(user.id, name, email, phone, level, status)
