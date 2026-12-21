@@ -256,3 +256,13 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Kolom IP dan detail mentah audit tidak ditampilkan.
 - Tidak mengubah Worker, D1, Admin Panel produksi, APK Member, atau file identitas.
 - Belum menjalankan build APK atau kompilasi Kotlin.
+
+
+## 2026-12-22 — Produk, Kategori, dan Harga read-only
+
+- Menambahkan daftar produk dengan harga efektif, margin, SKU, provider, ketersediaan, dan penanda verifikasi identitas.
+- Menambahkan daftar kategori dengan status, slug, ikon, dan urutan.
+- Menambahkan tampilan aturan markup harga berdasarkan scope.
+- Semua layar hanya membaca API; tidak ada aksi tambah, edit, hapus, atau perubahan harga.
+- Tidak mengubah Worker, D1, Admin Panel produksi, APK Member, atau penyimpanan dokumen identitas.
+- Belum menjalankan build APK atau kompilasi Kotlin.
