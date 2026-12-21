@@ -38,6 +38,32 @@ class PrivacyAndPermissionPolicyTest {
     }
 
     @Test
+    fun accountWithoutAnyMenuPermissionHasNoFallbackMenu() {
+        val admin = AdminIdentity(
+            id = "2",
+            username = "limited",
+            displayName = "Limited",
+            role = "Admin",
+            permissions = emptySet()
+        )
+
+        assertEquals(null, AdminPermissionPolicy.firstAllowedMenu(admin, listOf("Ringkasan", "Pengguna")))
+    }
+
+    @Test
+    fun accountFallsBackOnlyToAnAuthorizedMenu() {
+        val admin = AdminIdentity(
+            id = "3",
+            username = "operator",
+            displayName = "Operator",
+            role = "Admin",
+            permissions = setOf("users.manage")
+        )
+
+        assertEquals("Pengguna", AdminPermissionPolicy.firstAllowedMenu(admin, listOf("Ringkasan", "Pengguna")))
+    }
+
+    @Test
     fun superAdminCanOpenAllDeclaredMenus() {
         val admin = AdminIdentity(
             id = "1",
