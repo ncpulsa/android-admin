@@ -46,6 +46,16 @@ internal class AdminChatRepository(context: Context) {
         }.orEmpty()
     }
 
+    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
+    suspend fun markProcessing(ticketId: String) = withContext(Dispatchers.IO) {
+        api.processChatTicket(ticketId)
+    }
+
+    suspend fun closeTicket(ticketId: String) = withContext(Dispatchers.IO) {
+        api.closeChatTicket(ticketId)
+    }
+
     suspend fun resolveTicket(ticketId: String) = withContext(Dispatchers.IO) {
         api.resolveChatTicket(ticketId)
     }
