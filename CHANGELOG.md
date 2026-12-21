@@ -1,3 +1,12 @@
+## [0.1.0-design] - 2026-12-22 — integrasi daftar pengguna read-only
+
+- Menghubungkan menu Pengguna ke `GET /api/users` dengan autentikasi sesi Admin.
+- Menambahkan model dan repository pengguna terpisah, paginasi 50 akun per halaman, pencarian lokal pada halaman aktif, dan status pemuatan/error.
+- Menampilkan data akun dasar, level, status, saldo, serta penanda akun demo; layar belum menyediakan perubahan data atau tindakan finansial.
+- Endpoint daftar pengguna tidak menyediakan pencarian server-side maupun total hasil; pencarian dibatasi pada halaman yang sedang dimuat.
+- Tidak menjalankan build/kompilasi APK atau workflow Actions; belum diuji pada perangkat.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau Cloudflare.
+
 ## [0.1.0-design] - 2026-12-22 — integrasi dashboard read-only
 
 - Menghubungkan ringkasan dashboard ke endpoint admin terautentikasi `GET /api/dashboard` melalui `AdminDashboardRepository` dan model data terpisah.
