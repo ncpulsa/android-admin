@@ -317,3 +317,9 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - FCM registration remains best-effort and does not block login/session restoration.
 - Logout always exits the authenticated UI and resets navigation after local cleanup, even if remote logout/revocation cannot complete. Server-side session expiry remains the fallback.
 - No production API request, build, or device test was performed during this source audit.
+
+## API and local-session hardening — 22 December 2026
+- Encrypted session reads now remove corrupted ciphertext and an invalidated Keystore key, returning the app to a clean unauthenticated state rather than retrying a permanently broken blob.
+- Chat ticket identifiers are restricted to a bounded URL-safe character set before being inserted into API path segments.
+- Chat contact details mask the member phone number; the wallet and commission screens use the same shared masking helpers.
+- These are client-source changes only. No backend, production data, or live API was changed or called.
