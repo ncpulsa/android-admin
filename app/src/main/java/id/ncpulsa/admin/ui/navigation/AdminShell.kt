@@ -8,6 +8,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,6 +28,8 @@ internal fun AdminShell(
     onMenuSheetChange: (Boolean) -> Unit,
     onLogout: () -> Unit
 ) {
+    var notificationSettingsOpen by remember { mutableStateOf(false) }
+
     Scaffold(
         containerColor = PageBg,
         topBar = {
@@ -40,8 +46,8 @@ internal fun AdminShell(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { }) {
-                        Icon(Icons.Default.NotificationsNone, contentDescription = "Notifikasi", tint = Ink)
+                    IconButton(onClick = { notificationSettingsOpen = true }) {
+                        Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Ink)
                     }
                     IconButton(onClick = onLogout) {
                         Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Teal)
@@ -72,6 +78,10 @@ internal fun AdminShell(
         } else {
             ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
+    }
+
+    if (notificationSettingsOpen) {
+        NotificationSettingsDialog(onDismiss = { notificationSettingsOpen = false })
     }
 
     if (menuSheetOpen) {
