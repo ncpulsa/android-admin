@@ -134,6 +134,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             onBack = { selected = null; draft = ""; showContactDetails = false; refreshTickets() },
             onContactDetails = { showContactDetails = true },
             onDismissContactDetails = { showContactDetails = false },
+            showContactDetails = showContactDetails,
             onSend = ::sendMessage,
             loading = loading,
             sending = sending,
@@ -247,7 +248,7 @@ private fun ChatConversation(
     sending: Boolean,
     error: String?,
     onRefresh: () -> Unit,
-    onDismissContactDetails: () -> Unit
+    showContactDetails: Boolean
 ) {
     val listState = rememberLazyListState()
     val closed = ticket.status == "resolved" || ticket.status == "closed"
