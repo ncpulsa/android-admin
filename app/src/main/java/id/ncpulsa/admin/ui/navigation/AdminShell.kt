@@ -1,0 +1,131 @@
+package id.ncpulsa.admin
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun AdminShell(
+    activeMenu: String,
+    onMenuSelected: (String) -> Unit,
+    menuSheetOpen: Boolean,
+    onMenuSheetChange: (Boolean) -> Unit,
+    onLogout: () -> Unit
+) {
+    Scaffold(
+        containerColor = PageBg,
+        topBar = {
+            TopAppBar(
+                title = {
+                    Column {
+                        Text(activeMenu, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+                        Text("NcPulsa Admin Console", fontSize = 11.sp, color = Muted)
+                    }
+                },
+                navigationIcon = {
+                    IconButton(onClick = { onMenuSheetChange(true) }) {
+                        Icon(Icons.Default.Menu, contentDescription = "Buka menu", tint = Ink)
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { }) {
+                        Icon(Icons.Default.NotificationsNone, contentDescription = "Notifikasi", tint = Ink)
+                    }
+                    IconButton(onClick = onLogout) {
+                        Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Teal)
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+            )
+        },
+        bottomBar = {
+            NavigationBar(containerColor = Color.White) {
+                val destinations = listOf("Ringkasan", "Pengguna", "Transaksi", "Lainnya")
+                val icons = listOf(Icons.Default.Dashboard, Icons.Default.People, Icons.Default.ReceiptLong, Icons.Default.Apps)
+                destinations.forEachIndexed { index, label ->
+                    NavigationBarItem(
+                        selected = if (label == "Lainnya") false else activeMenu == label,
+                        onClick = {
+                            if (label == "Lainnya") onMenuSheetChange(true) else onMenuSelected(label)
+                        },
+                        icon = { Icon(icons[index], contentDescription = label) },
+                        label = { Text(label, fontSize = 10.sp) }
+                    )
+                }
+            }
+        }
+    ) { padding ->
+        if (activeMenu == "Ringkasan") {
+            DashboardScreen(onNavigate = onMenuSelected, modifier = Modifier.padding(padding))
+        } else {
+            ModulePreviewScreen(activeMenu, Modifier.padding(padding))
+        }
+    }
+
+    if (menuSheetOpen) {
+        AdminMenuSheet(
+            activeMenu = activeMenu,
+            onSelect = onMenuSelected,
+            onClose = { onMenuSheetChange(false) }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun AdminMenuSheet(
+    activeMenu: String,
+    onSelect: (String) -> Unit,
+    onClose: () -> Unit
+) {
+    ModalBottomSheet(onDismissRequest = onClose, containerColor = Color.White) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("Semua Menu", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
+            Spacer(Modifier.weight(1f))
+            IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = "Tutup menu") }
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).padding(horizontal = 12.dp)
+        ) {
+            AdminMenuGroups.all.forEach { group ->
+                item {
+                    Text(
+                        group.title.uppercase(),
+                        modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
+                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Muted
+                    )
+                }
+                items(group.items) { menuItem ->
+                    NavigationDrawerItem(
+                        label = { Text(menuItem, fontSize = 14.sp) },
+                        selected = activeMenu == menuItem,
+                        onClick = { onSelect(menuItem) },
+                        modifier = Modifier.padding(vertical = 2.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        colors = NavigationDrawerItemDefaults.colors(
+                            selectedContainerColor = Teal.copy(alpha = 0.12f),
+                            selectedTextColor = TealDark,
+                            unselectedTextColor = Ink
+                        )
+                    )
+                }
+            }
+            item { Spacer(Modifier.height(24.dp)) }
+        }
+    }
+}
