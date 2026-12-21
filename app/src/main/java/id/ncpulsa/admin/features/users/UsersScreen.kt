@@ -199,6 +199,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                                     "unlock_pin" -> repository.unlockTransactionPin(target.id)
                                     "reset_pin" -> repository.resetTransactionPin(target.id)
                                     "delete" -> repository.permanentlyDeleteMember(target.id)
+                                    else -> Unit
                                 }
                             }.onSuccess {
                                 message = when (action) {
@@ -216,8 +217,9 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                             }
                             actionLoading = false
                         }
-                    }
-                ) { Text(if (actionLoading) "Memproses..." else "Simpan") }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = if (action == "delete") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                ) { Text(if (actionLoading) "Memproses..." else if (action == "delete") "Hapus Permanen" else "Simpan") }
             },
             dismissButton = {
                 TextButton(enabled = !actionLoading, onClick = { selectedUser = null }) { Text("Batal") }
