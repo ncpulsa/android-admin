@@ -49,7 +49,11 @@ internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
                     "Aktivitas keuangan" to data.financialActivityCount.toString()
                 ), "Informasi kontak disamarkan. Pengaturan kata sandi atau pembuatan akun demo belum diaktifkan di APK.")
             }
-        } ?: if (!loading && error == null) Text("Status belum tersedia.", fontSize = 11.sp)
+        } ?: if (!loading && error == null) {
+            Text("Status belum tersedia.", fontSize = 11.sp)
+        } else {
+            Unit
+        }
         Text("Pemeriksaan ini tidak mengubah akun member, saldo, riwayat transaksi, atau kata sandi.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
