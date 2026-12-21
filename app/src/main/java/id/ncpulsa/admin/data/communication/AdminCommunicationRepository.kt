@@ -52,7 +52,6 @@ internal class AdminCommunicationRepository(context: Context) {
     suspend fun connectGateway():String = withContext(Dispatchers.IO) { api.connectWhatsAppGateway().toString() }
     suspend fun disconnectGateway():String = withContext(Dispatchers.IO) { api.disconnectWhatsAppGateway().toString() }
 
-    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
 
     suspend fun updateCustomerService(number:String) = withContext(Dispatchers.IO) { api.updateCustomerServiceNumber(number) }
 
@@ -61,7 +60,6 @@ internal class AdminCommunicationRepository(context: Context) {
         CustomerServiceStatus(json.optString("whatsapp_number"))
     }
 
-    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
 
     suspend fun updateEmailBridge(secret:String) = withContext(Dispatchers.IO) { api.updateEmailBridgeConfig(secret) }
 
