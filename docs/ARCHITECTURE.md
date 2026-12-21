@@ -229,3 +229,12 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Semua modul katalog baca-saja. Endpoint POST/PATCH/DELETE produk/kategori dan endpoint POST/PUT/DELETE pricing tidak dipanggil.
 - Modul membutuhkan izin products.manage sesuai middleware server.
 - Data daftar produk difilter secara lokal pada halaman yang sedang dimuat karena endpoint GET /api/products belum menyediakan parameter pencarian atau total count.
+
+
+## Integrasi Provider Digiflazz (read-only)
+
+- Layar Provider membaca GET /api/provider/digiflazz/status, /control, /credentials, /callback/status, dan /logs.
+- Layar Katalog Provider membaca GET /api/provider/catalog/credentials dan /logs.
+- Status provider menampilkan gerbang Production, kesiapan relay, konfigurasi webhook, dan metadata riwayat tanpa menampilkan secret maupun response body mentah.
+- Tidak ada pemanggilan endpoint untuk menyimpan kredensial, mengubah gerbang Production, mengirim ping webhook, mengambil saldo live, atau sinkronisasi katalog.
+- Sinkronisasi katalog secara backend dapat mengubah cost, harga jual otomatis, kategori, dan status provider. Aksi tersebut sengaja tidak tersedia pada APK tahap ini.
