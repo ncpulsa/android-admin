@@ -16,7 +16,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-private fun ConfigurationFormPreview(
+internal fun ConfigurationFormPreview(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
