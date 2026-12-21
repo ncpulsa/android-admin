@@ -14,7 +14,7 @@ internal class AdminWalletRepository(context: Context) {
             result.optLong("balance")
         }
 
-    suspend fun load(limit: Int = 50, offset: Int = 0, search: String = ""): AdminWalletPage =
+    suspend fun load(limit: Int = 10, offset: Int = 0, search: String = ""): AdminWalletPage =
         withContext(Dispatchers.IO) {
             val json = api.wallets(limit, offset, search)
             val items = json.optJSONArray("items")?.let { rows ->
