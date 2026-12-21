@@ -177,6 +177,19 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun updateSupportAiSettings(apiKey: String, enabled: Boolean): JSONObject {
+        require(apiKey.isBlank() || apiKey.length in 20..500)
+        val body = JSONObject().put("enabled", enabled)
+        if (apiKey.isNotBlank()) body.put("api_key", apiKey)
+        val response = execute("/api/support/ai-settings", "PUT", body.toString(), true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun testSupportAiConnection(): JSONObject {
+        val response = execute("/api/support/ai-settings/test", "POST", "{}", true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun identitySecurityStatus(): JSONObject {
         val response = execute("/api/identity-security/status", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
