@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -409,27 +411,50 @@ private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector
 @Composable
 private fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
     var search by remember(title) { mutableStateOf("") }
-    val helper = when (title) {
-        "Pengguna" -> "Kelola akun, status anggota, dan detail pengguna."
-        "Verifikasi Identitas" -> "Tinjau status verifikasi dan dokumen sesuai akses admin."
-        "Komisi" -> "Pantau komisi dan ringkasan pencatatan."
-        "Chat", "Setelan Chat" -> "Kelola percakapan dan alur layanan pelanggan."
-        "Transaksi", "Deposit", "Wallet", "Rekening Bank", "Laporan" -> "Pantau transaksi dan keuangan dengan filter yang jelas."
-        "Produk", "Kategori", "Harga", "Katalog Provider" -> "Kelola katalog dan informasi produk."
-        else -> "Kelola konfigurasi dan aktivitas sistem NcPulsa."
-    }
+    var selectedFilter by remember(title) { mutableStateOf("Semua") }
     val filters = when (title) {
         "Pengguna" -> listOf("Semua", "Aktif", "Nonaktif")
-        "Deposit" -> listOf("Semua", "Menunggu", "Disetujui", "Ditolak")
+        "Verifikasi Identitas" -> listOf("Semua", "Menunggu", "Disetujui", "Ditolak")
+        "Deposit" -> listOf("Semua", "Menunggu", "Disetujui", "Ditolak", "Expired")
         "Chat" -> listOf("Pesan Baru", "Diproses", "Selesai", "Ditutup")
         "Transaksi" -> listOf("Semua", "Berhasil", "Pending", "Gagal")
+        "Produk", "Kategori", "Harga", "Katalog Provider" -> listOf("Semua", "Aktif", "Nonaktif")
+        "Permintaan Hapus Akun" -> listOf("Semua", "Baru", "Diproses", "Selesai")
         else -> listOf("Semua", "Aktif", "Nonaktif")
     }
-    var selectedFilter by remember(title) { mutableStateOf(filters.first()) }
+    val helper = when (title) {
+        "Pengguna" -> "Cari anggota dan tinjau profil serta aktivitas akun."
+        "Verifikasi Identitas" -> "Periksa pengajuan identitas melalui akses dokumen resmi."
+        "Komisi" -> "Pantau ringkasan komisi, anggota, dan periode."
+        "Chat" -> "Kelola percakapan anggota dan status layanan."
+        "Setelan Chat" -> "Atur perilaku percakapan dan alur layanan."
+        "Produk" -> "Kelola produk, SKU, kategori, dan status."
+        "Kategori" -> "Kelola pengelompokan katalog produk."
+        "Harga" -> "Tinjau harga modal, harga jual, dan perubahan."
+        "Transaksi" -> "Telusuri transaksi dan detail status provider."
+        "Testing Live" -> "Pemeriksaan provider. Pastikan lingkungan uji sebelum tindakan."
+        "Deposit" -> "Tinjau pembayaran masuk dan keputusan deposit."
+        "Rekening Bank" -> "Kelola rekening tujuan dengan data sensitif tersamarkan."
+        "Wallet" -> "Pantau metode dan saldo wallet sesuai izin."
+        "Laporan" -> "Pilih periode laporan menggunakan waktu WIB."
+        "Promo" -> "Kelola kode promo, periode, kuota, dan penggunaan."
+        "Audit Log" -> "Riwayat aktivitas admin bersifat baca-saja."
+        "Provider" -> "Pantau koneksi, prioritas, dan status provider."
+        "Katalog Provider" -> "Kelola pemetaan SKU dan katalog provider."
+        "Keamanan Identitas" -> "Tinjau kebijakan akses dan perlindungan data identitas."
+        "Email SMTP" -> "Konfigurasi email keluar dengan kredensial tersamarkan."
+        "WhatsApp OTP" -> "Konfigurasi pengiriman OTP, terpisah dari WhatsApp CS."
+        "WhatsApp CS" -> "Konfigurasi kanal layanan pelanggan."
+        "Google Drive" -> "Status penyimpanan dokumen identitas pada Google Drive."
+        "Manajemen Admin" -> "Kelola admin, peran, dan hak akses."
+        "Permintaan Hapus Akun" -> "Tinjau permintaan dan persyaratan penghapusan akun."
+        "Akun Demo Play Store" -> "Kelola status akun demo untuk kebutuhan pengujian."
+        else -> "Pengaturan dan operasional NcPulsa."
+    }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
@@ -439,52 +464,290 @@ private fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
                 Text(helper, fontSize = 13.sp, color = Muted)
             }
         }
+        if (title in listOf("Pengguna", "Verifikasi Identitas", "Komisi", "Chat", "Produk", "Kategori", "Harga", "Transaksi", "Deposit", "Promo", "Audit Log", "Provider", "Katalog Provider", "Manajemen Admin", "Permintaan Hapus Akun")) {
+            item { ModuleSummaryStrip(title) }
+        }
+        if (title !in listOf("Setelan Chat", "Testing Live", "Keamanan Identitas", "Email SMTP", "WhatsApp OTP", "WhatsApp CS", "Google Drive", "Akun Demo Play Store", "Laporan")) {
+            item {
+                OutlinedTextField(
+                    value = search,
+                    onValueChange = { search = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = { Text("Cari pada $title...") },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Muted) },
+                    shape = RoundedCornerShape(12.dp)
+                )
+            }
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    filters.forEach { filter ->
+                        FilterChip(
+                            selected = selectedFilter == filter,
+                            onClick = { selectedFilter = filter },
+                            label = { Text(filter, fontSize = 11.sp) },
+                            shape = RoundedCornerShape(10.dp)
+                        )
+                    }
+                }
+            }
+        }
+        item { ModuleSpecificContent(title) }
         item {
-            OutlinedTextField(
-                value = search,
-                onValueChange = { search = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                placeholder = { Text("Cari $title...") },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Muted) },
-                shape = RoundedCornerShape(12.dp)
+            PreviewNotice(
+                text = "Pratinjau desain. Data dan tindakan belum terhubung ke server NcPulsa."
             )
         }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                filters.forEach { filter ->
-                    FilterChip(
-                        selected = selectedFilter == filter,
-                        onClick = { selectedFilter = filter },
-                        label = { Text(filter, fontSize = 11.sp) },
-                        shape = RoundedCornerShape(10.dp)
-                    )
-                }
-            }
-        }
-        item {
+    }
+}
+
+@Composable
+private fun ModuleSummaryStrip(title: String) {
+    val metrics = when (title) {
+        "Pengguna" -> listOf("Total anggota" to "—", "Aktif" to "—", "Nonaktif" to "—")
+        "Verifikasi Identitas" -> listOf("Menunggu" to "—", "Disetujui" to "—", "Ditolak" to "—")
+        "Komisi" -> listOf("Periode ini" to "—", "Anggota" to "—", "Total" to "—")
+        "Chat" -> listOf("Pesan baru" to "—", "Diproses" to "—", "Selesai" to "—")
+        "Deposit" -> listOf("Menunggu" to "—", "Disetujui" to "—", "Expired" to "—")
+        "Transaksi" -> listOf("Berhasil" to "—", "Pending" to "—", "Gagal" to "—")
+        "Produk", "Kategori", "Harga", "Katalog Provider" -> listOf("Total item" to "—", "Aktif" to "—", "Nonaktif" to "—")
+        "Promo" -> listOf("Berjalan" to "—", "Terjadwal" to "—", "Berakhir" to "—")
+        "Audit Log" -> listOf("Aktivitas hari ini" to "—", "Admin aktif" to "—", "Perlu tinjau" to "—")
+        "Provider" -> listOf("Terhubung" to "—", "Gangguan" to "—", "Nonaktif" to "—")
+        "Manajemen Admin" -> listOf("Total admin" to "—", "Aktif" to "—", "Nonaktif" to "—")
+        else -> listOf("Permintaan baru" to "—", "Diproses" to "—", "Selesai" to "—")
+    }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        metrics.forEach { (label, value) ->
             Card(
+                modifier = Modifier.weight(1f),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
-                shape = RoundedCornerShape(14.dp)
+                shape = RoundedCornerShape(12.dp)
             ) {
-                Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(
-                        Modifier.size(48.dp).background(Teal.copy(alpha = 0.10f), CircleShape),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(Icons.Default.Dns, contentDescription = null, tint = TealDark, modifier = Modifier.size(24.dp))
-                    }
-                    Spacer(Modifier.height(12.dp))
-                    Text("Tampilan $title", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink)
-                    Spacer(Modifier.height(5.dp))
-                    Text(
-                        "Daftar dan detail akan diisi dari API NcPulsa setelah audit endpoint dan hak akses selesai.",
-                        fontSize = 12.sp, color = Muted
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text("MODE DESAIN • DATA BELUM TERHUBUNG", fontSize = 10.sp, color = Amber, fontWeight = FontWeight.Bold)
+                Column(Modifier.padding(11.dp)) {
+                    Text(value, color = Ink, fontSize = 19.sp, fontWeight = FontWeight.Bold)
+                    Text(label, color = Muted, fontSize = 10.sp)
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ModuleSpecificContent(title: String) {
+    when (title) {
+        "Pengguna" -> {
+            PreviewSection("Daftar pengguna") {
+                PreviewRecord("Nama anggota", "email / nomor tersamarkan", "Status akun", "Aktif")
+                PreviewRecord("Tanggal bergabung", "—", "Saldo", "—")
+                PreviewActionHint("Buka detail untuk profil, transaksi, komisi, dan verifikasi.")
+            }
+        }
+        "Verifikasi Identitas" -> {
+            PreviewSection("Pemeriksaan identitas") {
+                PreviewRecord("Pemohon", "Nama anggota", "Status", "Menunggu")
+                PreviewRecord("Dokumen", "Pratinjau melalui Google Drive", "Privasi", "Dilindungi")
+                PreviewActionHint("Persetujuan atau penolakan memerlukan pemeriksaan dokumen dan catatan admin.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.weight(1f)) { Text("Tolak") }
+                    Button(onClick = { }, enabled = false, modifier = Modifier.weight(1f)) { Text("Setujui") }
+                }
+            }
+        }
+        "Deposit" -> {
+            PreviewSection("Detail deposit") {
+                PreviewRecord("ID Deposit", "DP-••••••", "Status", "Menunggu")
+                PreviewRecord("Anggota", "Nama anggota", "Nominal", "Rp —")
+                PreviewRecord("Metode", "QRIS / transfer", "Waktu", "— WIB")
+                PreviewActionHint("Status Expired ditampilkan terpisah dan tidak dihitung sebagai deposit menunggu.")
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.weight(1f)) { Text("Tolak") }
+                    Button(onClick = { }, enabled = false, modifier = Modifier.weight(1f)) { Text("Setujui") }
+                }
+            }
+        }
+        "Chat" -> {
+            PreviewSection("Kotak masuk percakapan") {
+                PreviewRecord("Nama anggota", "Cuplikan pesan terakhir", "Status", "Pesan Baru")
+                PreviewRecord("Waktu pesan", "— WIB", "Belum dibaca", "—")
+                PreviewChatBubble("Anggota", "Contoh area pesan dari anggota.")
+                PreviewChatBubble("Admin", "Contoh balasan admin.", isAdmin = true)
+                PreviewChatBubble("AI", "Balasan AI akan dibedakan secara visual.", isAi = true)
+                PreviewActionHint("Status Selesai mengunci balasan anggota sesuai aturan server.")
+            }
+        }
+        "Setelan Chat" -> PreviewSection("Alur status chat") {
+            PreviewRecord("Pesan Baru", "Percakapan masuk", "Diproses", "Admin menangani")
+            PreviewRecord("Selesai", "Percakapan ditandai selesai", "Ditutup", "Percakapan ditutup")
+            PreviewActionHint("Perbedaan status dan izin balas harus mengikuti kebijakan backend.")
+        }
+        "Transaksi" -> PreviewSection("Detail transaksi") {
+            PreviewRecord("ID transaksi", "TRX-••••••", "Status", "Pending")
+            PreviewRecord("Produk", "Nama produk", "Nominal", "Rp —")
+            PreviewRecord("Provider", "Referensi provider", "Waktu", "— WIB")
+            PreviewActionHint("Refund atau pengulangan transaksi tidak tersedia dalam pratinjau.")
+        }
+        "Produk", "Kategori", "Harga", "Katalog Provider" -> PreviewSection("Katalog") {
+            PreviewRecord("Nama item", "Nama produk / kategori", "Status", "Aktif")
+            PreviewRecord("SKU", "SKU-••••", "Kategori", "—")
+            PreviewRecord("Harga modal", "Rp —", "Harga jual", "Rp —")
+            PreviewActionHint("Perubahan harga harus memperlihatkan nilai lama dan baru sebelum disimpan.")
+            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Tambah / Edit belum tersedia") }
+        }
+        "Testing Live" -> PreviewSection("Pemeriksaan koneksi provider") {
+            PreviewRecord("Lingkungan", "Belum ditentukan", "Status", "Belum diuji")
+            PreviewActionHint("Tidak ada transaksi uji yang dikirim otomatis. Pastikan mode simulasi atau transaksi nyata sebelum pengujian.")
+            Button(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Mulai pemeriksaan — belum aktif") }
+        }
+        "Provider" -> PreviewSection("Status provider") {
+            PreviewRecord("Provider utama", "Nama provider", "Koneksi", "Belum diperiksa")
+            PreviewRecord("Prioritas", "Sesuai konfigurasi server", "Saldo", "Rp —")
+            PreviewActionHint("Token dan kredensial provider selalu disamarkan.")
+        }
+        "WhatsApp OTP", "WhatsApp CS" -> PreviewSection("Konfigurasi WhatsApp") {
+            PreviewRecord("Provider", "Belum terhubung", "Status", "Belum diperiksa")
+            PreviewRecord("Metode", "POST / GET", "Prioritas", "—")
+            PreviewRecord("Kredensial", "••••••••••", "QR", "Jika didukung provider")
+            PreviewActionHint("OTP dan layanan pelanggan memakai konfigurasi terpisah. Uji kirim memerlukan konfirmasi.")
+            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Uji koneksi belum aktif") }
+        }
+        "Email SMTP" -> PreviewSection("Pengaturan email") {
+            PreviewRecord("Host SMTP", "smtp.example", "Port", "—")
+            PreviewRecord("Keamanan", "TLS / SSL", "Pengirim", "—")
+            PreviewRecord("Password", "••••••••", "Status", "Belum diperiksa")
+            PreviewActionHint("Kredensial tidak ditampilkan penuh dan pengiriman uji belum diaktifkan.")
+        }
+        "Google Drive" -> PreviewSection("Penyimpanan dokumen") {
+            PreviewRecord("Layanan", "Google Drive", "Koneksi", "Belum diperiksa")
+            PreviewRecord("Folder tujuan", "Disediakan server", "Akses", "Terbatas")
+            PreviewActionHint("Dokumen KTP dan selfie tetap menggunakan Google Drive, tidak dipindahkan ke R2.")
+        }
+        "Rekening Bank", "Wallet" -> PreviewSection("Metode pembayaran") {
+            PreviewRecord("Nama metode", "Bank / wallet", "Status", "Aktif")
+            PreviewRecord("Pemilik", "Nama tersamarkan", "Nomor", "•••• ••••")
+            PreviewActionHint("Nomor rekening dan identitas pemilik tersamarkan secara default.")
+        }
+        "Laporan" -> PreviewSection("Filter laporan") {
+            PreviewRecord("Periode mulai", "Pilih tanggal", "Periode akhir", "Pilih tanggal")
+            PreviewRecord("Zona waktu", "Asia/Jakarta", "Ekspor", "Jika API mendukung")
+            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Tampilkan laporan belum aktif") }
+        }
+        "Audit Log" -> PreviewSection("Aktivitas admin") {
+            PreviewRecord("Pelaku", "Admin", "Aksi", "Perubahan data")
+            PreviewRecord("Objek", "—", "Waktu", "— WIB")
+            PreviewActionHint("Audit log bersifat baca-saja dan tidak dapat diedit dari aplikasi.")
+        }
+        "Manajemen Admin" -> PreviewSection("Daftar administrator") {
+            PreviewRecord("Nama admin", "Nama dan email", "Peran", "Role")
+            PreviewRecord("Status", "Aktif / Nonaktif", "Aktivitas", "— WIB")
+            PreviewActionHint("Perubahan peran harus memerlukan otorisasi dan konfirmasi.")
+        }
+        "Permintaan Hapus Akun" -> PreviewSection("Permintaan penghapusan") {
+            PreviewRecord("Pemohon", "Identitas ringkas", "Status", "Baru")
+            PreviewRecord("Alasan", "Ringkasan permintaan", "Tanggal", "— WIB")
+            PreviewActionHint("Penghapusan permanen hanya melalui endpoint resmi dan pemeriksaan syarat.")
+            Button(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth(), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB42318))) {
+                Text("Hapus permanen — belum aktif")
+            }
+        }
+        "Keamanan Identitas" -> PreviewSection("Perlindungan data") {
+            PreviewRecord("Penyimpanan", "Google Drive", "Enkripsi", "Status dari server")
+            PreviewRecord("NIK", "Tersamarkan", "Akses", "Berbasis izin")
+            PreviewActionHint("Jangan tampilkan NIK penuh atau menyimpan salinan dokumen ke perangkat.")
+        }
+        "Promo" -> PreviewSection("Manajemen promo") {
+            PreviewRecord("Kode promo", "PROMO•••", "Status", "Berjalan")
+            PreviewRecord("Periode", "— sampai —", "Kuota", "—")
+            PreviewRecord("Penggunaan", "—", "Batas pemakaian", "—")
+        }
+        "Akun Demo Play Store" -> PreviewSection("Akun demo") {
+            PreviewRecord("Status akun", "Belum dibaca dari server", "Masa berlaku", "—")
+            PreviewActionHint("Rahasia login tidak ditampilkan di daftar maupun log.")
+        }
+        else -> PreviewSection("Pengaturan modul") {
+            PreviewRecord("Status koneksi", "Belum terhubung", "Sumber data", "API NcPulsa")
+            PreviewActionHint("Detail konfigurasi akan disesuaikan setelah audit endpoint dan hak akses.")
+        }
+    }
+}
+
+@Composable
+private fun PreviewSection(title: String, content: @Composable ColumnScope.() -> Unit) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        shape = RoundedCornerShape(14.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            content = {
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
+                content()
+            }
+        )
+    }
+}
+
+@Composable
+private fun PreviewRecord(
+    leftLabel: String,
+    leftValue: String,
+    rightLabel: String,
+    rightValue: String
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(leftLabel, fontSize = 10.sp, color = Muted)
+            Text(leftValue, fontSize = 12.sp, color = Ink, fontWeight = FontWeight.Medium)
+        }
+        Column(Modifier.weight(1f)) {
+            Text(rightLabel, fontSize = 10.sp, color = Muted)
+            Text(rightValue, fontSize = 12.sp, color = Ink, fontWeight = FontWeight.Medium)
+        }
+    }
+    HorizontalDivider(color = Line.copy(alpha = 0.7f))
+}
+
+@Composable
+private fun PreviewActionHint(text: String) {
+    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Icon(Icons.Default.Info, contentDescription = null, tint = Amber, modifier = Modifier.size(16.dp))
+        Text(text, fontSize = 11.sp, color = Muted)
+    }
+}
+
+@Composable
+private fun PreviewChatBubble(
+    sender: String,
+    message: String,
+    isAdmin: Boolean = false,
+    isAi: Boolean = false
+) {
+    val bubbleColor = when {
+        isAdmin -> Teal.copy(alpha = 0.12f)
+        isAi -> Color(0xFFF1EAFE)
+        else -> PageBg
+    }
+    val alignment = if (isAdmin) Alignment.End else Alignment.Start
+    Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = alignment) {
+        Text(sender, fontSize = 10.sp, color = Muted, fontWeight = FontWeight.SemiBold)
+        Surface(color = bubbleColor, shape = RoundedCornerShape(12.dp)) {
+            Text(message, modifier = Modifier.padding(11.dp), fontSize = 12.sp, color = Ink)
+        }
+    }
+}
+
+@Composable
+private fun PreviewNotice(text: String) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Icon(Icons.Default.Info, contentDescription = null, tint = Amber, modifier = Modifier.size(15.dp))
+        Text(text, fontSize = 11.sp, color = Muted)
     }
 }
