@@ -458,6 +458,13 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { JSONObject(it.body?.string().orEmpty()) }
     }
 
+    fun updateCommissionSettings(user:Long,agen:Long,reseller:Long):JSONObject {
+        require(listOf(user,agen,reseller).all { it in 0..1_000_000_000L })
+        val body=JSONObject().put("user",user).put("agen",agen).put("reseller",reseller)
+        val response=execute("/api/commissions/settings","PUT",body.toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun commissions(limit: Int = 100): JSONObject {
         require(limit in 1..200)
         val response = execute("/api/commissions?limit=$limit", "GET", authenticated = true)
