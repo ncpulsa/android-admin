@@ -62,6 +62,7 @@ internal fun NcPulsaAdminApp() {
                 errorMessage = loginError
             )
             else -> AdminShell(
+                admin = admin,
                 activeMenu = appState.activeMenu,
                 onMenuSelected = appState::selectMenu,
                 menuSheetOpen = appState.isMenuSheetOpen,
