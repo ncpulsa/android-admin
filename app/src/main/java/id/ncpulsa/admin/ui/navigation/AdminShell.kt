@@ -1,6 +1,7 @@
 package id.ncpulsa.admin
 
 import androidx.compose.foundation.layout.*
+import id.ncpulsa.admin.features.users.UsersScreen
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -73,10 +74,10 @@ internal fun AdminShell(
             }
         }
     ) { padding ->
-        if (activeMenu == "Ringkasan") {
-            DashboardScreen(onNavigate = onMenuSelected, modifier = Modifier.padding(padding))
-        } else {
-            ModulePreviewScreen(activeMenu, Modifier.padding(padding))
+        when (activeMenu) {
+            "Ringkasan" -> DashboardScreen(onNavigate = onMenuSelected, modifier = Modifier.padding(padding))
+            "Pengguna" -> UsersScreen(modifier = Modifier.padding(padding))
+            else -> ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
     }
 
