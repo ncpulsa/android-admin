@@ -20,12 +20,14 @@ Gunakan **MAJOR.MINOR.PATCH** untuk `versionName`, misalnya `0.1.0`.
 - **MINOR**: penambahan fitur atau modul baru yang tetap kompatibel. Contoh: `0.2.0` menjadi `0.3.0`.
 - **PATCH**: perbaikan bug, keamanan, tampilan, aksesibilitas, atau penyempurnaan tanpa menghapus fitur. Contoh: `0.1.0` menjadi `0.1.1`.
 
-Selama tahap desain awal, versi awal adalah `0.1.0-design`. Setelah setiap perubahan yang dipaketkan menjadi APK, naikkan PATCH atau MINOR sesuai jenis perubahan. Jangan pernah menurunkan nomor versi.
+Versi baseline source saat ini adalah `0.1.1-design` dengan `versionCode 2`. Setelah setiap perubahan yang dipaketkan menjadi APK, naikkan PATCH atau MINOR sesuai jenis perubahan. Workflow manual menghasilkan suffix build unik dan kode numerik unik untuk setiap run/attempt. Jangan pernah menurunkan nomor versi.
 
 ## 3. versionCode wajib selalu naik
 
 - `versionCode` adalah bilangan bulat dan harus lebih besar dari seluruh APK yang pernah dibagikan.
 - Jangan menggunakan ulang `versionCode`, meskipun isi APK berubah.
+- Setiap eksekusi build manual, termasuk rerun workflow, wajib menghasilkan pasangan versi baru. Workflow menghitung kode unik dari nomor run dan nomor attempt GitHub Actions, lalu menyuntikkannya ke Gradle melalui `NCPULSA_VERSION_CODE` dan `NCPULSA_VERSION_NAME`.
+- Build lokal tanpa variabel workflow memakai baseline source saat ini; sebelum membagikan APK lokal, pengembang wajib menaikkan kedua nilai tersebut terlebih dahulu.
 - Setiap APK debug/internal/beta/produksi yang dibagikan harus memiliki catatan versi dan commit sumber.
 - Sebelum build, periksa `versionCode` terakhir di branch dan riwayat rilis/artifact. Jika riwayat belum diketahui, jangan menebak nomor rilis; verifikasi dahulu.
 - Contoh urutan: `versionName 0.1.0` / `versionCode 1`, lalu `0.1.1` / `2`, lalu `0.2.0` / `3`. Angka ini contoh urutan, bukan izin untuk mengulang kode versi yang sudah terpakai.
