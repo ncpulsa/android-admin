@@ -1,3 +1,11 @@
+
+## 2026-12-22 — layar status operasional
+
+- Menyambungkan menu Setelan Chat ke status konfigurasi AI Live Chat (read-only).
+- Menyambungkan Keamanan Identitas ke status kunci HMAC tanpa mengambil nilai rahasia.
+- Menyambungkan Akun Demo Play Store ke pemeriksaan akun demo; email dan telepon disamarkan.
+- Tidak menambahkan aksi ubah konfigurasi, tes AI, buat akun, atau reset kata sandi.
+
 ## 2026-12-22 — privasi pratinjau notifikasi
 
 - Notifikasi yang dirender oleh callback aplikasi menggunakan teks generik per kategori, bukan title/body dari payload server.
