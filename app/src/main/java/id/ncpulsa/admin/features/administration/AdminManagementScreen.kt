@@ -14,24 +14,130 @@ import id.ncpulsa.admin.data.administration.ManagedAdmin
 import id.ncpulsa.admin.data.administration.AdminRole
 import kotlinx.coroutines.launch
 
-@Composable internal fun AdminManagementScreen(modifier:Modifier=Modifier){
- val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val scope=rememberCoroutineScope()
- var admins by remember{mutableStateOf<List<ManagedAdmin>>(emptyList())};var roles by remember{mutableStateOf<List<AdminRole>>(emptyList())}
- var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
- fun load(){scope.launch{loading=true;error=null;runCatching{repo.admins()}.onSuccess{admins=it.first;roles=it.second}.onFailure{error=it.message?:"Daftar admin gagal dimuat."};loading=false}}
- LaunchedEffect(repo){load()}
- Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-  AdministrationHeader("Manajemen Admin","Akun admin, role, dan status • hanya baca",loading,::load)
-  error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
-  LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
-   item{AdministrationCard("Ringkasan",listOf("Total akun admin" to admins.size.toString(),"Role tersedia" to roles.size.toString(),"Admin aktif" to admins.count{it.status=="active"}.toString()),"Pengelolaan role/status dan pembuatan akun belum diaktifkan di APK.")}
-   items(admins,key={it.id}){a->
-    AdministrationCard(a.displayName.ifBlank{a.username},listOf(
-     "Username" to a.username,"Email" to a.email,"Role" to a.roleName,
-     "Status" to a.status,"Login terakhir" to a.lastLoginAt
-    ),"Akun ID: "+a.id)
-   }
-   if(admins.isEmpty()&&!loading&&error==null)item{Text("Belum ada data admin.",fontSize=11.sp)}
-  }
- }
+@Composable
+internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repo = remember(context) { AdminAdministrationRepository(context) }
+    val scope = rememberCoroutineScope()
+    var admins by remember { mutableStateOf<List<ManagedAdmin>>(emptyList()) }
+    var roles by remember { mutableStateOf<List<AdminRole>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var isSuperAdmin by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<ManagedAdmin?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    var username by remember { mutableStateOf("") }
+    var displayName by remember { mutableStateOf("") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    var roleId by remember { mutableStateOf("") }
+    var status by remember { mutableStateOf("active") }
+
+    fun load() {
+        scope.launch {
+            loading = true
+            error = null
+            runCatching { repo.admins() }
+                .onSuccess { admins = it.first; roles = it.second; if (roleId.isBlank()) roleId = it.second.firstOrNull()?.id.orEmpty() }
+                .onFailure { error = it.message ?: "Daftar admin gagal dimuat." }
+            loading = false
+        }
+    }
+    LaunchedEffect(repo) {
+        runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
+            .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
+        load()
+    }
+
+    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        AdministrationHeader("Manajemen Admin", "Kelola akun, role, dan status admin", loading, ::load)
+        if (isSuperAdmin) Button(onClick = {
+            creating = true; selected = null; username = ""; displayName = ""; email = ""; password = ""; roleId = roles.firstOrNull()?.id.orEmpty(); status = "active"
+        }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Admin") }
+        message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            item {
+                AdministrationCard("Ringkasan", listOf(
+                    "Total akun admin" to admins.size.toString(),
+                    "Role tersedia" to roles.size.toString(),
+                    "Admin aktif" to admins.count { it.status == "active" }.toString()
+                ), "Aksi perubahan hanya tersedia untuk Super Admin. Backend mencegah perubahan pada akun sendiri dan melindungi satu-satunya Super Admin aktif.")
+            }
+            items(admins, key = { it.id }) { a ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(a.displayName.ifBlank { a.username }, style = MaterialTheme.typography.titleMedium)
+                        Text("@" + a.username + " • " + a.roleName, style = MaterialTheme.typography.bodySmall)
+                        Text("Email: " + a.email + " • Status: " + a.status, style = MaterialTheme.typography.bodySmall)
+                        Text("Login terakhir: " + a.lastLoginAt, style = MaterialTheme.typography.bodySmall)
+                        if (isSuperAdmin) OutlinedButton(onClick = {
+                            selected = a; creating = false; username = a.username; displayName = a.displayName
+                            email = a.email; password = ""; roleId = a.roleId; status = a.status
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Role / Status") }
+                    }
+                }
+            }
+            if (admins.isEmpty() && !loading && error == null) item { Text("Belum ada data admin.", fontSize = 11.sp) }
+        }
+    }
+
+    if (creating || selected != null) {
+        val isCreate = creating
+        AlertDialog(
+            onDismissRequest = { if (!saving) { creating = false; selected = null } },
+            title = { Text(if (isCreate) "Buat akun admin" else "Ubah admin") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (isCreate) {
+                        OutlinedTextField(username, { username = it }, label = { Text("Username") }, singleLine = true)
+                        OutlinedTextField(displayName, { displayName = it }, label = { Text("Nama tampilan") }, singleLine = true)
+                        OutlinedTextField(email, { email = it }, label = { Text("Email (opsional)") }, singleLine = true)
+                        OutlinedTextField(password, { password = it }, label = { Text("Password (minimal 12 karakter)") }, singleLine = true)
+                    } else {
+                        Text("@" + (selected?.username ?: "") + " • " + (selected?.displayName ?: ""))
+                        Text("Perubahan akun sendiri tidak diizinkan. Gunakan admin Super Admin lain.", style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text("Role", style = MaterialTheme.typography.labelMedium)
+                    roles.forEach { role ->
+                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                            RadioButton(selected = roleId == role.id, onClick = { roleId = role.id })
+                            Column {
+                                Text(role.name)
+                                if (role.description.isNotBlank()) Text(role.description, style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                    if (!isCreate) {
+                        Text("Status", style = MaterialTheme.typography.labelMedium)
+                        listOf("active", "inactive", "blocked").forEach { value ->
+                            Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                                RadioButton(selected = status == value, onClick = { status = value })
+                                Text(value)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(enabled = !saving && roleId.isNotBlank() && (!isCreate || (username.length >= 3 && displayName.length >= 2 && password.length >= 12)),
+                    onClick = {
+                        scope.launch {
+                            saving = true
+                            runCatching {
+                                if (isCreate) repo.createAdmin(username, displayName, email, password, roleId)
+                                else repo.updateAdmin(selected!!.id, roleId, status)
+                            }.onSuccess {
+                                message = if (isCreate) "Akun admin berhasil dibuat." else "Role/status admin berhasil diperbarui."
+                                creating = false; selected = null; load()
+                            }.onFailure { error = it.message ?: "Perubahan admin gagal disimpan." }
+                            saving = false
+                        }
+                    }) { Text(if (saving) "Menyimpan..." else if (isCreate) "Buat Admin" else "Simpan") }
+            },
+            dismissButton = { TextButton(enabled = !saving, onClick = { creating = false; selected = null }) { Text("Batal") } }
+        )
+    }
 }
