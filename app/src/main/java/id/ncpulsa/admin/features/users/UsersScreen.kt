@@ -262,7 +262,7 @@ private fun UserCard(user: AdminUserData, isSuperAdmin: Boolean, onAction: (Stri
                     OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f)) { Text("Buka PIN") }
                     OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f)) { Text("Reset PIN") }
                 }
-                if (!user.isDemo) OutlinedButton(onClick = { onAction("delete") }, modifier = Modifier.fillMaxWidth(),
+                if (!user.isDemo && user.balance == 0L) OutlinedButton(onClick = { onAction("delete") }, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Akun Permanen") }
             }
         }
