@@ -155,6 +155,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             "password" -> "Reset password member"
             "unlock_pin" -> "Buka kunci PIN transaksi"
             "reset_pin" -> "Reset PIN transaksi"
+            "delete" -> "Hapus akun member permanen?"
             else -> "Kelola member"
         }
         AlertDialog(
@@ -177,6 +178,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                         )
                         "unlock_pin" -> Text("Membuka kunci PIN transaksi akan menghapus penghitung percobaan gagal dan masa blokir. Hanya Super Admin yang diizinkan.", color = Muted, fontSize = 12.sp)
                         "reset_pin" -> Text("PIN transaksi dan akses biometrik member akan direset. Member harus mengatur PIN baru melalui OTP email. Hanya Super Admin yang diizinkan.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                        "delete" -> Text("Akun hanya dapat dihapus jika saldo wallet tepat Rp0 dan tidak memiliki riwayat transaksi, deposit, pembayaran, mutasi saldo, komisi, penarikan, inquiry pascabayar, atau penggunaan promo. Dokumen identitas di Google Drive juga akan dihapus. Akun demo dilindungi. Tindakan ini permanen.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                     }
                 }
             },
@@ -196,6 +198,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                                     "password" -> repository.resetPassword(target.id, newPassword)
                                     "unlock_pin" -> repository.unlockTransactionPin(target.id)
                                     "reset_pin" -> repository.resetTransactionPin(target.id)
+                                    "delete" -> repository.permanentlyDeleteMember(target.id)
                                 }
                             }.onSuccess {
                                 message = when (action) {
@@ -203,6 +206,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                                     "password" -> "Password member berhasil direset."
                                     "unlock_pin" -> "Kunci PIN transaksi berhasil dibuka."
                                     "reset_pin" -> "PIN transaksi dan biometrik berhasil direset."
+                                    "delete" -> "Akun member berhasil dihapus permanen."
                                     else -> "Tindakan berhasil."
                                 }
                                 selectedUser = null
@@ -258,6 +262,8 @@ private fun UserCard(user: AdminUserData, isSuperAdmin: Boolean, onAction: (Stri
                     OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f)) { Text("Buka PIN") }
                     OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f)) { Text("Reset PIN") }
                 }
+                if (!user.isDemo) OutlinedButton(onClick = { onAction("delete") }, modifier = Modifier.fillMaxWidth(),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Akun Permanen") }
             }
         }
     }
