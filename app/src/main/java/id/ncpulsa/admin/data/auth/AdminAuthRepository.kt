@@ -23,8 +23,10 @@ internal class AdminAuthRepository(context: Context) {
 
     suspend fun restoreSession(): AdminIdentity? {
         if (sessionStore.read().isNullOrBlank()) return null
-        val identity = runCatching { withContext(Dispatchers.IO) { api.currentAdmin() } }.getOrNull()
-        if (identity != null) registerCurrentDevice()
+        // A 401 clears the invalid session in AdminApiClient. Network/server errors
+        // are allowed to propagate so the UI can offer retry instead of false logout.
+        val identity = withContext(Dispatchers.IO) { api.currentAdmin() }
+        registerCurrentDevice()
         return identity
     }
 
