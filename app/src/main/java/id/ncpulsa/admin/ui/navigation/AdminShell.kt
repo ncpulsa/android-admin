@@ -55,6 +55,7 @@ internal fun AdminShell(
     onLogout: () -> Unit
 ) {
     var notificationSettingsOpen by remember { mutableStateOf(false) }
+    var logoutConfirmationOpen by remember { mutableStateOf(false) }
     val canOpen: (String) -> Boolean = { menu -> AdminPermissionPolicy.canOpen(admin, menu) }
     val visibleGroups = remember(admin) {
         AdminMenuGroups.all.mapNotNull { group ->
@@ -117,7 +118,7 @@ internal fun AdminShell(
                     NavigationDrawerItem(
                         label = { Text("Keluar", fontSize = 13.sp) },
                         selected = false,
-                        onClick = onLogout,
+                        onClick = { logoutConfirmationOpen = true },
                         icon = { Icon(Icons.Default.Logout, contentDescription = null) },
                         modifier = Modifier.padding(8.dp),
                         colors = NavigationDrawerItemDefaults.colors(unselectedTextColor = Color(0xFFB42318))
@@ -140,7 +141,7 @@ internal fun AdminShell(
                         IconButton(onClick = { notificationSettingsOpen = true }) {
                             Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Ink)
                         }
-                        IconButton(onClick = onLogout) {
+                        IconButton(onClick = { logoutConfirmationOpen = true }) {
                             Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Teal)
                         }
                     },
@@ -183,5 +184,22 @@ internal fun AdminShell(
 
     if (notificationSettingsOpen) {
         NotificationSettingsDialog(onDismiss = { notificationSettingsOpen = false })
+    }
+
+    if (logoutConfirmationOpen) {
+        AlertDialog(
+            onDismissRequest = { logoutConfirmationOpen = false },
+            title = { Text("Keluar dari akun?") },
+            text = { Text("Anda akan keluar dari NcPulsa Admin pada perangkat ini. Untuk menggunakan aplikasi kembali, Anda perlu login lagi.") },
+            confirmButton = {
+                TextButton(onClick = {
+                    logoutConfirmationOpen = false
+                    onLogout()
+                }) { Text("Keluar", color = Color(0xFFB42318)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { logoutConfirmationOpen = false }) { Text("Batal") }
+            }
+        )
     }
 }
