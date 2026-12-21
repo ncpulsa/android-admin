@@ -36,6 +36,7 @@ import id.ncpulsa.admin.TealDark
 import id.ncpulsa.admin.data.chat.AdminChatMessage
 import id.ncpulsa.admin.data.chat.AdminChatRepository
 import id.ncpulsa.admin.data.chat.AdminChatTicket
+import id.ncpulsa.admin.ui.components.maskAdminPhone
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
@@ -336,7 +337,7 @@ private fun ChatConversation(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     ContactDetailRow("Nama", ticket.name.ifBlank { "Tidak tersedia" })
                     ContactDetailRow("Username", ticket.username.ifBlank { "Tidak tersedia" })
-                    ContactDetailRow("Nomor HP", ticket.phone.ifBlank { "Tidak tersedia" })
+                    ContactDetailRow("Nomor HP", if (ticket.phone.isBlank()) "Tidak tersedia" else maskAdminPhone(ticket.phone))
                     ContactDetailRow("User ID", ticket.userId.ifBlank { "Tidak tersedia" })
                     ContactDetailRow("ID Percakapan", ticket.id)
                     ContactDetailRow("Subjek", ticket.subject.ifBlank { "Tidak ada subjek" })
