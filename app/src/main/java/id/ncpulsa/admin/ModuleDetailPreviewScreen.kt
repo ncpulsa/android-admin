@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-private fun ModuleDetailPreviewScreen(
+internal fun ModuleDetailPreviewScreen(
     title: String,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
