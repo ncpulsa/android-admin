@@ -62,6 +62,26 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun whatsappGatewayConfig(): JSONObject {
+        val response = execute("/api/whatsapp/config", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun whatsappOtpProviders(): JSONObject {
+        val response = execute("/api/whatsapp-otp/providers", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun emailBridgeStatus(): JSONObject {
+        val response = execute("/api/email/status", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun customerServiceNumber(): JSONObject {
+        val response = execute("/api/customer-service/number", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun digiflazzStatus(): JSONObject {
         val response = execute("/api/provider/digiflazz/status", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
