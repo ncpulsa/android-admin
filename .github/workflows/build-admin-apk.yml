@@ -15,6 +15,38 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Reject stale workflow reruns
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          LATEST_RUN_NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-admin-apk.yml/runs?per_page=1" --jq '.workflow_runs[0].run_number')
+          if [[ -z "$LATEST_RUN_NUMBER" || ! "$LATEST_RUN_NUMBER" =~ ^[0-9]+$ ]]; then
+            echo "Unable to verify the latest build run; refusing to build with an uncertain version."
+            exit 1
+          fi
+          if (( GITHUB_RUN_NUMBER < LATEST_RUN_NUMBER )); then
+            echo "This is an old workflow run. Start a new Run workflow instead of rerunning an older build."
+            exit 1
+          fi
+
+      - name: Reserve unique app version before toolchain setup or tests
+        id: app-version
+        shell: bash
+        run: |
+          # Reserve 999 attempt slots per run so every new run is strictly higher.
+          if (( GITHUB_RUN_ATTEMPT < 1 || GITHUB_RUN_ATTEMPT >= 1000 )); then
+            echo "Unexpected build attempt number; refusing to reuse or overflow a version slot."
+            exit 1
+          fi
+          VERSION_CODE=$((1000000 + GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))
+          VERSION_NAME="0.1.${GITHUB_RUN_NUMBER}-build${GITHUB_RUN_ATTEMPT}"
+          echo "NCPULSA_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
+          echo "NCPULSA_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Building NcPulsa Admin $VERSION_NAME (code $VERSION_CODE)"
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -33,38 +65,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-
-      - name: Reject stale workflow reruns
-        env:
-          GH_TOKEN: ${{ github.token }}
-        shell: bash
-        run: |
-          LATEST_RUN_NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-admin-apk.yml/runs?per_page=1" --jq '.workflow_runs[0].run_number')
-          if [[ -z "$LATEST_RUN_NUMBER" || ! "$LATEST_RUN_NUMBER" =~ ^[0-9]+$ ]]; then
-            echo "Unable to verify the latest build run; refusing to build with an uncertain version."
-            exit 1
-          fi
-          if (( GITHUB_RUN_NUMBER < LATEST_RUN_NUMBER )); then
-            echo "This is an old workflow run. Start a new Run workflow instead of rerunning an older build."
-            exit 1
-          fi
-
-      - name: Generate unique app version for this build
-        id: app-version
-        shell: bash
-        run: |
-          # Reserve 999 attempt slots per run so every new run is strictly higher.
-          if (( GITHUB_RUN_ATTEMPT < 1 || GITHUB_RUN_ATTEMPT >= 1000 )); then
-            echo "Unexpected build attempt number; refusing to reuse or overflow a version slot."
-            exit 1
-          fi
-          VERSION_CODE=$((1000000 + GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))
-          VERSION_NAME="0.1.${GITHUB_RUN_NUMBER}-build${GITHUB_RUN_ATTEMPT}"
-          echo "NCPULSA_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
-          echo "NCPULSA_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
-          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
-          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
-          echo "Building NcPulsa Admin $VERSION_NAME (code $VERSION_CODE)"
 
       - name: Run unit tests
         run: gradle testDebugUnitTest
