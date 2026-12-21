@@ -48,6 +48,10 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
                 "Dapat dipasang" to if (data.canSet) "Ya, sesuai syarat server" else "Tidak"
             ), "Nilai kunci tidak pernah dibaca atau ditampilkan oleh APK. Dokumen KTP dan selfie tetap berada di Google Drive.")
             Text("Pemasangan atau penggantian kunci dapat memengaruhi kemampuan membaca data identitas yang sudah tersimpan. Karena itu, APK hanya menampilkan status dan tidak menyediakan tombol perubahan.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } ?: if (!loading && error == null) Text("Status belum tersedia.", fontSize = 11.sp)
+        } ?: if (!loading && error == null) {
+            Text("Status belum tersedia.", fontSize = 11.sp)
+        } else {
+            Unit
+        }
     }
 }
