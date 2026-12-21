@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
@@ -174,7 +175,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                         }
                         "password" -> OutlinedTextField(
                             newPassword, { newPassword = it }, label = { Text("Password baru (8–128 karakter)") },
-                            singleLine = true
+                            visualTransformation = PasswordVisualTransformation(), singleLine = true
                         )
                         "unlock_pin" -> Text("Membuka kunci PIN transaksi akan menghapus penghitung percobaan gagal dan masa blokir. Hanya Super Admin yang diizinkan.", color = Muted, fontSize = 12.sp)
                         "reset_pin" -> Text("PIN transaksi dan akses biometrik member akan direset. Member harus mengatur PIN baru melalui OTP email. Hanya Super Admin yang diizinkan.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
