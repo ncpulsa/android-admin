@@ -62,6 +62,33 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun chatTickets(limit: Int = 50, status: String = ""): JSONObject {
+        require(limit in 1..100)
+        require(status.isBlank() || status in setOf("new", "processing", "resolved", "closed"))
+        val path = buildString {
+            append("/api/support/tickets?limit=$limit")
+            if (status.isNotBlank()) append("&status=$status")
+        }
+        val response = execute(path, "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun chatMessages(ticketId: String): JSONObject {
+        require(ticketId.isNotBlank())
+        val response = execute("/api/support/tickets/$ticketId/messages", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun replyToChat(ticketId: String, message: String) {
+        require(ticketId.isNotBlank() && message.isNotBlank() && message.length <= 5000)
+        execute(
+            "/api/support/tickets/$ticketId/reply",
+            "POST",
+            JSONObject().put("message", message).toString(),
+            true
+        ).close()
+    }
+
     fun registerPushToken(token: String) {
         require(token.length in 100..4096 && !token.any { it.isWhitespace() })
         execute("/api/admin/push-token", "POST",
