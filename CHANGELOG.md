@@ -1,3 +1,11 @@
+## [0.1.0-design] - 2026-12-22 — aturan kontribusi dan struktur modular
+
+- Menambahkan `docs/CONTRIBUTING.md` sebagai pedoman wajib pemisahan file, struktur direktori, keamanan, pemeriksaan, build, merge, dan batas produksi.
+- Menegaskan bahwa tidak ada batas jumlah file; pemisahan mengikuti tanggung jawab agar kode tidak menumpuk.
+- Pemeriksaan tekstual terakhir mencakup 14 file Kotlin: package sesuai dan blok kurawal seimbang; tidak ada kandidat import tidak terpakai selain operator delegated state yang memang digunakan.
+- Build/kompilasi dan uji perangkat belum dijalankan.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau konfigurasi Cloudflare.
+
 ## [0.1.0-design] - 2026-12-22 — pemisahan entry point, state, login, dan navigasi
 
 - Menyederhanakan `MainActivity.kt` menjadi entry point Android saja.
