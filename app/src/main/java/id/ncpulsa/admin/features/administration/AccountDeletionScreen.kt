@@ -1,0 +1,41 @@
+package id.ncpulsa.admin.features.administration
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import id.ncpulsa.admin.data.administration.AdminAdministrationRepository
+import id.ncpulsa.admin.data.administration.AccountDeletionRequest
+import kotlinx.coroutines.launch
+
+@Composable internal fun AccountDeletionScreen(modifier:Modifier=Modifier){
+ val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val scope=rememberCoroutineScope()
+ var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")}
+ var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
+ fun load(){scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}}
+ LaunchedEffect(status){load()}
+ val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
+ Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
+  AdministrationHeader("Permintaan Hapus Akun","Tinjauan permintaan member • hanya baca",loading,::load)
+  Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value},label={Text(label,fontSize=10.sp)})}}
+  error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
+  LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
+   item{AdministrationCard("Ringkasan hasil",listOf("Jumlah permintaan" to rows.size.toString(),"Menunggu" to rows.count{it.status=="requested"}.toString(),"Disetujui" to rows.count{it.status=="approved"}.toString(),"Selesai" to rows.count{it.status=="completed"}.toString()),"Keputusan dan penyelesaian penghapusan belum dapat dilakukan dari APK.")}
+   items(rows,key={it.id}){r->
+    AdministrationCard(r.name.ifBlank{r.username},listOf(
+     "Username" to r.username,"Email" to r.email,"Telepon" to r.phone,"Status" to r.status,
+     "Saldo wallet" to formatAdminCurrency(r.walletBalance),
+     "Saldo komisi" to formatAdminCurrency(r.commissionBalance),
+     "Diminta" to r.requestedAt,"Ditinjau" to r.reviewedAt,"Selesai" to r.completedAt,
+     "Alasan" to r.reason,"Catatan admin" to r.adminNote
+    ),"ID permintaan: "+r.id)
+   }
+   if(rows.isEmpty()&&!loading&&error==null)item{Text("Tidak ada permintaan pada filter ini.",fontSize=11.sp)}
+  }
+ }
+}
