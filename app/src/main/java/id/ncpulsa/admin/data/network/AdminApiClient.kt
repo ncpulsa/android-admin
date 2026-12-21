@@ -281,12 +281,12 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
 
     fun registerPushToken(token: String) {
         require(token.length in 100..4096 && !token.any { it.isWhitespace() })
-        execute("/api/admin/push-token", "POST",
+        execute("/api/admin/push-token/", "POST",
             JSONObject().put("token", token).put("platform", "android").toString(), true).close()
     }
 
     fun revokePushToken(token: String?) {
-        if (!token.isNullOrBlank()) execute("/api/admin/push-token", "DELETE",
+        if (!token.isNullOrBlank()) execute("/api/admin/push-token/", "DELETE",
             JSONObject().put("token", token).toString(), true).close()
     }
 
