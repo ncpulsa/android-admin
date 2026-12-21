@@ -16,3 +16,11 @@ Semua waktu menggunakan WIB (Asia/Jakarta). Versi dan status harus sesuai hasil 
 ## Aturan pencatatan update berikutnya
 
 Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat rilis sebelumnya. Catat versi, versionCode, tanggal WIB, commit, perubahan, cakupan uji, hasil build, dan risiko.
+
+## [0.1.0-design] - 2026-12-22 — lanjutan spesifikasi modul
+
+- Menambahkan `docs/MODULE-SCREEN-SPEC.md` sebagai rancangan layar untuk seluruh kelompok fitur Admin: pengguna, verifikasi identitas, komisi, chat, produk, transaksi, deposit, keuangan, promo, audit, provider, pengaturan, admin, dan permintaan hapus akun.
+- Menegaskan batas isolasi: Admin Panel produksi, APK Member, Worker, D1, dan konfigurasi Cloudflare tidak diubah.
+- Menetapkan aturan UI untuk status, konfirmasi aksi berisiko, masking data sensitif, pagination 10 data, waktu WIB, serta tidak ada auto-refresh.
+- Dokumen KTP/selfie tetap melalui Google Drive; tidak dipindahkan ke R2.
+- Tidak menjalankan build APK dan tidak melakukan deployment.
