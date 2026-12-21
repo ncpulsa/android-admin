@@ -1,3 +1,12 @@
+## [0.1.0-design] - 2026-12-22 — integrasi transaksi read-only
+
+- Menghubungkan menu Transaksi ke endpoint `GET /api/transactions` yang telah diaudit; query daftar dan total hanya SELECT.
+- Menambahkan filter status server (semua, menunggu, sukses, gagal), pencarian lokal per halaman, paginasi berdasarkan total, dan status loading/error.
+- Menampilkan detail transaksi dasar, nominal, profit, status, serial number, pesan provider, dan waktu WIB.
+- Tidak menyediakan cek ulang Digiflazz, keputusan manual, perubahan status, atau tindakan finansial.
+- Tidak menjalankan build/compile APK atau workflow Actions; belum diuji pada perangkat.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau Cloudflare.
+
 ## [0.1.0-design] - 2026-12-22 — integrasi daftar pengguna read-only
 
 - Menghubungkan menu Pengguna ke `GET /api/users` dengan autentikasi sesi Admin.
