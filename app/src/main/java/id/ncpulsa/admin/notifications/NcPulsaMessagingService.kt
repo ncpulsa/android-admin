@@ -32,13 +32,13 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
         val username = message.data["username"]?.filter { it.isLetterOrDigit() || it in "._-" }?.take(32).orEmpty()
         val amountLabel = amount?.let { "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(it) }
         val depositTitle = when (event) {
-            "deposit.created" -> "Deposit baru masuk"
+            "deposit.created", "deposit_pending" -> "Deposit baru masuk"
             "deposit.approved" -> "Deposit disetujui"
             "deposit.rejected" -> "Deposit ditolak"
             else -> "Pembaruan deposit"
         }
         val depositBody = listOfNotNull(amountLabel, username.takeIf { it.isNotBlank() }?.let { "@$it" },
-            if (event == "deposit.created") "Menunggu persetujuan" else null).joinToString(" • ")
+            if (event == "deposit.created" || event == "deposit_pending") "Menunggu persetujuan" else null).joinToString(" • ")
         val title = if (channelId == "ncpulsa_deposits") depositTitle else "NcPulsa Admin"
         val safeBody = when (channelId) {
             "ncpulsa_deposits" -> depositBody.ifBlank { "Ada pembaruan deposit. Buka aplikasi untuk melihat detail." }
