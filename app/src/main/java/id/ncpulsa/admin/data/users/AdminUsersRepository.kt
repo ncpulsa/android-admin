@@ -8,9 +8,26 @@ import kotlinx.coroutines.withContext
 
 internal data class AdminUsersPage(val items: List<AdminUserData>, val limit: Int, val offset: Int)
 
-/** Read-only, paginated access to the existing admin users endpoint. */
+/** Paginated member data and admin actions through existing permission-checked endpoints. */
 internal class AdminUsersRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
+
+    suspend fun updateUser(user: AdminUserData, name: String, email: String, phone: String, level: String, status: String) =
+        withContext(Dispatchers.IO) {
+            api.updateUser(user.id, name, email, phone, level, status)
+        }
+
+    suspend fun resetPassword(userId: String, password: String) = withContext(Dispatchers.IO) {
+        api.resetUserPassword(userId, password)
+    }
+
+    suspend fun unlockTransactionPin(userId: String) = withContext(Dispatchers.IO) {
+        api.unlockUserTransactionPin(userId)
+    }
+
+    suspend fun resetTransactionPin(userId: String) = withContext(Dispatchers.IO) {
+        api.resetUserTransactionPin(userId)
+    }
 
     suspend fun loadPage(limit: Int = 50, offset: Int = 0): AdminUsersPage = withContext(Dispatchers.IO) {
         require(limit in 1..100 && offset >= 0)
