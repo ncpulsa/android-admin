@@ -45,6 +45,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
     var editStatus by remember { mutableStateOf("active") }
     var newPassword by remember { mutableStateOf("") }
     var actionLoading by remember { mutableStateOf(false) }
+    var isSuperAdmin by remember { mutableStateOf(false) }
 
     val load: (Int) -> Unit = { targetOffset ->
         scope.launch {
@@ -57,7 +58,12 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(repository) { load(0) }
+    LaunchedEffect(repository) {
+        load(0)
+        runCatching { repository.currentAdminRole() }
+            .onSuccess { isSuperAdmin = it == "Super Admin" }
+            .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
+    }
 
     val term = query.trim().lowercase(Locale("id", "ID"))
     val visibleUsers = page?.items.orEmpty().filter { user ->
@@ -112,7 +118,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                 }
             }
             items(visibleUsers, key = { it.id }) { user ->
-                UserCard(user) { selectedAction ->
+                UserCard(user, isSuperAdmin) { selectedAction ->
                     selectedUser = user
                     action = selectedAction
                     editName = user.name
@@ -217,7 +223,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun UserCard(user: AdminUserData, onAction: (String) -> Unit) {
+private fun UserCard(user: AdminUserData, isSuperAdmin: Boolean, onAction: (String) -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(13.dp),
@@ -247,9 +253,11 @@ private fun UserCard(user: AdminUserData, onAction: (String) -> Unit) {
                 OutlinedButton(onClick = { onAction("edit") }, modifier = Modifier.weight(1f)) { Text("Edit") }
                 OutlinedButton(onClick = { onAction("password") }, modifier = Modifier.weight(1f)) { Text("Reset sandi") }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f)) { Text("Buka PIN") }
-                OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f)) { Text("Reset PIN") }
+            if (isSuperAdmin) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f)) { Text("Buka PIN") }
+                    OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f)) { Text("Reset PIN") }
+                }
             }
         }
     }
