@@ -27,3 +27,9 @@ internal data class DigiflazzProviderSnapshot(
     val callback: DigiflazzCallbackInfo,
     val logs: List<ProviderLog>
 )
+
+internal data class DigiflazzBalance(
+    val amount: Double,
+    val mode: String,
+    val message: String
+)
