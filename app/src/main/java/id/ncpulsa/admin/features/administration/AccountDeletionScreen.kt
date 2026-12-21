@@ -17,22 +17,24 @@ import kotlinx.coroutines.launch
 
 @Composable internal fun AccountDeletionScreen(modifier:Modifier=Modifier){
  val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val scope=rememberCoroutineScope()
- var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")}
+ var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")};var page by remember{mutableStateOf(0)}
  var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
  var isSuperAdmin by remember{mutableStateOf(false)}
  var selected by remember{mutableStateOf<AccountDeletionRequest?>(null)};var decision by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var actionLoading by remember{mutableStateOf(false)};var message by remember{mutableStateOf<String?>(null)}
  fun load(){scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}}
- LaunchedEffect(status){load()}
+ LaunchedEffect(status){page=0;load()}
  LaunchedEffect(repo){runCatching{repo.currentAdminRole()}.onSuccess{isSuperAdmin=it=="Super Admin"}.onFailure{error=it.message?:"Peran admin gagal diverifikasi."}}
  val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
+ val pageCount=((rows.size+9)/10).coerceAtLeast(1)
+ val visibleRows=rows.drop(page*10).take(10)
  Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
   AdministrationHeader("Permintaan Hapus Akun","Tinjau dan proses permintaan member",loading,::load)
   message?.let{Text(it,color=MaterialTheme.colorScheme.primary,fontSize=11.sp)}
-  Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value},label={Text(label,fontSize=10.sp)})}}
+  Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value;page=0},label={Text(label,fontSize=10.sp)})}}
   error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
   LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
    item{AdministrationCard("Ringkasan hasil",listOf("Jumlah permintaan" to rows.size.toString(),"Menunggu" to rows.count{it.status=="requested"}.toString(),"Disetujui" to rows.count{it.status=="approved"}.toString(),"Selesai" to rows.count{it.status=="completed"}.toString()),"Keputusan dan penyelesaian penghapusan belum dapat dilakukan dari APK.")}
-   items(rows,key={it.id}){r->
+   items(visibleRows,key={it.id}){r->
     AdministrationCard(r.name.ifBlank{r.username},listOf(
      "Username" to r.username,"Email" to r.email,"Telepon" to r.phone,"Status" to r.status,
      "Saldo wallet" to formatAdminCurrency(r.walletBalance),
@@ -50,6 +52,11 @@ import kotlinx.coroutines.launch
     }
    }
    if(rows.isEmpty()&&!loading&&error==null)item{Text("Tidak ada permintaan pada filter ini.",fontSize=11.sp)}
+  }
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+   OutlinedButton(onClick={page=(page-1).coerceAtLeast(0)},enabled=page>0&&!loading){Text("Sebelumnya")}
+   Text("Halaman ${page+1}/$pageCount • ${rows.size} permintaan",fontSize=10.sp)
+   Button(onClick={page=(page+1).coerceAtMost(pageCount-1)},enabled=page<pageCount-1&&!loading){Text("Berikutnya")}
   }
  }
  if(selected!=null){
