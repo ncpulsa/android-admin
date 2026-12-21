@@ -234,6 +234,18 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun decideIdentityVerification(id: String, status: String, note: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        require(status in setOf("approved", "rejected") && note.length <= 500)
+        require(status != "rejected" || note.trim().length >= 3)
+        execute(
+            "/api/identity-verifications/$id/decision",
+            "PATCH",
+            JSONObject().put("decision", status).put("note", note.trim()).toString(),
+            true
+        ).close()
+    }
+
     fun deposits(limit: Int = 50, offset: Int = 0, status: String = "all"): JSONObject {
         require(limit in 1..100 && offset >= 0)
         require(status in setOf("all", "pending", "approved", "rejected", "cancelled", "expired"))
