@@ -61,7 +61,9 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
     var loading by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    var showContactDetails by remember { mutableStateOf(false) }\n    var showDeleteConfirmation by remember { mutableStateOf(false) }\n    var chatActionLoading by remember { mutableStateOf(false) }
+    var showContactDetails by remember { mutableStateOf(false) }
+    var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var chatActionLoading by remember { mutableStateOf(false) }
 
     fun refreshTickets() {
         scope.launch {
@@ -171,7 +173,10 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             loading = loading,
             sending = sending,
             error = error,
-            onRefresh = { openTicket(selected!!) },\n            onResolve = ::resolveSelectedTicket,\n            onDelete = { showDeleteConfirmation = true },\n            actionLoading = chatActionLoading
+            onRefresh = { openTicket(selected!!) },
+            onResolve = ::resolveSelectedTicket,
+            onDelete = { showDeleteConfirmation = true },
+            actionLoading = chatActionLoading
         )
     }
     if (showDeleteConfirmation && selected?.status == "closed") {
@@ -324,7 +329,8 @@ private fun ChatConversation(
                 Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = TealDark)
             }
         }
-        if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp))\n        if (ticket.status != "closed") {
+        if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp))
+        if (ticket.status != "closed") {
             Row(
                 Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.End
