@@ -4,6 +4,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -26,13 +31,20 @@ internal fun NcPulsaAdminApp() {
     val scope = rememberCoroutineScope()
     var admin by remember { mutableStateOf<AdminIdentity?>(null) }
     var restoringSession by remember { mutableStateOf(true) }
+    var restoreError by remember { mutableStateOf<String?>(null) }
     var loginLoading by remember { mutableStateOf(false) }
     var loginError by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(repository) {
-        admin = repository.restoreSession()
+    suspend fun restore() {
+        restoringSession = true
+        restoreError = null
+        runCatching { repository.restoreSession() }
+            .onSuccess { admin = it }
+            .onFailure { restoreError = it.message ?: "Koneksi belum tersedia. Coba lagi." }
         restoringSession = false
     }
+
+    LaunchedEffect(repository) { restore() }
 
     MaterialTheme(
         colorScheme = androidx.compose.material3.lightColorScheme(
@@ -46,6 +58,13 @@ internal fun NcPulsaAdminApp() {
         when {
             restoringSession -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Teal)
+            }
+            restoreError != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(24.dp)) {
+                    Text("Belum dapat memeriksa sesi admin.", color = Ink)
+                    Text(restoreError.orEmpty(), color = androidx.compose.ui.graphics.Color.Gray)
+                    Button(onClick = { scope.launch { restore() } }) { Text("Coba lagi") }
+                }
             }
             admin == null -> AdminLoginScreen(
                 onLogin = { username, password ->
