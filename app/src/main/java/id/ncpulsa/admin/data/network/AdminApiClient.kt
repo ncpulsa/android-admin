@@ -1,0 +1,89 @@
+package id.ncpulsa.admin.data.network
+
+import id.ncpulsa.admin.data.auth.AdminSessionStore
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import org.json.JSONObject
+import java.io.IOException
+import java.util.concurrent.TimeUnit
+
+internal data class AdminIdentity(val id: String, val username: String, val displayName: String, val role: String)
+internal class AdminApiException(val statusCode: Int, override val message: String) : IOException(message)
+
+internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
+    private val http = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS).build()
+
+    fun login(usernameOrEmail: String, password: String): AdminIdentity {
+        val response = execute("/api/auth/login", "POST",
+            JSONObject().put("username", usernameOrEmail.trim()).put("password", password).toString(), false)
+        val cookie = response.headers("Set-Cookie").firstOrNull { it.startsWith("np_session=") }
+            ?.substringBefore(';')?.substringAfter("np_session=")?.takeIf { it.isNotBlank() }
+            ?: throw IOException("Server tidak mengirim sesi admin yang valid.")
+        sessionStore.save(cookie)
+        return parseAdmin(response.body?.string().orEmpty())
+    }
+
+    fun currentAdmin(): AdminIdentity {
+        val response = execute("/api/auth/me", "GET", authenticated = true)
+        return JSONObject(response.body?.string().orEmpty()).getJSONObject("admin").toIdentity()
+    }
+
+    fun registerPushToken(token: String) {
+        require(token.length in 100..4096 && !token.any(Char::isWhitespace))
+        execute("/api/admin/push-token", "POST",
+            JSONObject().put("token", token).put("platform", "android").toString(), true).close()
+    }
+
+    fun revokePushToken(token: String?) {
+        if (!token.isNullOrBlank()) execute("/api/admin/push-token", "DELETE",
+            JSONObject().put("token", token).toString(), true).close()
+    }
+
+    fun logout(token: String?) {
+        runCatching { revokePushToken(token) }
+        runCatching { execute("/api/auth/logout", "POST", "{}", false).close() }
+        sessionStore.clear()
+    }
+
+    private fun parseAdmin(json: String): AdminIdentity =
+        JSONObject(json).getJSONObject("admin").toIdentity()
+
+    private fun JSONObject.toIdentity() = AdminIdentity(
+        id = optString("id"), username = optString("username"),
+        displayName = optString("display_name").ifBlank { optString("username") },
+        role = optString("role").ifBlank { "Admin" }
+    )
+
+    private fun execute(path: String, method: String, body: String? = null, authenticated: Boolean): okhttp3.Response {
+        val builder = Request.Builder().url(API_BASE + path)
+            .header("Accept", "application/json").header("Origin", APP_ORIGIN)
+            .header("Cache-Control", "no-store")
+        if (authenticated) {
+            val cookie = sessionStore.read()
+                ?: throw AdminApiException(401, "Sesi admin tidak tersedia. Silakan masuk kembali.")
+            builder.header("Cookie", "np_session=$cookie")
+        }
+        if (body != null) builder.header("Content-Type", JSON_MEDIA_TYPE.toString())
+            .method(method, body.toRequestBody(JSON_MEDIA_TYPE))
+        else builder.method(method, null)
+        val response = http.newCall(builder.build()).execute()
+        if (!response.isSuccessful) {
+            val message = runCatching { JSONObject(response.body?.string().orEmpty()).optString("error") }.getOrDefault("")
+            val status = response.code
+            response.close()
+            if (status == 401) sessionStore.clear()
+            throw AdminApiException(status, message.ifBlank { "Permintaan ke server gagal ($status)." })
+        }
+        return response
+    }
+
+    private companion object {
+        const val API_BASE = "https://ncpulsa-api.ncpulsa.workers.dev"
+        const val APP_ORIGIN = "https://ncpulsa-admin-panel.pages.dev"
+        val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
+    }
+}
