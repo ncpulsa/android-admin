@@ -9,7 +9,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
-internal data class AdminIdentity(val id: String, val username: String, val displayName: String, val role: String)
+internal data class AdminIdentity(val id: String, val username: String, val displayName: String, val role: String, val permissions: Set<String> = emptySet())
 internal class AdminApiException(val statusCode: Int, override val message: String) : IOException(message)
 
 internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
@@ -20,13 +20,14 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     fun login(usernameOrEmail: String, password: String): AdminIdentity {
         val response = execute("/api/auth/login", "POST",
             JSONObject().put("username", usernameOrEmail.trim()).put("password", password).toString(), false)
-        return response.use { result ->
+        response.use { result ->
             val cookie = result.headers("Set-Cookie").firstOrNull { it.startsWith("np_session=") }
                 ?.substringBefore(';')?.substringAfter("np_session=")?.takeIf { it.isNotBlank() }
                 ?: throw IOException("Server tidak mengirim sesi admin yang valid.")
             sessionStore.save(cookie)
             parseAdmin(result.body?.string().orEmpty())
         }
+        return currentAdmin()
     }
 
     fun currentAdmin(): AdminIdentity {
@@ -266,7 +267,13 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     private fun JSONObject.toIdentity() = AdminIdentity(
         id = optString("id"), username = optString("username"),
         displayName = optString("display_name").ifBlank { optString("username") },
-        role = optString("role").ifBlank { "Admin" }
+        role = optString("role").ifBlank { "Admin" },
+        permissions = buildSet {
+            val values = optJSONArray("permissions") ?: return@buildSet
+            for (index in 0 until values.length()) {
+                values.optString(index).takeIf { it.isNotBlank() }?.let(::add)
+            }
+        }
     )
 
     private fun execute(path: String, method: String, body: String? = null, authenticated: Boolean): okhttp3.Response {
