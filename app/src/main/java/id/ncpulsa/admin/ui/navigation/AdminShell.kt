@@ -70,7 +70,7 @@ internal fun AdminShell(
         }
     }
     val safeMenu = if (canOpen(activeMenu)) activeMenu
-        else visibleGroups.firstOrNull()?.items?.firstOrNull() ?: "Ringkasan"
+        else AdminPermissionPolicy.firstAllowedMenu(admin, AdminMenuGroups.all.flatMap { it.items }) ?: "Akses Ditolak"
     val safeSelect: (String) -> Unit = { menu -> if (canOpen(menu)) onMenuSelected(menu) }
     val compact = LocalConfiguration.current.screenWidthDp < 600
 
@@ -255,6 +255,19 @@ private fun AdminDrawerContent(
 @Composable
 private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, modifier: Modifier) {
     when (menu) {
+        "Akses Ditolak" -> Column(
+            modifier = modifier.fillMaxSize().padding(24.dp),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text("Akses menu belum tersedia", style = MaterialTheme.typography.titleMedium, color = Ink)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Akun admin ini belum memiliki izin untuk membuka menu Admin. Hubungi Super Admin untuk penyesuaian hak akses.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = Muted
+            )
+        }
         "Ringkasan" -> DashboardScreen(onNavigate = onNavigate, modifier = modifier)
         "Pengguna" -> UsersScreen(modifier = modifier)
         "Verifikasi Identitas" -> VerificationScreen(modifier = modifier)
