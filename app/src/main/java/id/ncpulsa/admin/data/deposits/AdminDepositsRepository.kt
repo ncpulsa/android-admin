@@ -9,7 +9,12 @@ import kotlinx.coroutines.withContext
 /** Access to existing deposit list and decision endpoints. */
 internal class AdminDepositsRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
-    suspend fun decide(id: String, decision: String, note: String) = withContext(Dispatchers.IO) {\n        require(id.isNotBlank() && decision in setOf("approved", "rejected") && note.length <= 500)\n        api.decideDeposit(id, decision, note)\n    }\n\n    suspend fun loadPage(limit: Int = 50, offset: Int = 0, status: String = "all"): AdminDepositsPage =
+    suspend fun decide(id: String, decision: String, note: String) = withContext(Dispatchers.IO) {
+        require(id.isNotBlank() && decision in setOf("approved", "rejected") && note.length <= 500)
+        api.decideDeposit(id, decision, note)
+    }
+
+    suspend fun loadPage(limit: Int = 50, offset: Int = 0, status: String = "all"): AdminDepositsPage =
         withContext(Dispatchers.IO) {
             require(limit in 1..100 && offset >= 0)
             require(status in setOf("all", "pending", "approved", "rejected", "cancelled", "expired"))
