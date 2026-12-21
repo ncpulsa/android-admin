@@ -1,3 +1,13 @@
+## [0.1.0-design] - 2026-12-22 — integrasi dashboard read-only
+
+- Menghubungkan ringkasan dashboard ke endpoint admin terautentikasi `GET /api/dashboard` melalui `AdminDashboardRepository` dan model data terpisah.
+- Menampilkan jumlah pengguna, transaksi hari ini, deposit pending (mengikuti filter expired dari API), dan keuntungan bersih hari ini.
+- Menampilkan aktivitas admin terbaru dengan waktu zona `Asia/Jakarta` serta tombol muat ulang manual.
+- Mempertahankan kartu saldo Digiflazz, tetapi menonaktifkan tombol refresh sampai endpoint saldo provider diaudit dan diintegrasikan.
+- Tidak mengaktifkan transaksi atau aksi finansial. Modul lain masih berupa pratinjau.
+- Tidak menjalankan kompilasi/build APK atau workflow Actions; belum diuji pada perangkat.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau Cloudflare.
+
 ## [0.1.0-design] - 2026-12-22 — integrasi sesi Admin dan registrasi token FCM
 - Mengganti tombol pratinjau login menjadi login native melalui `/api/auth/login` dengan username/email dan password Admin.
 - Menambahkan pemulihan sesi melalui `/api/auth/me` serta logout yang melepas token push sebelum membersihkan sesi.
