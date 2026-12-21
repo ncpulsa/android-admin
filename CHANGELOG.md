@@ -1,3 +1,12 @@
+## 2026-12-22 — validasi identitas dan pipeline test-first
+
+- Parser login dan endpoint profil admin sekarang mensyaratkan ID serta username non-kosong sebelum identitas diterima.
+- Notifikasi native memiliki aksi ketuk untuk membuka aplikasi; isi tetap generik.
+- Manifest menolak cleartext HTTP.
+- Workflow manual menjalankan `testDebugUnitTest` sebelum `assembleDebug`, dan tetap tidak terpicu otomatis.
+- README dan checklist build diperbarui sesuai jalur workflow manual.
+- Workflow belum dijalankan; tidak ada APK atau hasil compile yang diklaim.
+
 ## 2026-12-22 — hardening API, identitas, dan notifikasi
 
 - Pesan error HTTP yang ditampilkan aplikasi kini dipetakan ke pesan aman berdasarkan status; body error mentah dari server tidak ditampilkan.
