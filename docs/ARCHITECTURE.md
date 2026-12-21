@@ -180,3 +180,12 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Menampilkan ringkasan jumlah seluruh status, data anggota, nominal, waktu, masa berlaku, catatan admin, dan indikator ketersediaan bukti transfer.
 - Tampilan bersifat baca-saja. Persetujuan/penolakan deposit dan pembukaan bukti belum diaktifkan di APK.
 - Status pending yang kedaluwarsa ditandai oleh perilaku endpoint server yang sudah ada; ringkasan pending server juga memperhitungkan expiry.
+
+
+## Modul Verifikasi Identitas APK Admin
+
+- Daftar pengajuan memakai GET /api/verification/list dengan filter status.
+- Daftar hanya memetakan nama akun, username, kontak, empat digit terakhir NIK, status OCR, waktu pengajuan, dan catatan pemeriksaan.
+- Nilai NIK lengkap dan nama KTP hasil dekripsi sengaja tidak dipetakan ke model UI.
+- Tidak ada tampilan dokumen, unduh file, persetujuan, atau penolakan pada tahap baca-saja ini.
+- Dokumen identitas tetap dikelola melalui alur Google Drive yang sudah ada; tidak dipindahkan ke R2.
