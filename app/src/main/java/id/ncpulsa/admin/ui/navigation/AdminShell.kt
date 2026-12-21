@@ -81,7 +81,7 @@ internal fun AdminShell(
                         Text("NcPulsa", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TealDark)
                         Text("ADMIN CONSOLE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Muted)
                         Spacer(Modifier.height(8.dp))
-                        Text(admin.name, fontSize = 12.sp, color = Ink, maxLines = 1)
+                        Text(admin.displayName, fontSize = 12.sp, color = Ink, maxLines = 1)
                         Text(admin.role, fontSize = 11.sp, color = Muted, maxLines = 1)
                     }
                     Divider(color = PageBg)
