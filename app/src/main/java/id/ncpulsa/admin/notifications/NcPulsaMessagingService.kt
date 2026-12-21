@@ -14,6 +14,9 @@ import com.google.firebase.messaging.RemoteMessage
 internal class NcPulsaMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         FcmTokenStore.save(this, token)
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            AdminAuthRepository(this@NcPulsaMessagingService).registerCurrentDevice()
+        }
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
