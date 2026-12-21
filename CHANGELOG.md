@@ -1,3 +1,10 @@
+## 2026-12-22 — persiapan jalur build manual
+
+- Workflow APK tetap manual melalui `workflow_dispatch`; tidak berjalan otomatis saat push atau pembaruan PR.
+- Menambahkan setup Android SDK serta instalasi platform/build-tools 35 secara eksplisit sebelum Gradle 8.9 menjalankan build.
+- Workflow tidak dijalankan. Build APK dan uji perangkat tetap menunggu persetujuan pengguna.
+- Gradle Wrapper belum tersedia untuk jalur build lokal; status dan langkah lanjut dicatat di `docs/BUILD-READINESS.md`.
+
 ## 2026-12-22 — penguatan logout dan registrasi FCM
 
 - Memperbaiki request logout agar membawa cookie sesi admin; sebelumnya request dikirim tanpa autentikasi sehingga server tidak dapat mengaitkannya dengan sesi yang sedang aktif.
