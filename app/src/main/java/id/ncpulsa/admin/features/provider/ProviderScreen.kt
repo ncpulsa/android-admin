@@ -67,7 +67,7 @@ import kotlinx.coroutines.launch
                 items(data.logs.take(15), key = { it.id }) { ProviderLogRow(it) }
                 item { Text("Pemeriksaan status dapat menguji kesehatan relay. APK tidak mengaktifkan mode Production, mengubah kredensial, mengirim ping webhook, atau menjalankan transaksi.", color = Muted, fontSize = 10.sp) }
             }
-        } ?: if (!loading && error == null) Text("Belum ada data provider.", color = Muted) else Unit
+        } ?: if (!loading && error == null) Text("Belum ada data provider.", color = Muted) else Unit else Unit
     }
 }
 
