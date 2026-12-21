@@ -73,6 +73,7 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - Google Services Gradle plugin and Firebase Messaging SDK use Kotlin DSL.
 - `notifications/AdminNotificationChannels.kt` routes deposit, transaction, chat, identity-verification, security, and general events to separate Android channels.
 - `notifications/NcPulsaMessagingService.kt` receives FCM messages and displays Android notifications.
+- `notifications/FcmTokenStore.kt` stores the current device registration token in private app storage only; it is not logged or uploaded.
 - `POST_NOTIFICATIONS` is declared; a user-facing runtime permission flow is still required for Android 13+.
 - FCM token upload is not implemented. API registration and server-side FCM sending require a separate read-only API audit and explicit approval.
 - Never commit Firebase service-account private keys to this repository.
