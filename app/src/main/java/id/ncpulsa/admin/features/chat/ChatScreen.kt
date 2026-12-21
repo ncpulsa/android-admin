@@ -63,6 +63,8 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
     var error by remember { mutableStateOf<String?>(null) }
     var showContactDetails by remember { mutableStateOf(false) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
+    var showCloseConfirmation by remember { mutableStateOf(false) }
+    var isSuperAdmin by remember { mutableStateOf(false) }
     var chatActionLoading by remember { mutableStateOf(false) }
 
     fun refreshTickets() {
@@ -107,6 +109,37 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    fun markSelectedProcessing() {
+        val ticket = selected ?: return
+        if (ticket.status != "new" || chatActionLoading) return
+        scope.launch {
+            chatActionLoading = true
+            runCatching { repository.markProcessing(ticket.id) }
+                .onSuccess {
+                    selected = ticket.copy(status = "processing")
+                    refreshTickets()
+                }
+                .onFailure { error = it.message ?: "Status percakapan gagal diubah menjadi Diproses." }
+            chatActionLoading = false
+        }
+    }
+
+    fun closeSelectedTicket() {
+        val ticket = selected ?: return
+        if (ticket.status != "resolved" || chatActionLoading) return
+        scope.launch {
+            chatActionLoading = true
+            runCatching { repository.closeTicket(ticket.id) }
+                .onSuccess {
+                    showCloseConfirmation = false
+                    selected = ticket.copy(status = "closed")
+                    refreshTickets()
+                }
+                .onFailure { error = it.message ?: "Percakapan gagal ditutup." }
+            chatActionLoading = false
+        }
+    }
+
     fun resolveSelectedTicket() {
         val ticket = selected ?: return
         if (ticket.status in listOf("resolved", "closed") || chatActionLoading) return
@@ -138,6 +171,11 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
         }
     }
 
+    LaunchedEffect(repository) {
+        runCatching { repository.currentAdminRole() }
+            .onSuccess { isSuperAdmin = it == "Super Admin" }
+            .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
+    }
     LaunchedEffect(filter) { refreshTickets() }
     val filtered = tickets.filter {
         val q = search.trim().lowercase(Locale("id", "ID"))
@@ -174,12 +212,30 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             sending = sending,
             error = error,
             onRefresh = { openTicket(selected!!) },
+            onProcess = ::markSelectedProcessing,
             onResolve = ::resolveSelectedTicket,
+            onClose = { showCloseConfirmation = true },
             onDelete = { showDeleteConfirmation = true },
+            isSuperAdmin = isSuperAdmin,
             actionLoading = chatActionLoading
         )
     }
-    if (showDeleteConfirmation && selected?.status == "closed") {
+    if (showCloseConfirmation && selected?.status == "resolved") {
+        AlertDialog(
+            onDismissRequest = { if (!chatActionLoading) showCloseConfirmation = false },
+            title = { Text("Tutup percakapan?") },
+            text = { Text("Percakapan akan dipindahkan ke status Ditutup. Riwayat pesan tetap tersimpan dan hanya Super Admin yang dapat menghapusnya permanen.") },
+            confirmButton = {
+                Button(onClick = ::closeSelectedTicket, enabled = !chatActionLoading) {
+                    Text(if (chatActionLoading) "Menutup..." else "Ya, Tutup")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showCloseConfirmation = false }, enabled = !chatActionLoading) { Text("Batal") }
+            }
+        )
+    }
+    if (showDeleteConfirmation && selected?.status == "closed" && isSuperAdmin) {
         AlertDialog(
             onDismissRequest = { if (!chatActionLoading) showDeleteConfirmation = false },
             title = { Text("Hapus percakapan permanen?") },
@@ -303,8 +359,11 @@ private fun ChatConversation(
     onRefresh: () -> Unit,
     onDismissContactDetails: () -> Unit,
     showContactDetails: Boolean,
+    onProcess: () -> Unit,
     onResolve: () -> Unit,
+    onClose: () -> Unit,
     onDelete: () -> Unit,
+    isSuperAdmin: Boolean,
     actionLoading: Boolean
 ) {
     val listState = rememberLazyListState()
@@ -338,13 +397,23 @@ private fun ChatConversation(
                 Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.End
             ) {
-                if (ticket.status != "resolved") {
+                if (ticket.status == "new") {
+                    TextButton(onClick = onProcess, enabled = !actionLoading) {
+                        Text(if (actionLoading) "Memproses..." else "Tandai Diproses", color = TealDark)
+                    }
+                }
+                if (ticket.status == "processing" || ticket.status == "new") {
                     TextButton(onClick = onResolve, enabled = !actionLoading) {
-                        Text(if (actionLoading) "Memproses..." else "Tandai Selesai", color = TealDark)
+                        Text("Tandai Selesai", color = TealDark)
+                    }
+                }
+                if (ticket.status == "resolved") {
+                    TextButton(onClick = onClose, enabled = !actionLoading) {
+                        Text(if (actionLoading) "Menutup..." else "Tutup Percakapan", color = TealDark)
                     }
                 }
             }
-        } else {
+        } else if (isSuperAdmin) {
             Row(
                 Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.End
