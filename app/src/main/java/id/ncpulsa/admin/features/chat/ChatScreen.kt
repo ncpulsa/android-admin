@@ -367,7 +367,24 @@ private fun ChatMessageBubble(message: AdminChatMessage) {
                 .border(0.5.dp, Color(0xFFE4E9E6), RoundedCornerShape(14.dp))
                 .padding(horizontal = 11.dp, vertical = 8.dp)
         ) {
-            Text(message.message, color = Ink, fontSize = 13.sp)
+            if (message.message.isNotBlank()) {
+                Text(message.message, color = Ink, fontSize = 13.sp)
+            }
+            if (message.attachmentKey.isNotBlank()) {
+                Row(
+                    modifier = Modifier.padding(top = if (message.message.isBlank()) 0.dp else 6.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Info,
+                        contentDescription = null,
+                        tint = Muted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text("Lampiran tersedia • pratinjau belum didukung", color = Muted, fontSize = 10.sp)
+                }
+            }
             Text(formatChatTime(message.createdAt), modifier = Modifier.align(Alignment.End).padding(top = 4.dp), color = Muted, fontSize = 9.sp)
         }
     }
