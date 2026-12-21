@@ -43,6 +43,14 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         }
     }
 
+    fun users(limit: Int, offset: Int): JSONObject {
+        require(limit in 1..100 && offset >= 0)
+        val response = execute("/api/users?limit=$limit&offset=$offset", "GET", authenticated = true)
+        return response.use { result ->
+            JSONObject(result.body?.string().orEmpty())
+        }
+    }
+
     fun registerPushToken(token: String) {
         require(token.length in 100..4096 && !token.any { it.isWhitespace() })
         execute("/api/admin/push-token", "POST",
