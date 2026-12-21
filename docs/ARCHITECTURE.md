@@ -204,3 +204,18 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Menampilkan ringkasan total, nominal disetujui/menunggu, riwayat komisi, penukaran yang tercatat, jaringan referral, dan nominal tetap per level.
 - Modul tidak memanggil PUT /api/commissions/settings dan tidak memproses penukaran atau pembayaran.
 - Kedua modul memerlukan izin wallet.manage dari server.
+
+
+## Modul Laporan APK Admin
+
+- Menggunakan GET /api/reports/summary dengan rentang tanggal YYYY-MM-DD.
+- Menampilkan agregat transaksi, deposit, komisi, jumlah pengguna per level, dan produk terlaris.
+- CSV export belum diaktifkan pada aplikasi; tidak ada unduhan otomatis.
+- Modul baca-saja dan memerlukan izin reports.read.
+
+## Modul Audit Log APK Admin
+
+- Menggunakan GET /api/audit dengan batas 100 catatan terbaru.
+- Menampilkan aksi, admin, entitas, ID entitas, dan waktu.
+- IP dan kolom details sengaja tidak dipetakan ke model UI.
+- Modul baca-saja dan memerlukan izin reports.read.
