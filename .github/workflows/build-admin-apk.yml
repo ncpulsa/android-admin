@@ -43,6 +43,9 @@ jobs:
           echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "Building NcPulsa Admin $VERSION_NAME (code $VERSION_CODE)"
 
+      - name: Run unit tests
+        run: gradle testDebugUnitTest
+
       - name: Build debug APK
         run: gradle assembleDebug
 
