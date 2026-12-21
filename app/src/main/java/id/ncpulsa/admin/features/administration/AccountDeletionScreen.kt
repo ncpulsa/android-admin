@@ -19,9 +19,11 @@ import kotlinx.coroutines.launch
  val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val scope=rememberCoroutineScope()
  var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")}
  var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
+ var isSuperAdmin by remember{mutableStateOf(false)}
  var selected by remember{mutableStateOf<AccountDeletionRequest?>(null)};var decision by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var actionLoading by remember{mutableStateOf(false)};var message by remember{mutableStateOf<String?>(null)}
  fun load(){scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}}
  LaunchedEffect(status){load()}
+ LaunchedEffect(repo){runCatching{repo.currentAdminRole()}.onSuccess{isSuperAdmin=it=="Super Admin"}.onFailure{error=it.message?:"Peran admin gagal diverifikasi."}}
  val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
  Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
   AdministrationHeader("Permintaan Hapus Akun","Tinjau dan proses permintaan member",loading,::load)
@@ -38,12 +40,12 @@ import kotlinx.coroutines.launch
      "Diminta" to r.requestedAt,"Ditinjau" to r.reviewedAt,"Selesai" to r.completedAt,
      "Alasan" to r.reason,"Catatan admin" to r.adminNote
     ),"ID permintaan: "+r.id)
-    if(r.status=="requested"){
+    if(isSuperAdmin && r.status=="requested"){
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
       OutlinedButton(onClick={selected=r;decision="rejected";note=""},modifier=Modifier.weight(1f)){Text("Tolak")}
       Button(onClick={selected=r;decision="approved";note=""},modifier=Modifier.weight(1f)){Text("Setujui")}
      }
-    } else if(r.status=="approved"){
+    } else if(isSuperAdmin && r.status=="approved"){
      Button(onClick={selected=r;decision="complete"},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Selesaikan penghapusan")}
     }
    }
