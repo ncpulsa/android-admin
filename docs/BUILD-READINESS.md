@@ -25,6 +25,7 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 1. Gradle Wrapper belum ada: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, dan `gradle-wrapper.jar` belum tersedia. Ini menghalangi build lokal standar melalui wrapper, tetapi bukan penghalang workflow manual karena workflow memasang Gradle 8.9 secara eksplisit.
 2. Belum ada hasil compile/debug APK maupun unit test. Pemeriksaan source statis tidak dapat membuktikan bahwa semua Kotlin/Compose source berhasil dikompilasi.
 3. Endpoint registrasi/pencabutan token FCM khusus admin belum tersedia/diaktifkan pada backend yang diaudit. Notifikasi push operasional belum dapat dianggap aktif end-to-end; login tetap dirancang tidak gagal karena hal ini.
+4. Endpoint penghapusan permanen tiket Live Chat saat ini memeriksa role Super Admin dan confirmation string, tetapi belum memeriksa bahwa status tiket benar-benar `closed`. APK hanya menampilkan aksi untuk tiket tertutup; backend tetap perlu diperbaiki agar aturan ini aman terhadap pemanggilan langsung.
 4. Sesi admin backend bersifat stateless dan logout server belum menyediakan pencabutan sesi individual. Penghapusan cookie lokal tidak membatalkan token yang sudah dicuri sebelum kedaluwarsa.
 
 ## Jalur build manual dan checklist
