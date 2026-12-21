@@ -83,3 +83,16 @@ Setelah persetujuan eksplisit, implementasi server dibuat pada repository `ncpul
 - Belum ada APK build atau workflow build yang dijalankan.
 
 Dokumentasi implementasi backend: `docs/ADMIN_FCM_NOTIFICATIONS.md` pada branch backend di atas.
+
+
+## Update integrasi client native (2026-12-22)
+
+- Login native memakai `POST /api/auth/login`; pemulihan sesi memakai `GET /api/auth/me`; logout melepas token dan membersihkan sesi lokal.
+- Cookie `np_session` disimpan terenkripsi dengan Android Keystore AES-GCM.
+- FCM token didaftarkan ke `POST /api/admin/push-token` setelah login/pemulihan sesi dan saat token berubah; logout mencoba `DELETE /api/admin/push-token`.
+- Client menggunakan Worker API NcPulsa dan Origin domain Admin Panel yang sudah ada.
+- Event code dari Worker dipetakan ke channel Android. Worker juga mengirim channel ID untuk tampilan notifikasi saat aplikasi berada di background.
+- Kode client tersimpan di branch `ncpulsa/android-admin/feature/native-compose-ui-shell`.
+- Kode backend tersimpan di branch `ncpulsa/ncpulsa-admin-panel/feature/admin-fcm-notifications`.
+- Kedua branch belum merge; migration belum diterapkan dan Worker belum dideploy. Karena itu notifikasi push belum aktif end-to-end pada produksi.
+- Build/compile APK dan pengujian perangkat belum dijalankan.
