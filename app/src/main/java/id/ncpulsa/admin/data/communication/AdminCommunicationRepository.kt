@@ -9,12 +9,12 @@ import kotlinx.coroutines.withContext
 internal class AdminCommunicationRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
 
-    suspend fun addOtpProvider(name:String,type:String,endpoint:String,method:String,token:String,enabled:Boolean,priority:Int) = withContext(Dispatchers.IO) {
-        api.addWhatsAppOtpProvider(name,type,endpoint,method,token,enabled,priority)
+    suspend fun addOtpProvider(name:String,type:String,endpoint:String,method:String,token:String,enabled:Boolean,priority:Int,authHeader:String,authPrefix:String,contentType:String,bodyTemplate:String,queryTemplate:String) = withContext(Dispatchers.IO) {
+        api.addWhatsAppOtpProvider(name,type,endpoint,method,token,enabled,priority,authHeader,authPrefix,contentType,bodyTemplate,queryTemplate)
     }
 
-    suspend fun updateOtpProvider(id:String,name:String,endpoint:String,method:String,token:String,enabled:Boolean,priority:Int) = withContext(Dispatchers.IO) {
-        api.updateWhatsAppOtpProvider(id,name,endpoint,method,token,enabled,priority)
+    suspend fun updateOtpProvider(id:String,name:String,endpoint:String,method:String,token:String,enabled:Boolean,priority:Int,authHeader:String,authPrefix:String,contentType:String,bodyTemplate:String,queryTemplate:String) = withContext(Dispatchers.IO) {
+        api.updateWhatsAppOtpProvider(id,name,endpoint,method,token,enabled,priority,authHeader,authPrefix,contentType,bodyTemplate,queryTemplate)
     }
 
     suspend fun deleteOtpProvider(id:String) = withContext(Dispatchers.IO) { api.deleteWhatsAppOtpProvider(id) }
