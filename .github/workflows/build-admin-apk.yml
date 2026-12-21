@@ -1,6 +1,9 @@
 name: Build NcPulsa Admin APK
 
 on:
+  push:
+    branches:
+      - feature/native-compose-ui-shell
   workflow_dispatch:
 
 permissions:
