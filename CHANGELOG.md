@@ -1,3 +1,12 @@
+## [0.1.0-design] - 2026-12-22 — desain dan integrasi Live Chat bergaya WhatsApp Messenger
+
+- Mengubah menu Chat dari pratinjau generik menjadi inbox percakapan native dengan avatar inisial, cuplikan pesan, waktu, status, pencarian, dan filter.
+- Menambahkan ruang percakapan dengan bubble berbeda untuk pesan member dan admin, latar chat lembut, header kontak, dan kolom penulisan di bawah.
+- Menghubungkan daftar dan riwayat pesan ke endpoint support yang sudah ada; tombol Kirim memakai endpoint reply yang sudah ada.
+- Balasan dinonaktifkan pada chat resolved/closed mengikuti aturan server. Pesan hanya dikirim ketika admin menekan tombol Kirim.
+- Tidak mengubah Worker, D1, APK Member, atau Admin Panel produksi. Tidak mengirim pesan selama implementasi.
+- Tidak menjalankan build/compile APK atau workflow Actions; belum diuji pada perangkat.
+
 ## [0.1.0-design] - 2026-12-22 — integrasi transaksi read-only
 
 - Menghubungkan menu Transaksi ke endpoint `GET /api/transactions` yang telah diaudit; query daftar dan total hanya SELECT.
