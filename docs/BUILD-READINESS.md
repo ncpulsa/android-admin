@@ -22,7 +22,7 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 
 ## Penghalang sebelum build standar
 
-1. Gradle Wrapper belum ada: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, dan `gradle-wrapper.jar` belum tersedia. Ini menghalangi build lokal standar melalui wrapper, tetapi bukan penghalang workflow manual karena workflow memasang Gradle 8.9 secara eksplisit.
+1. Gradle Wrapper belum ada: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, dan `gradle-wrapper.jar` belum tersedia. Ini menghalangi build lokal standar melalui wrapper, tetapi bukan penghalang workflow GitHub Actions saat ini karena workflow memasang Gradle 8.9 secara eksplisit. Wrapper resmi tetap diperlukan untuk build lokal yang reproducible.
 2. Belum ada hasil compile/debug APK maupun unit test. Pemeriksaan source statis tidak dapat membuktikan bahwa semua Kotlin/Compose source berhasil dikompilasi.
 3. Endpoint registrasi/pencabutan token FCM Admin dan pengiriman notifikasi operasional sudah disiapkan di Worker PR #128 dan mirror Ro0TN3T PR #258. Belum aktif di produksi karena PR belum digabungkan dan migration `0044_admin_push_tokens.sql` belum diterapkan ke D1. Pengujian end-to-end di perangkat tetap diperlukan.
 4. Penghapusan permanen Live Chat kini memiliki pemeriksaan server-side `status === closed` pada Worker PR #128 dan mirror Ro0TN3T PR #258. Guard ini belum aktif di produksi karena PR belum digabungkan.
@@ -32,8 +32,8 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 
 - Workflow `.github/workflows/build-admin-apk.yml` hanya menggunakan `workflow_dispatch` (manual), tidak berjalan otomatis saat push atau update PR.
 - Workflow memasang JDK 17, Android SDK platform/build-tools 35, dan Gradle 8.9 secara eksplisit. Workflow menjalankan `testDebugUnitTest` sebelum `assembleDebug`. Workflow belum dijalankan.
-- [ ] Lengkapi Gradle Wrapper resmi jika build lokal melalui Android Studio/Termux diperlukan.
-- [ ] Setelah persetujuan build diberikan, jalankan workflow manual atau build lokal yang sudah memiliki wrapper.
+- [ ] Lengkapi dan verifikasi Gradle Wrapper resmi jika build lokal melalui Android Studio/Termux diperlukan; workflow GitHub Actions dapat memakai Gradle 8.9 yang dipasang pada job.
+- [ ] Setelah seluruh gate dan persetujuan build terpenuhi, jalankan workflow manual; jangan menganggap workflow selesai sebelum hasil job diperiksa.
 - [ ] Pastikan workflow Admin APK lulus unit test dan kompilasi; workflow Android Member Build yang berjalan dari PR Worker bukan bukti compile/build untuk repo Admin APK.
 - [ ] Perbaiki seluruh error compile tanpa menghapus atau menurunkan fitur.
 - [x] Menambahkan unit test awal untuk formatter privasi dan permission policy.
@@ -76,3 +76,10 @@ Tidak ada build, workflow GitHub Actions, permintaan API produksi, perubahan bac
 - Incorporated the two latest `main` commits into `feature/native-compose-ui-shell` using a non-force merge commit. The resulting branch is 0 commits behind `main` and GitHub reports the pull request merge state as `clean`.
 - The manual workflow still generates a unique `versionCode` and `versionName` for each build attempt; that logic was preserved during branch alignment.
 - The pull request remains draft and unmerged. This alignment does not certify Kotlin compilation, unit tests, device behavior, or backend integration.
+
+
+## Koreksi dokumentasi build (22 Desember 2026)
+
+- README sebelumnya menyebut Gradle Wrapper sebagai prasyarat mutlak sebelum build apa pun. Pernyataan itu dikoreksi: workflow GitHub Actions memasang Gradle 8.9 secara eksplisit sehingga tidak membutuhkan wrapper; wrapper tetap dibutuhkan untuk build lokal standar melalui `./gradlew`.
+- Konfigurasi workflow telah dibaca ulang. Urutannya adalah JDK 17, Android SDK 35, Gradle 8.9, unit test, kemudian build debug APK dan upload artifact. Workflow masih manual dan belum dijalankan.
+- Status tetap **belum build-ready** sampai compile/unit test lulus dan pengujian perangkat dilakukan. Tidak ada workflow yang dijalankan dalam pemeriksaan ini.
