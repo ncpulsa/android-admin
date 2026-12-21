@@ -62,6 +62,41 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun digiflazzStatus(): JSONObject {
+        val response = execute("/api/provider/digiflazz/status", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun digiflazzControl(): JSONObject {
+        val response = execute("/api/provider/digiflazz/control", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun digiflazzCredentials(): JSONObject {
+        val response = execute("/api/provider/digiflazz/credentials", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun digiflazzCallbackStatus(): JSONObject {
+        val response = execute("/api/provider/digiflazz/callback/status", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun digiflazzLogs(): JSONObject {
+        val response = execute("/api/provider/digiflazz/logs", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun catalogCredentials(): JSONObject {
+        val response = execute("/api/provider/catalog/credentials", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun catalogLogs(): JSONObject {
+        val response = execute("/api/provider/catalog/logs", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun products(limit: Int = 50, offset: Int = 0): JSONObject {
         require(limit in 1..100 && offset >= 0)
         val response = execute("/api/products?limit=$limit&offset=$offset", "GET", authenticated = true)
