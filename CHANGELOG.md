@@ -1,3 +1,13 @@
+## 2026-12-22 — hardening API, identitas, dan notifikasi
+
+- Pesan error HTTP yang ditampilkan aplikasi kini dipetakan ke pesan aman berdasarkan status; body error mentah dari server tidak ditampilkan.
+- Login dan pemulihan sesi meneruskan pembatalan coroutine dengan benar.
+- Parser identitas menolak respons tanpa ID dan username admin.
+- Token FCM divalidasi sebelum disimpan ke penyimpanan lokal.
+- Notifikasi membuka aplikasi ketika diketuk dan tetap memakai isi generik tanpa data transaksi/identitas.
+- Manifest secara eksplisit menonaktifkan cleartext HTTP.
+- Tidak ada build, uji perangkat, panggilan API produksi, atau perubahan backend.
+
 ## 2026-12-22 — pengujian unit dasar
 
 - Menambahkan JUnit 4.13.2 sebagai dependency pengujian lokal.
