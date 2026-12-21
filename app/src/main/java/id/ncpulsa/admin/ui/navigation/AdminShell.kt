@@ -6,12 +6,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.MoreHoriz
-import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material.icons.filled.Logout
-import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -95,35 +92,7 @@ internal fun AdminShell(
         ) {
             Scaffold(
                 containerColor = PageBg,
-                topBar = { AdminTopBar(safeMenu, onNotifications = { notificationSettingsOpen = true }, onProfile = { logoutConfirmationOpen = true }) },
-                bottomBar = {
-                    NavigationBar(containerColor = Color.White) {
-                        NavigationBarItem(
-                            selected = safeMenu == "Ringkasan",
-                            onClick = { safeSelect("Ringkasan") },
-                            icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
-                            label = { Text("Ringkasan", fontSize = 10.sp) }
-                        )
-                        NavigationBarItem(
-                            selected = safeMenu == "Pengguna",
-                            onClick = { safeSelect("Pengguna") },
-                            icon = { Icon(Icons.Default.People, contentDescription = null) },
-                            label = { Text("Pengguna", fontSize = 10.sp) }
-                        )
-                        NavigationBarItem(
-                            selected = safeMenu == "Transaksi",
-                            onClick = { safeSelect("Transaksi") },
-                            icon = { Icon(Icons.Default.ReceiptLong, contentDescription = null) },
-                            label = { Text("Transaksi", fontSize = 10.sp) }
-                        )
-                        NavigationBarItem(
-                            selected = safeMenu !in setOf("Ringkasan", "Pengguna", "Transaksi"),
-                            onClick = { scope.launch { drawerState.open() } },
-                            icon = { Icon(Icons.Default.MoreHoriz, contentDescription = null) },
-                            label = { Text("Lainnya", fontSize = 10.sp) }
-                        )
-                    }
-                }
+                topBar = { AdminTopBar(safeMenu, onMenu = { scope.launch { drawerState.open() } }, onNotifications = { notificationSettingsOpen = true }, onProfile = { logoutConfirmationOpen = true }) }
             ) { padding ->
                 AdminScreenContent(safeMenu, safeSelect, Modifier.padding(padding))
             }
@@ -171,10 +140,16 @@ internal fun AdminShell(
 @Composable
 private fun AdminTopBar(
     title: String,
+    onMenu: (() -> Unit)? = null,
     onNotifications: () -> Unit,
     onProfile: () -> Unit
 ) {
     TopAppBar(
+        navigationIcon = {
+            if (onMenu != null) IconButton(onClick = onMenu) {
+                Icon(Icons.Default.Menu, contentDescription = "Buka menu navigasi", tint = Ink)
+            }
+        },
         title = {
             Column {
                 Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
