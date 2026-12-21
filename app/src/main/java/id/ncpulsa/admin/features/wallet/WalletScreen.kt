@@ -22,6 +22,8 @@ import id.ncpulsa.admin.TealDark
 import id.ncpulsa.admin.data.wallet.AdminWalletAccount
 import id.ncpulsa.admin.data.wallet.AdminWalletPage
 import id.ncpulsa.admin.data.wallet.AdminWalletRepository
+import id.ncpulsa.admin.ui.components.maskAdminEmail
+import id.ncpulsa.admin.ui.components.maskAdminPhone
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
@@ -90,8 +92,8 @@ private fun WalletCard(item: AdminWalletAccount) {
             }
             Text("@${item.username} • ${item.status}", color = Muted, fontSize = 10.sp)
             Text(formatWalletRupiah(item.balance), color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-            if (item.email.isNotBlank()) Text(item.email, color = Muted, fontSize = 10.sp)
-            if (item.phone.isNotBlank()) Text(item.phone, color = Muted, fontSize = 10.sp)
+            if (item.email.isNotBlank()) Text(maskAdminEmail(item.email), color = Muted, fontSize = 10.sp)
+            if (item.phone.isNotBlank()) Text(maskAdminPhone(item.phone), color = Muted, fontSize = 10.sp)
             Text("ID anggota: ${item.userId}", color = Muted, fontSize = 9.sp)
         }
     }
