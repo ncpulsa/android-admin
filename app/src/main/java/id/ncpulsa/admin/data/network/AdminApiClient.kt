@@ -241,6 +241,16 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun depositProof(id: String): Pair<ByteArray, String> {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        val response = execute("/api/deposits/$id/proof", "GET", authenticated = true)
+        return response.use { result ->
+            val mime = result.header("Content-Type").orEmpty().substringBefore(';').lowercase()
+            val bytes = result.body?.bytes() ?: throw IOException("Bukti deposit kosong.")
+            bytes to mime
+        }
+    }
+
     fun decideDeposit(id: String, decision: String, note: String) {
         require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
         require(decision in setOf("approved", "rejected") && note.length <= 500)
