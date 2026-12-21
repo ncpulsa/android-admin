@@ -1,5 +1,6 @@
 package id.ncpulsa.admin
 
+import androidx.compose.runtime.Composable
 @Composable
 internal fun ChatContent(title: String) {
     when (title) {
