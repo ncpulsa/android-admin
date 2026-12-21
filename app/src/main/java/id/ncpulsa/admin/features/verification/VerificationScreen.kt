@@ -60,7 +60,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Verifikasi Identitas", fontSize = 21.sp, color = Ink, fontWeight = FontWeight.Bold)
-                Text("Data pengajuan • akses terbatas • hanya baca", fontSize = 11.sp, color = Muted)
+                Text("Data pengajuan • data sensitif disamarkan • keputusan admin", fontSize = 11.sp, color = Muted)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
             else TextButton(onClick = { load(status) }) { Text("Muat ulang", color = TealDark) }
