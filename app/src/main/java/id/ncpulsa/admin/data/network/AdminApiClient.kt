@@ -558,7 +558,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         require(status in setOf("approved", "rejected") && note.length <= 500)
         require(status != "rejected" || note.trim().length >= 3)
         execute(
-            "/api/identity-verifications/$id/decision",
+            "/api/verification/$id/decision",
             "POST",
             JSONObject().put("status", status).put("note", note.trim()).toString(),
             true
