@@ -278,9 +278,10 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         execute("/api/products/$id", "PATCH", body.toString(), true).close()
     }
 
-    fun updateCategory(id: String, name: String, slug: String, icon: String, sortOrder: Int, status: String) {
-        require(id.isNotBlank() && name.trim().isNotEmpty() && slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*")) && sortOrder >= 0 && status in setOf("active", "inactive"))
-        val body = JSONObject().put("name", name.trim()).put("slug", slug).put("icon", icon).put("sort_order", sortOrder).put("status", status)
+    fun updateCategory(id: String, name: String, slug: String, icon: String, sortOrder: Int, status: String?) {
+        require(id.isNotBlank() && name.trim().isNotEmpty() && slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*")) && sortOrder >= 0 && (status == null || status in setOf("active", "inactive")) )
+        val body = JSONObject().put("name", name.trim()).put("slug", slug).put("icon", icon).put("sort_order", sortOrder)
+        if (status != null) body.put("status", status)
         execute("/api/categories/$id", "PATCH", body.toString(), true).close()
     }
     fun products(limit: Int = 10, offset: Int = 0): JSONObject {
