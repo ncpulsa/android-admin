@@ -85,7 +85,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                             Text("Konfigurasi Webhook", style = MaterialTheme.typography.titleMedium)
                             OutlinedTextField(webhookId, { webhookId = it }, modifier = Modifier.fillMaxWidth(),
                                 label = { Text("ID Webhook Digiflazz") }, singleLine = true)
-                            Button(enabled = !actionLoading && webhookId.length in 4..128,
+                            Button(enabled = !actionLoading && webhookId.matches(Regex("[A-Za-z0-9_-]{4,128}")),
                                 onClick = {
                                     scope.launch {
                                         actionLoading = true
