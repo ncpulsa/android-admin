@@ -273,7 +273,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
 
     fun logout(token: String?) {
         runCatching { revokePushToken(token) }
-        runCatching { execute("/api/auth/logout", "POST", "{}", false).close() }
+        runCatching { execute("/api/auth/logout", "POST", "{}", true).close() }
         sessionStore.clear()
     }
 
