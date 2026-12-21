@@ -25,10 +25,20 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengel
 | `ui/login/LoginPreviewScreen.kt` | Formulir login pratinjau yang belum terhubung autentikasi server. |
 | `ui/navigation/AdminShell.kt` | Scaffold, top bar, bottom navigation, dan menu sheet. |
 | `navigation/AdminMenuGroups.kt` | Definisi grup dan item menu navigasi. |
-| `DashboardScreen.kt` | Orkestrasi susunan komponen dashboard. |\n| `DashboardHeader.kt` | Header sambutan administrator. |\n| `DashboardSummaryCards.kt` | Kartu ringkasan pengguna, transaksi, deposit, dan keuntungan. |\n| `DashboardDigiflazzCard.kt` | Kartu saldo Digiflazz dan tombol refresh pratinjau. |\n| `DashboardQuickActions.kt` | Akses cepat ke modul Pengguna, Deposit, dan Chat. |\n| `DashboardActivityCard.kt` | Ringkasan aktivitas terbaru dan navigasi Audit Log. |
+| `DashboardScreen.kt` | Orkestrasi susunan komponen dashboard. |
+| `DashboardHeader.kt` | Header sambutan administrator. |
+| `DashboardSummaryCards.kt` | Kartu ringkasan pengguna, transaksi, deposit, dan keuntungan. |
+| `DashboardDigiflazzCard.kt` | Kartu saldo Digiflazz dan tombol refresh pratinjau. |
+| `DashboardQuickActions.kt` | Akses cepat ke modul Pengguna, Deposit, dan Chat. |
+| `DashboardActivityCard.kt` | Ringkasan aktivitas terbaru dan navigasi Audit Log. |
 | `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
 | `features/modules/content/ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
-| `features/modules/content/ModuleSpecificContent.kt` | Konten pratinjau khusus berdasarkan jenis modul. |
+| `features/modules/content/ModuleSpecificContent.kt` | Dispatcher ringan ke konten domain. |
+| `features/modules/content/UserIdentityContent.kt` | Pratinjau Pengguna dan Verifikasi Identitas. |
+| `features/modules/content/DepositTransactionContent.kt` | Pratinjau Deposit dan Transaksi. |
+| `features/modules/content/ChatContent.kt` | Pratinjau Chat dan alur status percakapan. |
+| `features/modules/content/ProviderSettingsContent.kt` | Pratinjau katalog, provider, WhatsApp, email, Drive, dan metode pembayaran. |
+| `features/modules/content/SecurityAdminContent.kt` | Pratinjau laporan, audit, admin, penghapusan akun, identitas, promo, dan akun demo. |
 | `features/modules/detail/ModuleDetailPreviewScreen.kt` | Tampilan detail contoh dengan nilai placeholder. |
 | `features/configuration/ConfigurationFormPreview.kt` | Formulir konfigurasi lokal yang tidak menyimpan atau mengirim data. |
 | `ui/components/PreviewComponents.kt` | Komponen presentasi bersama: section, record, hint, bubble chat, dan notice. |
