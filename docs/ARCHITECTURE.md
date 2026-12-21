@@ -265,3 +265,12 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Testing Live membaca GET /api/admin/test-transactions/options untuk pilihan member/produk dan POST /api/admin/test-transactions/preview untuk menghitung harga serta saldo. Preview tidak memotong wallet dan tidak menghubungi Digiflazz.
 - Endpoint POST /api/admin/test-transactions/submit sengaja tidak diimplementasikan. Backend route tersebut dapat mendebit wallet member dan mengirim order ke Digiflazz Production ketika production gate aktif. Tidak ada tombol eksekusi transaksi Live.
 - Tidak ada perubahan pada Worker, D1, Admin Panel produksi, atau APK Member.
+
+## Audit sesi dan hak akses APK Admin (22 Desember 2026)
+
+- GET /api/auth/me mengembalikan identitas admin, role, dan daftar permission dari middleware autentikasi.
+- Respons login hanya mengembalikan identitas dasar dan role; setelah login native, client mengambil ulang /api/auth/me untuk memperoleh permission aktual dari server.
+- Navigasi native menyaring menu dan pintasan berdasarkan permission yang dikembalikan server. Super Admin mengikuti bypass permission yang sudah diterapkan API.
+- Menu pengaturan sensitif yang belum memiliki pemetaan permission terverifikasi dibatasi ke Super Admin pada tampilan. Pemeriksaan server tetap menjadi otoritas akhir.
+- Logout client membersihkan token FCM perangkat dan cookie lokal serta memanggil endpoint logout yang hanya menghapus cookie respons; server belum menyediakan pencabutan sesi admin individual.
+- Tidak mengubah Worker, D1, endpoint, role, permission, maupun data produksi. Build/compile APK dan workflow Actions tidak dijalankan.
