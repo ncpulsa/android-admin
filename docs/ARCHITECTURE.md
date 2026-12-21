@@ -129,6 +129,8 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 
 - Menu Chat memakai layar native Jetpack Compose dengan inbox percakapan dan tampilan detail dua tahap.
 - Inbox menampilkan avatar inisial, nama member, cuplikan pesan terakhir, waktu WIB, status percakapan, pencarian, dan filter Baru/Diproses/Selesai/Ditutup.
+- Header percakapan menyediakan dialog detail kontak berisi nama, username, nomor HP, user ID, ID percakapan, subjek, dan status; dialog hanya menampilkan data yang sudah dikirim API.
+- Lampiran gambar/file belum diaktifkan. Integrasi lampiran menunggu audit endpoint upload dan aturan penyimpanan yang resmi; aplikasi tidak mengarang URL atau mengunggah file ke layanan lain.
 - Riwayat pesan menggunakan gelembung masuk/keluar yang dibedakan warna dan posisi; composer berada di bagian bawah seperti aplikasi messenger.
 - Daftar dan riwayat membaca `GET /api/support/tickets` serta `GET /api/support/tickets/:id/messages`; keduanya diaudit sebagai SELECT.
 - Tombol kirim memanggil endpoint reply yang sudah tersedia. Server menolak balasan pada percakapan resolved/closed, lalu mengubah status percakapan aktif menjadi processing dan mengirim notifikasi kepada member.
