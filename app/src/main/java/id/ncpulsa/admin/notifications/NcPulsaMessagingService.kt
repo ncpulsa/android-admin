@@ -13,8 +13,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import java.text.NumberFormat
-import java.util.Locale
 
 /** Receives operational FCM messages without exposing remote payload text in notifications. */
 internal class NcPulsaMessagingService : FirebaseMessagingService() {
@@ -28,20 +26,22 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         val event = message.data["event"] ?: message.data["type"]
         val channelId = AdminNotificationChannels.channelFor(event)
-        val amount = message.data["amount"]?.toLongOrNull()?.takeIf { it >= 0 }
-        val username = message.data["username"]?.filter { it.isLetterOrDigit() || it in "._-" }?.take(32).orEmpty()
-        val amountLabel = amount?.let { "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(it) }
         val depositTitle = when (event) {
             "deposit.created", "deposit_pending" -> "Deposit baru masuk"
             "deposit.approved" -> "Deposit disetujui"
             "deposit.rejected" -> "Deposit ditolak"
             else -> "Pembaruan deposit"
         }
-        val depositBody = listOfNotNull(amountLabel, username.takeIf { it.isNotBlank() }?.let { "@$it" },
-            if (event == "deposit.created" || event == "deposit_pending") "Menunggu persetujuan" else null).joinToString(" • ")
+        // Never expose member identifiers, deposit amounts, balances, or remote
+        // message text in local notifications, including when the app is unlocked.
         val title = if (channelId == "ncpulsa_deposits") depositTitle else "NcPulsa Admin"
         val safeBody = when (channelId) {
-            "ncpulsa_deposits" -> depositBody.ifBlank { "Ada pembaruan deposit. Buka aplikasi untuk melihat detail." }
+            "ncpulsa_deposits" -> when (event) {
+                "deposit.created", "deposit_pending" -> "Ada deposit baru yang menunggu pemeriksaan."
+                "deposit.approved" -> "Status deposit telah disetujui."
+                "deposit.rejected" -> "Status deposit telah ditolak."
+                else -> "Ada pembaruan deposit. Buka aplikasi untuk melihat detail."
+            }
             "ncpulsa_transactions" -> "Ada pembaruan transaksi. Buka aplikasi untuk melihat detail."
             "ncpulsa_chats" -> "Ada pesan baru. Buka aplikasi untuk membacanya."
             "ncpulsa_verifications" -> "Ada pembaruan verifikasi identitas. Buka aplikasi untuk melihat detail."
