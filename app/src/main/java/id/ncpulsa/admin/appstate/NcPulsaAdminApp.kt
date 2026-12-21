@@ -70,7 +70,7 @@ internal fun NcPulsaAdminApp() {
                     scope.launch {
                         repository.logout()
                         admin = null
-                        appState.exitPreview()
+                        appState.resetAfterLogout()
                     }
                 }
             )
