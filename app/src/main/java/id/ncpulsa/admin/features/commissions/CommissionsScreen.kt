@@ -20,6 +20,7 @@ import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
 import id.ncpulsa.admin.TealDark
 import id.ncpulsa.admin.data.commissions.*
+import id.ncpulsa.admin.ui.components.maskAdminPhone
 import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.time.Instant
@@ -136,7 +137,7 @@ private fun ExchangeCard(item: AdminCommissionExchange) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(item.userName.ifBlank { item.username }, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
             Text(money(item.amount), color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-            Text("@${item.username} • ${item.phone}", color = Muted, fontSize = 10.sp)
+            Text("@${item.username} • ${maskAdminPhone(item.phone)}", color = Muted, fontSize = 10.sp)
             Text("Status: ${item.status} • ${dateWib(item.createdAt)}", color = Muted, fontSize = 10.sp)
         }
     }
@@ -150,7 +151,7 @@ private fun ResellerCard(item: AdminCommissionReseller) {
             Text("@${item.username} • ${item.level} • ${item.status}", color = Muted, fontSize = 10.sp)
             Text("Downline: ${item.downlineCount}", color = Ink, fontSize = 11.sp)
             Text("Total komisi disetujui: ${money(item.commissionTotal)}", color = TealDark, fontSize = 11.sp)
-            if (item.phone.isNotBlank()) Text(item.phone, color = Muted, fontSize = 10.sp)
+            if (item.phone.isNotBlank()) Text(maskAdminPhone(item.phone), color = Muted, fontSize = 10.sp)
         }
     }
 }
