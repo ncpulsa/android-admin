@@ -20,16 +20,20 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     fun login(usernameOrEmail: String, password: String): AdminIdentity {
         val response = execute("/api/auth/login", "POST",
             JSONObject().put("username", usernameOrEmail.trim()).put("password", password).toString(), false)
-        val cookie = response.headers("Set-Cookie").firstOrNull { it.startsWith("np_session=") }
-            ?.substringBefore(';')?.substringAfter("np_session=")?.takeIf { it.isNotBlank() }
-            ?: throw IOException("Server tidak mengirim sesi admin yang valid.")
-        sessionStore.save(cookie)
-        return parseAdmin(response.body?.string().orEmpty())
+        return response.use { result ->
+            val cookie = result.headers("Set-Cookie").firstOrNull { it.startsWith("np_session=") }
+                ?.substringBefore(';')?.substringAfter("np_session=")?.takeIf { it.isNotBlank() }
+                ?: throw IOException("Server tidak mengirim sesi admin yang valid.")
+            sessionStore.save(cookie)
+            parseAdmin(result.body?.string().orEmpty())
+        }
     }
 
     fun currentAdmin(): AdminIdentity {
         val response = execute("/api/auth/me", "GET", authenticated = true)
-        return JSONObject(response.body?.string().orEmpty()).getJSONObject("admin").toIdentity()
+        return response.use { result ->
+            JSONObject(result.body?.string().orEmpty()).getJSONObject("admin").toIdentity()
+        }
     }
 
     fun registerPushToken(token: String) {
