@@ -8,6 +8,10 @@ import kotlinx.coroutines.withContext
 
 internal class AdminCommissionsRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
+    suspend fun saveSettings(user:Long,agen:Long,reseller:Long) = withContext(Dispatchers.IO) {
+        api.updateCommissionSettings(user,agen,reseller)
+    }
+
     suspend fun load(): AdminCommissionsData = withContext(Dispatchers.IO) {
         val json = api.commissions()
         fun array(name: String) = json.optJSONArray(name)
