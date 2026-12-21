@@ -112,7 +112,7 @@ internal fun CategoriesScreen(modifier: Modifier = Modifier) {
                     onClick = {
                         scope.launch {
                             saving = true
-                            runCatching { repo.updateCategory(target, name, slug, icon, order!!, if (isSuperAdmin) status else target.status) }
+                            runCatching { repo.updateCategory(target, name, slug, icon, order!!, if (isSuperAdmin) status else null) }
                                 .onSuccess { message = "Kategori berhasil diperbarui."; selected = null; load(page?.offset ?: 0) }
                                 .onFailure { error = it.message ?: "Kategori gagal diperbarui." }
                             saving = false
