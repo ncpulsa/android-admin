@@ -1,3 +1,10 @@
+## 2026-12-22 — penguatan logout dan registrasi FCM
+
+- Memperbaiki request logout agar membawa cookie sesi admin; sebelumnya request dikirim tanpa autentikasi sehingga server tidak dapat mengaitkannya dengan sesi yang sedang aktif.
+- Pembersihan token FCM lokal dipindahkan ke blok `finally`, sehingga tetap dilakukan walaupun proses logout mengalami kegagalan.
+- Registrasi token FCM tetap best-effort, tetapi sekarang meneruskan `CancellationException` agar pembatalan coroutine tidak tertelan.
+- Tidak ada pemanggilan API produksi, perubahan backend/Worker/D1, atau build APK pada pemeriksaan ini.
+
 ## 2026-12-22 — audit batas Testing Live
 
 - Memastikan layar Testing Live hanya memanggil endpoint options dan preview.
