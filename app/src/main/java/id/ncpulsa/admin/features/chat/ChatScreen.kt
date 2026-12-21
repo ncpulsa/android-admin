@@ -302,7 +302,10 @@ private fun ChatConversation(
     error: String?,
     onRefresh: () -> Unit,
     onDismissContactDetails: () -> Unit,
-    showContactDetails: Boolean
+    showContactDetails: Boolean,
+    onResolve: () -> Unit,
+    onDelete: () -> Unit,
+    actionLoading: Boolean
 ) {
     val listState = rememberLazyListState()
     val closed = ticket.status == "resolved" || ticket.status == "closed"
