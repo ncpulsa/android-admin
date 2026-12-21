@@ -16,6 +16,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.ncpulsa.admin.DashboardDigiflazzCard
 import id.ncpulsa.admin.Ink
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
@@ -78,6 +79,8 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
             else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark) }
         }
+        // Keep the provider balance visible on the Deposit screen as well as Dashboard.
+        DashboardDigiflazzCard()
         page?.summary?.let { summary ->
             Card(
                 modifier = Modifier.fillMaxWidth(),
@@ -225,16 +228,24 @@ private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
             Text("Nomor deposit: " + item.id, color = Muted, fontSize = 9.sp)
             Text("Dibuat " + formatWib(item.createdAt), color = Muted, fontSize = 10.sp)
             if (item.expiresAt.isNotBlank()) Text("Kedaluwarsa: " + formatWib(item.expiresAt), color = Muted, fontSize = 10.sp)
+            if (item.hasProof) {
+                Text("Bukti transfer tersedia", color = TealDark, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+            }
             if (item.adminNote.isNotBlank()) Text("Catatan: " + item.adminNote, color = Muted, fontSize = 10.sp)
             if (item.status.equals("pending", ignoreCase = true)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { onDecision("approved") }, modifier = Modifier.weight(1f).heightIn(min = 46.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = TealDark),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 11.dp)) { Text("✓  Setujui deposit", fontSize = 11.sp) }
-                    OutlinedButton(onClick = { onDecision("rejected") }, modifier = Modifier.weight(1f).heightIn(min = 46.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 11.dp)) { Text("Tolak", fontSize = 11.sp) }
-                }
+                // Full-width stacked actions are easier to tap on narrow Android screens.
+                Button(
+                    onClick = { onDecision("approved") },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = TealDark),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
+                ) { Text("✓  SETUJUI DEPOSIT", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                OutlinedButton(
+                    onClick = { onDecision("rejected") },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
+                ) { Text("TOLAK DEPOSIT", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
             }
         }
     }
