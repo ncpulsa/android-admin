@@ -5,6 +5,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import id.ncpulsa.admin.data.network.AdminApiClient
 import id.ncpulsa.admin.data.network.AdminIdentity
 import id.ncpulsa.admin.notifications.FcmTokenStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
@@ -32,16 +33,23 @@ internal class AdminAuthRepository(context: Context) {
 
     suspend fun logout() {
         val token = FcmTokenStore.read(appContext)
-        withContext(Dispatchers.IO) { api.logout(token) }
-        FcmTokenStore.clear(appContext)
+        try {
+            withContext(Dispatchers.IO) { api.logout(token) }
+        } finally {
+            FcmTokenStore.clear(appContext)
+        }
     }
 
     suspend fun registerCurrentDevice() {
         if (sessionStore.read().isNullOrBlank()) return
-        runCatching {
+        try {
             val token = FirebaseMessaging.getInstance().token.await()
             FcmTokenStore.save(appContext, token)
             withContext(Dispatchers.IO) { api.registerPushToken(token) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Push registration is best-effort; it must not block login or session restore.
         }
     }
 }
