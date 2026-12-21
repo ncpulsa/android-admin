@@ -1,3 +1,11 @@
+## [0.1.0-design] - 2026-12-22 — fondasi Firebase Cloud Messaging
+- Menambahkan Google Services Gradle plugin (Kotlin DSL) dan Firebase BoM sesuai panduan Firebase proyek.
+- Menambahkan Firebase Messaging SDK dan konfigurasi Android untuk paket `id.ncpulsa.admin`.
+- Menambahkan penerima FCM dan kanal notifikasi terpisah untuk deposit, transaksi, chat, verifikasi identitas, keamanan, dan notifikasi umum.
+- Menambahkan deklarasi izin notifikasi Android 13+; permintaan izin runtime dan pengaturan preferensi masih perlu dibuat.
+- Token FCM tidak dikirim ke API dan tidak dicatat ke log. Integrasi server menunggu audit read-only dan persetujuan eksplisit.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau konfigurasi Cloudflare. Build/compile APK tidak dijalankan.
+
 ## [0.1.0-design] - 2026-12-22 — pengelompokan source berdasarkan fitur
 
 - Memindahkan orkestrasi modul ke `features/modules/`, konten modul ke `features/modules/content/`, detail ke `features/modules/detail/`, serta formulir konfigurasi ke `features/configuration/`.
