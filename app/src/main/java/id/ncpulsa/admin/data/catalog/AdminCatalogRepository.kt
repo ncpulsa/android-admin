@@ -9,6 +9,15 @@ import kotlinx.coroutines.withContext
 internal class AdminCatalogRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
 
+    suspend fun createProduct(name:String,categoryId:String,cost:Long,selling:Long,sku:String,brand:String,pricingMode:String,status:String,productType:String,requiresIdentity:Boolean) = withContext(Dispatchers.IO) {
+        api.createProduct(name,categoryId,cost,selling,sku,brand,pricingMode,status,productType,requiresIdentity)
+    }
+    suspend fun updateProduct(item:AdminProduct,name:String,categoryId:String,cost:Long,selling:Long,brand:String,pricingMode:String,status:String,requiresIdentity:Boolean) = withContext(Dispatchers.IO) {
+        api.updateProduct(item.id,name,categoryId,cost,selling,brand,pricingMode,status,requiresIdentity)
+    }
+    suspend fun updateCategory(item:AdminCategory,name:String,slug:String,icon:String,sortOrder:Int,status:String) = withContext(Dispatchers.IO) {
+        api.updateCategory(item.id,name,slug,icon,sortOrder,status)
+    }
     suspend fun products(limit: Int = 50, offset: Int = 0): AdminCatalogPage<AdminProduct> = withContext(Dispatchers.IO) {
         val json = api.products(limit, offset)
         val categories = api.categories(100, 0).optJSONArray("items")
@@ -23,7 +32,7 @@ internal class AdminCatalogRepository(context: Context) {
             val r = arr.optJSONObject(i) ?: return@mapNotNull null
             AdminProduct(
                 id = r.optString("id"), name = r.optString("name"), sku = r.optString("provider_sku"),
-                brand = r.optString("brand"), categoryId = categoryNames[r.optString("category_id")] ?: r.optString("category_id"),
+                brand = r.optString("brand"), categoryId = r.optString("category_id"), categoryName = categoryNames[r.optString("category_id")] ?: r.optString("category_id"),
                 costPrice = r.optLong("cost_price"), sellingPrice = r.optLong("selling_price"),
                 effectivePrice = r.optLong("effective_selling_price", r.optLong("selling_price")),
                 margin = r.optLong("effective_margin"), pricingMode = r.optString("pricing_mode"),
