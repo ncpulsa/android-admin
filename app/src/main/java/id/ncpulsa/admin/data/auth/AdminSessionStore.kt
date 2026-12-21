@@ -24,13 +24,21 @@ internal class AdminSessionStore(context: Context) {
 
     @Synchronized fun read(): String? {
         val encoded = prefs.getString(SESSION_KEY, null) ?: return null
-        return runCatching {
+        return try {
             val payload = Base64.decode(encoded, Base64.NO_WRAP)
             require(payload.size > IV_LENGTH)
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, payload.copyOfRange(0, IV_LENGTH)))
             cipher.doFinal(payload.copyOfRange(IV_LENGTH, payload.size)).toString(Charsets.UTF_8)
-        }.getOrNull()
+        } catch (_: Exception) {
+            // A corrupted ciphertext or invalidated Keystore key must not trap the
+            // app in a permanent restore loop. Remove both halves and require login.
+            prefs.edit().remove(SESSION_KEY).apply()
+            runCatching {
+                KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }.deleteEntry(KEY_ALIAS)
+            }
+            null
+        }
     }
 
     @Synchronized fun clear() { prefs.edit().remove(SESSION_KEY).apply() }
