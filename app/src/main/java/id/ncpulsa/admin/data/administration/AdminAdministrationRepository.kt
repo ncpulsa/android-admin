@@ -9,6 +9,8 @@ import kotlinx.coroutines.withContext
 internal class AdminAdministrationRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
 
+    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
     suspend fun driveStatus(): DriveAdminStatus = withContext(Dispatchers.IO) {
         val config = api.googleDriveConfig()
         val status = api.googleDriveStatus()
