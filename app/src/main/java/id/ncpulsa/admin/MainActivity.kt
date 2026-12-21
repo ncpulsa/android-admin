@@ -189,7 +189,7 @@ private fun AdminShell(
         }
     ) { padding ->
         if (activeMenu == "Ringkasan") {
-            DashboardScreen(Modifier.padding(padding))
+            DashboardScreen(onNavigate = onMenuSelected, modifier = Modifier.padding(padding))
         } else {
             ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
@@ -252,7 +252,7 @@ private fun ModalNavigationDrawerContent(
 }
 
 @Composable
-private fun DashboardScreen(modifier: Modifier = Modifier) {
+private fun DashboardScreen(onNavigate: (String) -> Unit, modifier: Modifier = Modifier) {
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
@@ -306,9 +306,9 @@ private fun DashboardScreen(modifier: Modifier = Modifier) {
             Text("Akses Cepat", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                QuickAction("Pengguna", Icons.Default.People, Modifier.weight(1f))
-                QuickAction("Deposit", Icons.Default.Savings, Modifier.weight(1f))
-                QuickAction("Chat", Icons.Default.Chat, Modifier.weight(1f))
+                QuickAction("Pengguna", Icons.Default.People, onClick = { onNavigate("Pengguna") }, modifier = Modifier.weight(1f))
+                QuickAction("Deposit", Icons.Default.Savings, onClick = { onNavigate("Deposit") }, modifier = Modifier.weight(1f))
+                QuickAction("Chat", Icons.Default.Chat, onClick = { onNavigate("Chat") }, modifier = Modifier.weight(1f))
             }
         }
         item {
@@ -320,7 +320,7 @@ private fun DashboardScreen(modifier: Modifier = Modifier) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Aktivitas Terbaru", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
                         Spacer(Modifier.weight(1f))
-                        Text("Lihat semua", color = TealDark, fontSize = 11.sp)
+                        Text("Lihat semua", modifier = Modifier.clickable { onNavigate("Audit Log") }, color = TealDark, fontSize = 11.sp)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text("Aktivitas akan ditampilkan setelah aplikasi terhubung ke API NcPulsa.", color = Muted, fontSize = 13.sp)
@@ -391,9 +391,9 @@ private fun DigiflazzCard() {
 }
 
 @Composable
-private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, modifier: Modifier = Modifier) {
+private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) {
     Card(
-        modifier = modifier.clickable { },
+        modifier = modifier.clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         shape = RoundedCornerShape(12.dp)
     ) {
