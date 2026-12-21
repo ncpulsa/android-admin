@@ -64,148 +64,126 @@ internal fun AdminShell(
             if (allowed.isEmpty()) null else group.copy(items = allowed)
         }
     }
-    val visibleBottom = listOf("Ringkasan", "Pengguna", "Transaksi").filter(canOpen) + "Lainnya"
     val safeMenu = if (canOpen(activeMenu)) activeMenu
         else visibleGroups.firstOrNull()?.items?.firstOrNull() ?: "Ringkasan"
     val safeSelect: (String) -> Unit = { menu -> if (canOpen(menu)) onMenuSelected(menu) }
 
-    Scaffold(
-        containerColor = PageBg,
-        topBar = {
-            TopAppBar(
-                title = {
-                    Column {
-                        Text(safeMenu, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
-                        Text("NcPulsa Admin Console", fontSize = 11.sp, color = Muted)
+    // A permanent drawer replaces the old modal menu: selecting a section changes
+    // the main workspace while the navigation remains visible on the left.
+    PermanentNavigationDrawer(
+        drawerContent = {
+            PermanentDrawerSheet(
+                modifier = Modifier.width(184.dp),
+                drawerContainerColor = Color.White
+            ) {
+                Column(modifier = Modifier.fillMaxSize()) {
+                    Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 20.dp)) {
+                        Text("NcPulsa", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = TealDark)
+                        Text("ADMIN CONSOLE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Muted)
+                        Spacer(Modifier.height(8.dp))
+                        Text(admin.name, fontSize = 12.sp, color = Ink, maxLines = 1)
+                        Text(admin.role, fontSize = 11.sp, color = Muted, maxLines = 1)
                     }
-                },
-                navigationIcon = {
-                    IconButton(onClick = { onMenuSheetChange(true) }) {
-                        Icon(Icons.Default.Menu, contentDescription = "Buka menu", tint = Ink)
+                    Divider(color = PageBg)
+                    LazyColumn(
+                        modifier = Modifier.weight(1f).fillMaxWidth(),
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)
+                    ) {
+                        groups.forEach { group ->
+                            item(key = "heading-${group.title}") {
+                                Text(
+                                    group.title.uppercase(),
+                                    modifier = Modifier.padding(start = 10.dp, top = 14.dp, bottom = 6.dp),
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Muted
+                                )
+                            }
+                            items(group.items, key = { it }) { menuItem ->
+                                NavigationDrawerItem(
+                                    label = { Text(menuItem, fontSize = 12.sp, maxLines = 2) },
+                                    selected = safeMenu == menuItem,
+                                    onClick = { safeSelect(menuItem) },
+                                    modifier = Modifier.padding(vertical = 2.dp),
+                                    shape = RoundedCornerShape(9.dp),
+                                    colors = NavigationDrawerItemDefaults.colors(
+                                        selectedContainerColor = Teal.copy(alpha = 0.12f),
+                                        selectedTextColor = TealDark,
+                                        unselectedTextColor = Ink
+                                    )
+                                )
+                            }
+                        }
                     }
-                },
-                actions = {
-                    IconButton(onClick = { notificationSettingsOpen = true }) {
-                        Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Ink)
-                    }
-                    IconButton(onClick = onLogout) {
-                        Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Teal)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
-            )
-        },
-        bottomBar = {
-            NavigationBar(containerColor = Color.White) {
-                val iconByLabel = mapOf(
-                    "Ringkasan" to Icons.Default.Dashboard,
-                    "Pengguna" to Icons.Default.People,
-                    "Transaksi" to Icons.Default.ReceiptLong,
-                    "Lainnya" to Icons.Default.Apps
-                )
-                visibleBottom.forEach { label ->
-                    NavigationBarItem(
-                        selected = if (label == "Lainnya") false else safeMenu == label,
-                        onClick = {
-                            if (label == "Lainnya") onMenuSheetChange(true) else safeSelect(label)
-                        },
-                        icon = { Icon(iconByLabel.getValue(label), contentDescription = label) },
-                        label = { Text(label, fontSize = 10.sp) }
+                    Divider(color = PageBg)
+                    NavigationDrawerItem(
+                        label = { Text("Keluar", fontSize = 13.sp) },
+                        selected = false,
+                        onClick = onLogout,
+                        icon = { Icon(Icons.Default.Logout, contentDescription = null) },
+                        modifier = Modifier.padding(8.dp),
+                        colors = NavigationDrawerItemDefaults.colors(unselectedTextColor = Color(0xFFB42318))
                     )
                 }
             }
         }
-    ) { padding ->
-        when (safeMenu) {
-            "Ringkasan" -> DashboardScreen(onNavigate = safeSelect, modifier = Modifier.padding(padding))
-            "Pengguna" -> UsersScreen(modifier = Modifier.padding(padding))
-            "Verifikasi Identitas" -> VerificationScreen(modifier = Modifier.padding(padding))
-            "Transaksi" -> TransactionsScreen(modifier = Modifier.padding(padding))
-            "Chat" -> ChatScreen(modifier = Modifier.padding(padding))
-            "Setelan Chat" -> ChatSettingsScreen(modifier = Modifier.padding(padding))
-            "Keamanan Identitas" -> IdentitySecurityScreen(modifier = Modifier.padding(padding))
-            "Akun Demo Play Store" -> DemoAccountScreen(modifier = Modifier.padding(padding))
-            "Deposit" -> DepositsScreen(modifier = Modifier.padding(padding))
-            "Wallet" -> WalletScreen(modifier = Modifier.padding(padding))
-            "Komisi" -> CommissionsScreen(modifier = Modifier.padding(padding))
-            "Laporan" -> ReportsScreen(modifier = Modifier.padding(padding))
-            "Audit Log" -> AuditLogScreen(modifier = Modifier.padding(padding))
-            "Produk" -> ProductsScreen(modifier = Modifier.padding(padding))
-            "Kategori" -> CategoriesScreen(modifier = Modifier.padding(padding))
-            "Harga" -> PricingScreen(modifier = Modifier.padding(padding))
-            "Provider" -> ProviderScreen(modifier = Modifier.padding(padding))
-            "Katalog Provider" -> CatalogProviderScreen(modifier = Modifier.padding(padding))
-            "WhatsApp OTP" -> WhatsAppOtpScreen(modifier = Modifier.padding(padding))
-            "WhatsApp CS" -> WhatsAppCsScreen(modifier = Modifier.padding(padding))
-            "Email SMTP" -> EmailSmtpScreen(modifier = Modifier.padding(padding))
-            "Google Drive" -> GoogleDriveAdminScreen(modifier = Modifier.padding(padding))
-            "Manajemen Admin" -> AdminManagementScreen(modifier = Modifier.padding(padding))
-            "Permintaan Hapus Akun" -> AccountDeletionScreen(modifier = Modifier.padding(padding))
-            "Rekening Bank" -> BankAccountsScreen(modifier = Modifier.padding(padding))
-            "Promo" -> PromotionsScreen(modifier = Modifier.padding(padding))
-            "Testing Live" -> LiveTestingScreen(modifier = Modifier.padding(padding))
-            else -> ModulePreviewScreen(activeMenu, Modifier.padding(padding))
+    ) {
+        Scaffold(
+            containerColor = PageBg,
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Column {
+                            Text(safeMenu, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+                            Text("NcPulsa Admin Console", fontSize = 11.sp, color = Muted)
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { notificationSettingsOpen = true }) {
+                            Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Ink)
+                        }
+                        IconButton(onClick = onLogout) {
+                            Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Teal)
+                        }
+                    },
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+                )
+            }
+        ) { padding ->
+            when (safeMenu) {
+                "Ringkasan" -> DashboardScreen(onNavigate = safeSelect, modifier = Modifier.padding(padding))
+                "Pengguna" -> UsersScreen(modifier = Modifier.padding(padding))
+                "Verifikasi Identitas" -> VerificationScreen(modifier = Modifier.padding(padding))
+                "Transaksi" -> TransactionsScreen(modifier = Modifier.padding(padding))
+                "Chat" -> ChatScreen(modifier = Modifier.padding(padding))
+                "Setelan Chat" -> ChatSettingsScreen(modifier = Modifier.padding(padding))
+                "Keamanan Identitas" -> IdentitySecurityScreen(modifier = Modifier.padding(padding))
+                "Akun Demo Play Store" -> DemoAccountScreen(modifier = Modifier.padding(padding))
+                "Deposit" -> DepositsScreen(modifier = Modifier.padding(padding))
+                "Wallet" -> WalletScreen(modifier = Modifier.padding(padding))
+                "Komisi" -> CommissionsScreen(modifier = Modifier.padding(padding))
+                "Laporan" -> ReportsScreen(modifier = Modifier.padding(padding))
+                "Audit Log" -> AuditLogScreen(modifier = Modifier.padding(padding))
+                "Produk" -> ProductsScreen(modifier = Modifier.padding(padding))
+                "Kategori" -> CategoriesScreen(modifier = Modifier.padding(padding))
+                "Harga" -> PricingScreen(modifier = Modifier.padding(padding))
+                "Provider" -> ProviderScreen(modifier = Modifier.padding(padding))
+                "Katalog Provider" -> CatalogProviderScreen(modifier = Modifier.padding(padding))
+                "WhatsApp OTP" -> WhatsAppOtpScreen(modifier = Modifier.padding(padding))
+                "WhatsApp CS" -> WhatsAppCsScreen(modifier = Modifier.padding(padding))
+                "Email SMTP" -> EmailSmtpScreen(modifier = Modifier.padding(padding))
+                "Google Drive" -> GoogleDriveAdminScreen(modifier = Modifier.padding(padding))
+                "Manajemen Admin" -> AdminManagementScreen(modifier = Modifier.padding(padding))
+                "Permintaan Hapus Akun" -> AccountDeletionScreen(modifier = Modifier.padding(padding))
+                "Rekening Bank" -> BankAccountsScreen(modifier = Modifier.padding(padding))
+                "Promo" -> PromotionsScreen(modifier = Modifier.padding(padding))
+                "Testing Live" -> LiveTestingScreen(modifier = Modifier.padding(padding))
+                else -> ModulePreviewScreen(safeMenu, Modifier.padding(padding))
+            }
         }
     }
 
     if (notificationSettingsOpen) {
         NotificationSettingsDialog(onDismiss = { notificationSettingsOpen = false })
-    }
-
-    if (menuSheetOpen) {
-        AdminMenuSheet(
-            activeMenu = safeMenu,
-            groups = visibleGroups,
-            onSelect = safeSelect,
-            onClose = { onMenuSheetChange(false) }
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun AdminMenuSheet(
-    activeMenu: String,
-    groups: List<AdminMenuGroup>,
-    onSelect: (String) -> Unit,
-    onClose: () -> Unit
-) {
-    ModalBottomSheet(onDismissRequest = onClose, containerColor = Color.White) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text("Semua Menu", fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Ink)
-            Spacer(Modifier.weight(1f))
-            IconButton(onClick = onClose) { Icon(Icons.Default.Close, contentDescription = "Tutup menu") }
-        }
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).padding(horizontal = 12.dp)
-        ) {
-            groups.forEach { group ->
-                item {
-                    Text(
-                        group.title.uppercase(),
-                        modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
-                        fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Muted
-                    )
-                }
-                items(group.items) { menuItem ->
-                    NavigationDrawerItem(
-                        label = { Text(menuItem, fontSize = 14.sp) },
-                        selected = activeMenu == menuItem,
-                        onClick = { onSelect(menuItem) },
-                        modifier = Modifier.padding(vertical = 2.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = Teal.copy(alpha = 0.12f),
-                            selectedTextColor = TealDark,
-                            unselectedTextColor = Ink
-                        )
-                    )
-                }
-            }
-            item { Spacer(Modifier.height(24.dp)) }
-        }
     }
 }
