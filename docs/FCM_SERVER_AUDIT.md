@@ -124,3 +124,9 @@ Pemeriksaan source terbaru pada branch pengembangan menemukan:
 - Client diperbaiki agar tidak membaca atau menampilkan amount, username, identitas member, saldo, atau teks bebas dari payload FCM. Notifikasi foreground hanya memakai judul dan kalimat generik berdasarkan kode event.
 - Worker mengirim judul/body generik untuk event admin; untuk background, Android dapat menampilkan payload notification langsung tanpa memanggil service client. Karena itu body yang dikirim Worker juga harus tetap generik dan tidak memuat identitas/nominal. Call sites yang diperiksa untuk deposit, chat, verifikasi identitas, dan peringatan login menggunakan kalimat generik.
 - Perubahan hanya pada APK branch pengembangan. Belum ada compile, build, atau pengujian FCM perangkat.
+
+
+## Koreksi daftar kategori notifikasi (22 Desember 2026)
+
+- Dialog pengaturan notifikasi sebelumnya menyebut notifikasi transaksi berhasil/gagal/tertunda, padahal event push admin yang benar-benar dihubungkan Worker saat ini hanya deposit pending, tiket/pesan chat masuk, pengajuan verifikasi identitas, dan pembatasan percobaan login.
+- Teks dialog diperbaiki agar hanya menjanjikan kategori event yang sudah dihubungkan. Tidak ada event transaksi baru yang ditambahkan dan tidak ada operasi finansial yang dijalankan.
