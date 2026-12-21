@@ -349,6 +349,28 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun setDigiflazzProduction(enabled:Boolean):JSONObject {
+        val response=execute("/api/provider/digiflazz/control","PATCH",JSONObject().put("enabled",enabled).toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun updateDigiflazzWebhookId(webhookId:String):JSONObject {
+        require(webhookId.matches(Regex("[A-Za-z0-9_-]{4,128}")))
+        val response=execute("/api/provider/digiflazz/webhook/config","PATCH",JSONObject().put("webhookId",webhookId).toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun updateDigiflazzWebhookSecret(secret:String):JSONObject {
+        require(secret.length in 32..512)
+        val response=execute("/api/provider/digiflazz/webhook/secret","POST",JSONObject().put("secret",secret).toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun pingDigiflazzWebhook():JSONObject {
+        val response=execute("/api/provider/digiflazz/webhook/ping","POST","{}",true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun digiflazzControl(): JSONObject {
         val response = execute("/api/provider/digiflazz/control", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
@@ -366,6 +388,19 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
 
     fun digiflazzLogs(): JSONObject {
         val response = execute("/api/provider/digiflazz/logs", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun saveCatalogCredentials(username:String,apiKey:String):JSONObject {
+        require(username.matches(Regex("[A-Za-z0-9_.-]{3,100}")) && (apiKey.isBlank() || apiKey.length in 8..256))
+        val body=JSONObject().put("username",username.trim())
+        if(apiKey.isNotBlank()) body.put("apiKey",apiKey)
+        val response=execute("/api/provider/catalog/credentials","POST",body.toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun syncCatalog():JSONObject {
+        val response=execute("/api/provider/catalog/sync","POST","{}",true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
