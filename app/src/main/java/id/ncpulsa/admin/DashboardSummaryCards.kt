@@ -7,6 +7,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.HourglassTop
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -21,30 +26,30 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun DashboardSummaryCards(data: AdminDashboardData?) {
+internal fun DashboardSummaryCards(data: AdminDashboardData?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DashboardSummaryCard(
                 "Total Pengguna", data?.totalUsers?.let(::formatCount) ?: "—",
                 data?.let { "Aktif: ${formatCount(it.activeUsers)}" } ?: "Memuat data server",
-                androidx.compose.material.icons.Icons.Default.People, Modifier.weight(1f)
+                Icons.Default.People, Modifier.weight(1f)
             )
             DashboardSummaryCard(
                 "Transaksi Hari Ini", data?.transactionsToday?.let(::formatCount) ?: "—",
                 data?.let { "Berhasil: ${formatCount(it.successfulToday)}" } ?: "Memuat data server",
-                androidx.compose.material.icons.Icons.Default.ReceiptLong, Modifier.weight(1f)
+                Icons.Default.ReceiptLong, Modifier.weight(1f)
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             DashboardSummaryCard(
                 "Deposit Menunggu", data?.depositsPending?.let(::formatCount) ?: "—",
                 "Tidak termasuk expired",
-                androidx.compose.material.icons.Icons.Default.HourglassTop, Modifier.weight(1f)
+                Icons.Default.HourglassTop, Modifier.weight(1f)
             )
             DashboardSummaryCard(
                 "Keuntungan Bersih", data?.profitToday?.let(::formatRupiah) ?: "—",
                 "Hari ini • setelah komisi",
-                androidx.compose.material.icons.Icons.Default.AccountBalanceWallet, Modifier.weight(1f)
+                Icons.Default.AccountBalanceWallet, Modifier.weight(1f)
             )
         }
     }
