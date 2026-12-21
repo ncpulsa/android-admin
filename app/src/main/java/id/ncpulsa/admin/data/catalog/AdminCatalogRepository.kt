@@ -9,6 +9,8 @@ import kotlinx.coroutines.withContext
 internal class AdminCatalogRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
 
+    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
     suspend fun createProduct(name:String,categoryId:String,cost:Long,selling:Long,sku:String,brand:String,pricingMode:String,status:String,productType:String,requiresIdentity:Boolean) = withContext(Dispatchers.IO) {
         api.createProduct(name,categoryId,cost,selling,sku,brand,pricingMode,status,productType,requiresIdentity)
     }
