@@ -38,6 +38,11 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
     var status by remember { mutableStateOf("pending") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var successMessage by remember { mutableStateOf<String?>(null) }
+    var selectedRecord by remember { mutableStateOf<AdminIdentityVerification?>(null) }
+    var selectedDecision by remember { mutableStateOf("") }
+    var decisionNote by remember { mutableStateOf("") }
+    var decisionLoading by remember { mutableStateOf(false) }
     val load: (String) -> Unit = { target ->
         scope.launch {
             loading = true
@@ -76,19 +81,77 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
             }
         }
         if (error != null) Text("Gagal memuat: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        successMessage?.let { Text(it, color = TealDark, fontSize = 11.sp) }
         Text("Pengajuan ditemukan: " + records.size, color = Muted, fontSize = 11.sp)
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(9.dp)) {
             if (!loading && records.isEmpty() && error == null) item {
                 Text("Tidak ada pengajuan pada filter ini.", color = Muted, modifier = Modifier.padding(vertical = 18.dp))
             }
-            items(records, key = { it.id }) { VerificationCard(it) }
+            items(records, key = { it.id }) { item ->
+                VerificationCard(item, onDecision = { decision ->
+                    selectedRecord = item
+                    selectedDecision = decision
+                    decisionNote = ""
+                })
+            }
+        }
+        if (selectedRecord != null) {
+            val record = selectedRecord!!
+            val approving = selectedDecision == "approved"
+            AlertDialog(
+                onDismissRequest = { if (!decisionLoading) selectedRecord = null },
+                title = { Text(if (approving) "Setujui verifikasi?" else "Tolak verifikasi?") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(record.name.ifBlank { record.username } + " • @" + record.username)
+                        Text("NIK berakhir •••• " + record.nikLast4, color = Muted, fontSize = 11.sp)
+                        Text(
+                            if (approving) "Pastikan data dan dokumen telah diperiksa sebelum menyetujui."
+                            else "Alasan penolakan wajib diisi agar member mengetahui perbaikan yang diperlukan.",
+                            color = Muted, fontSize = 11.sp
+                        )
+                        OutlinedTextField(
+                            value = decisionNote,
+                            onValueChange = { if (it.length <= 500) decisionNote = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(if (approving) "Catatan admin (opsional)" else "Alasan penolakan (wajib)") },
+                            minLines = 2, maxLines = 4
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = !decisionLoading && (approving || decisionNote.trim().length >= 3),
+                        onClick = {
+                            scope.launch {
+                                decisionLoading = true
+                                runCatching { repository.decide(record.id, selectedDecision, decisionNote) }
+                                    .onSuccess {
+                                        successMessage = if (approving) "Verifikasi identitas berhasil disetujui."
+                                            else "Verifikasi identitas berhasil ditolak."
+                                        selectedRecord = null
+                                        load(status)
+                                    }
+                                    .onFailure { error = it.message ?: "Keputusan verifikasi gagal disimpan." }
+                                decisionLoading = false
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (approving) TealDark else MaterialTheme.colorScheme.error
+                        )
+                    ) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak") }
+                },
+                dismissButton = {
+                    TextButton(enabled = !decisionLoading, onClick = { selectedRecord = null }) { Text("Batal") }
+                }
+            )
         }
     }
 }
 
 @Composable
-private fun VerificationCard(item: AdminIdentityVerification) {
+private fun VerificationCard(item: AdminIdentityVerification, onDecision: (String) -> Unit) {
     val statusColor = when (item.status) {
         "approved" -> TealDark
         "rejected" -> MaterialTheme.colorScheme.error
@@ -113,6 +176,20 @@ private fun VerificationCard(item: AdminIdentityVerification) {
             if (item.reviewedAt.isNotBlank()) Text("Diperiksa: ${formatIdentityDate(item.reviewedAt)} • ${item.reviewer}",
                 color = Muted, fontSize = 10.sp)
             if (item.reviewNote.isNotBlank()) Text("Catatan: ${item.reviewNote}", color = Muted, fontSize = 10.sp)
+            if (item.status == "pending") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = { onDecision("approved") },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = TealDark)
+                    ) { Text("Setujui") }
+                    OutlinedButton(
+                        onClick = { onDecision("rejected") },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) { Text("Tolak") }
+                }
+            }
         }
     }
 }
