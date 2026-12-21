@@ -152,6 +152,16 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun decideAccountDeletion(id: String, decision: String, note: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")) && decision in setOf("approved", "rejected") && note.length <= 500)
+        execute("/api/account-deletion-requests/$id/decision", "POST", JSONObject().put("decision", decision).put("note", note.trim()).toString(), true).close()
+    }
+
+    fun completeAccountDeletion(id: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        execute("/api/account-deletion-requests/$id/complete", "POST", "{}", true).close()
+    }
+
     fun whatsappGatewayConfig(): JSONObject {
         val response = execute("/api/whatsapp/config", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
