@@ -66,3 +66,20 @@ Karena itu, native client perlu menangani cookie sesi dengan aman (termasuk expi
 - Implementasi server membutuhkan persetujuan eksplisit karena memerlukan perubahan backend dan skema database.
 - APK Admin tetap menggunakan Firebase client config untuk menerima pesan; konfigurasi client tidak memberikan kewenangan untuk mengirim pesan.
 - Build APK dan workflow Actions tidak dijalankan.
+
+
+## Update implementasi backend (2026-12-22)
+
+Setelah persetujuan eksplisit, implementasi server dibuat pada repository `ncpulsa/ncpulsa-admin-panel`, branch `feature/admin-fcm-notifications` (belum merge dan belum deploy).
+
+- Migration baru: `database/migrations/0044_admin_push_tokens.sql`.
+- Route terpisah: `POST /api/admin/push-token` dan `DELETE /api/admin/push-token`.
+- Pengiriman memakai helper `sendAdminPush` dan tabel `admin_push_tokens`, tidak menggunakan tabel token member.
+- Event yang sudah dihubungkan: deposit baru pending, chat baru dan pesan chat lanjutan, pengajuan verifikasi identitas, serta pembatasan percobaan login admin.
+- Target pengiriman dibatasi ke admin aktif dengan `dashboard.read` atau role Super Admin.
+- Isi push dibuat generik tanpa NIK, foto KTP/selfie, saldo, nomor telepon lengkap, OTP, atau kredensial.
+- Migration belum diterapkan ke D1 mana pun; Worker belum dideploy; endpoint belum diuji terhadap server live.
+- APK Admin belum dihubungkan ke endpoint registrasi/penghapusan token. Integrasi client berikutnya harus mengirim token setelah login dan menghapus token saat logout.
+- Belum ada APK build atau workflow build yang dijalankan.
+
+Dokumentasi implementasi backend: `docs/ADMIN_FCM_NOTIFICATIONS.md` pada branch backend di atas.
