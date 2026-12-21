@@ -99,6 +99,8 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             runCatching { repository.sendReply(ticket.id, text) }
                 .onSuccess {
                     draft = ""
+                    // The Worker moves a replied-to new ticket into processing.
+                    selected = ticket.copy(status = "processing")
                     runCatching { repository.loadMessages(ticket.id) }
                         .onSuccess { messages = it }
                         .onFailure { error = it.message ?: "Pesan terkirim, tetapi riwayat belum diperbarui." }
