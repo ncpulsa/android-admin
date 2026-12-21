@@ -250,6 +250,25 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun createProduct(name: String, categoryId: String, cost: Long, selling: Long, sku: String, brand: String, pricingMode: String, status: String, productType: String, requiresIdentity: Boolean) {
+        require(name.trim().isNotEmpty() && categoryId.isNotBlank() && cost >= 0 && selling >= cost)
+        require(pricingMode in setOf("automatic", "manual") && status in setOf("active", "inactive"))
+        val body = JSONObject().put("name", name.trim()).put("category_id", categoryId).put("cost_price", cost).put("selling_price", selling).put("provider_sku", sku.trim()).put("brand", brand.trim()).put("pricing_mode", pricingMode).put("status", status).put("product_type", productType).put("requires_identity_verification", requiresIdentity)
+        execute("/api/products", "POST", body.toString(), true).close()
+    }
+
+    fun updateProduct(id: String, name: String, categoryId: String, cost: Long, selling: Long, brand: String, pricingMode: String, status: String, requiresIdentity: Boolean) {
+        require(id.isNotBlank() && name.trim().isNotEmpty() && categoryId.isNotBlank() && cost >= 0 && selling >= cost)
+        require(pricingMode in setOf("automatic", "manual") && status in setOf("active", "inactive"))
+        val body = JSONObject().put("name", name.trim()).put("category_id", categoryId).put("cost_price", cost).put("selling_price", selling).put("brand", brand.trim()).put("pricing_mode", pricingMode).put("status", status).put("requires_identity_verification", requiresIdentity)
+        execute("/api/products/$id", "PATCH", body.toString(), true).close()
+    }
+
+    fun updateCategory(id: String, name: String, slug: String, icon: String, sortOrder: Int, status: String) {
+        require(id.isNotBlank() && name.trim().isNotEmpty() && slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*")) && sortOrder >= 0 && status in setOf("active", "inactive"))
+        val body = JSONObject().put("name", name.trim()).put("slug", slug).put("icon", icon).put("sort_order", sortOrder).put("status", status)
+        execute("/api/categories/$id", "PATCH", body.toString(), true).close()
+    }
     fun products(limit: Int = 50, offset: Int = 0): JSONObject {
         require(limit in 1..100 && offset >= 0)
         val response = execute("/api/products?limit=$limit&offset=$offset", "GET", authenticated = true)
