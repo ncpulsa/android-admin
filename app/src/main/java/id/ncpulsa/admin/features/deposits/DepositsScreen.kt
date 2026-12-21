@@ -68,7 +68,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Manajemen Deposit", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Data deposit dari server • hanya baca", fontSize = 11.sp, color = Muted)
+                Text("Pantauan deposit • server otomatis menandai kedaluwarsa", fontSize = 11.sp, color = Muted)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
             else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark) }
