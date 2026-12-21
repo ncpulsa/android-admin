@@ -72,14 +72,14 @@ Karena itu, native client perlu menangani cookie sesi dengan aman (termasuk expi
 
 Setelah persetujuan eksplisit, implementasi server dibuat pada repository `ncpulsa/ncpulsa-admin-panel`, branch `feature/admin-fcm-notifications` (belum merge dan belum deploy).
 
-- Migration baru: `database/migrations/0044_admin_push_tokens.sql`.
+- Tidak ada migration atau tabel baru. Token perangkat Admin disimpan pada tabel D1 yang sudah ada, `scheduled_jobs`, dengan `job_type='admin_fcm_token'`.
 - Route terpisah: `POST /api/admin/push-token` dan `DELETE /api/admin/push-token`.
-- Pengiriman memakai helper `sendAdminPush` dan tabel `admin_push_tokens`, tidak menggunakan tabel token member.
+- Pengiriman memakai helper `sendAdminPush` dan memisahkan token Admin dari `member_push_tokens` milik Member.
 - Event yang sudah dihubungkan: deposit baru pending, chat baru dan pesan chat lanjutan, pengajuan verifikasi identitas, serta pembatasan percobaan login admin.
 - Target pengiriman dibatasi ke admin aktif dengan `dashboard.read` atau role Super Admin.
 - Isi push dibuat generik tanpa NIK, foto KTP/selfie, saldo, nomor telepon lengkap, OTP, atau kredensial.
-- Migration belum diterapkan ke D1 mana pun; Worker belum dideploy; endpoint belum diuji terhadap server live.
-- APK Admin belum dihubungkan ke endpoint registrasi/penghapusan token. Integrasi client berikutnya harus mengirim token setelah login dan menghapus token saat logout.
+- Tidak ada migration yang perlu diterapkan; Worker belum dideploy dan endpoint belum diuji terhadap server live.
+- APK Admin sudah dihubungkan di branch client: token didaftarkan setelah login/pemulihan sesi dan saat token berubah, lalu dicabut saat logout.
 - Belum ada APK build atau workflow build yang dijalankan.
 
 Dokumentasi implementasi backend: `docs/ADMIN_FCM_NOTIFICATIONS.md` pada branch backend di atas.
@@ -94,5 +94,5 @@ Dokumentasi implementasi backend: `docs/ADMIN_FCM_NOTIFICATIONS.md` pada branch 
 - Event code dari Worker dipetakan ke channel Android. Worker juga mengirim channel ID untuk tampilan notifikasi saat aplikasi berada di background.
 - Kode client tersimpan di branch `ncpulsa/android-admin/feature/native-compose-ui-shell`.
 - Kode backend tersimpan di branch `ncpulsa/ncpulsa-admin-panel/feature/admin-fcm-notifications`.
-- Kedua branch belum merge; migration belum diterapkan dan Worker belum dideploy. Karena itu notifikasi push belum aktif end-to-end pada produksi.
+- Kedua branch belum merge; Worker belum dideploy. Karena itu notifikasi push belum aktif end-to-end pada produksi.
 - Build/compile APK dan pengujian perangkat belum dijalankan.
