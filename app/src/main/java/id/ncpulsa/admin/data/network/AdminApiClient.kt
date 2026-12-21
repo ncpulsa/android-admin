@@ -137,6 +137,22 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun submitLiveTest(memberId:String,productCode:String,destination:String,requestId:String):JSONObject {
+        require(memberId.isNotBlank() && productCode.isNotBlank() && destination.matches(Regex("[0-9A-Za-z.+-]{5,40}")))
+        require(requestId.matches(Regex("[a-fA-F0-9-]{36}")))
+        val body=JSONObject().put("member_id",memberId).put("product_code",productCode)
+            .put("destination",destination).put("confirm",true).put("request_id",requestId)
+        val response=execute("/api/admin/test-transactions/submit","POST",body.toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun plnPostpaidInquiry(productCode:String,destination:String):JSONObject {
+        require(productCode.isNotBlank() && destination.matches(Regex("[0-9]{5,30}")))
+        val body=JSONObject().put("product_code",productCode).put("destination",destination)
+        val response=execute("/api/admin/test-transactions/pln-inquiry","POST",body.toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun previewLiveTest(memberId: String, productCode: String): JSONObject {
         require(memberId.isNotBlank() && productCode.isNotBlank())
         val response = execute("/api/admin/test-transactions/preview", "POST",
