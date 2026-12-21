@@ -13,7 +13,7 @@ import com.google.firebase.messaging.RemoteMessage
  */
 internal class NcPulsaMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
-        // Deliberately do not log, persist, or upload the token yet.
+        FcmTokenStore.save(this, token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
