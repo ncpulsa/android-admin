@@ -34,7 +34,8 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 - [ ] Lengkapi Gradle Wrapper resmi jika build lokal melalui Android Studio/Termux diperlukan.
 - [ ] Setelah persetujuan build diberikan, jalankan workflow manual atau build lokal yang sudah memiliki wrapper.
 - [ ] Perbaiki seluruh error compile tanpa menghapus atau menurunkan fitur.
-- [ ] Tambahkan dan jalankan unit test untuk formatter privasi, permission policy, session store/API error handling, serta model parser.
+- [x] Menambahkan unit test awal untuk formatter privasi dan permission policy.
+- [ ] Jalankan unit test; perluasan test session store/API error handling dan model parser masih diperlukan.
 - [ ] Uji login, restore sesi, logout, navigasi permission, pagination, chat teks, dan tampilan pada perangkat Android.
 - [ ] Uji APK pada Oppo Reno 5 dan Redmi 12 sebelum menyetujui rilis.
 - [ ] Periksa ukuran APK, manifest final, permission, serta tidak ada secret server di artefak.
