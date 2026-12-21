@@ -11,6 +11,14 @@ internal class AdminAdministrationRepository(context: Context) {
 
     suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
 
+    suspend fun updateDriveConfig(clientId:String,clientSecret:String):String = withContext(Dispatchers.IO) {
+        api.updateGoogleDriveConfig(clientId,clientSecret).optString("message","Kredensial Google Drive berhasil disimpan.")
+    }
+
+    suspend fun disconnectDrive():String = withContext(Dispatchers.IO) {
+        api.disconnectGoogleDrive().optString("message","Google Drive berhasil dilepas.")
+    }
+
     suspend fun driveStatus(): DriveAdminStatus = withContext(Dispatchers.IO) {
         val config = api.googleDriveConfig()
         val status = api.googleDriveStatus()
