@@ -1,0 +1,16 @@
+{
+  "project_info": {
+    "project_number": "455545533962",
+    "project_id": "nurizma-6fe89",
+    "storage_bucket": "nurizma-6fe89.firebasestorage.app"
+  },
+  "client": [{
+    "client_info": {
+      "mobilesdk_app_id": "1:455545533962:android:c81b2ccce506b6edfc91f3",
+      "android_client_info": { "package_name": "id.ncpulsa.admin" }
+    },
+    "api_key": [{ "current_key": "AIzaSyBldwOPAdcyAd7RwlLob27x56fhbvRG18M" }],
+    "services": { "appinvite_service": { "other_platform_oauth_client": [] } }
+  }],
+  "configuration_version": "1"
+}
