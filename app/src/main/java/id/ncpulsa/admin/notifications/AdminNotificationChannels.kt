@@ -5,7 +5,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 
-/** Owns notification channel IDs and event routing for the standalone Admin APK. */
+/** Owns notification channel IDs and routes backend event codes to Android channels. */
 internal object AdminNotificationChannels {
     const val GENERAL = "ncpulsa_general"
     private const val DEPOSITS = "ncpulsa_deposits"
@@ -15,11 +15,11 @@ internal object AdminNotificationChannels {
     private const val SECURITY = "ncpulsa_security"
 
     fun channelFor(eventType: String?): String = when (eventType?.lowercase()) {
-        "deposit", "deposit_new", "deposit_approved", "deposit_rejected" -> DEPOSITS
+        "deposit", "deposit_new", "deposit_pending", "deposit_approved", "deposit_rejected" -> DEPOSITS
         "transaction", "transaction_success", "transaction_failed", "transaction_pending" -> TRANSACTIONS
-        "chat", "chat_message", "new_chat_message" -> CHATS
-        "verification", "identity_verification", "verification_request" -> VERIFICATIONS
-        "security", "security_event", "login_alert" -> SECURITY
+        "chat", "chat_message", "new_chat_message", "support_new_ticket", "support_new_message" -> CHATS
+        "verification", "identity_verification", "verification_request", "identity_verification_pending" -> VERIFICATIONS
+        "security", "security_event", "login_alert", "admin_login_rate_limited" -> SECURITY
         else -> GENERAL
     }
 
