@@ -1,10 +1,13 @@
 package id.ncpulsa.admin.data.verification
 
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.content.Context
 import id.ncpulsa.admin.data.auth.AdminSessionStore
 import id.ncpulsa.admin.data.network.AdminApiClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.io.IOException
 
 internal class AdminVerificationRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
@@ -12,6 +15,13 @@ internal class AdminVerificationRepository(context: Context) {
         require(id.isNotBlank() && status in setOf("approved", "rejected") && note.length <= 500)
         require(status != "rejected" || note.trim().length >= 3)
         api.decideIdentityVerification(id, status, note)
+    }
+
+    suspend fun loadPhoto(id: String, kind: String): Bitmap = withContext(Dispatchers.IO) {
+        require(kind in setOf("ktp", "selfie"))
+        val bytes = api.identityVerificationPhoto(id, kind)
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+            ?: throw IOException("Foto identitas tidak dapat dibaca.")
     }
 
     suspend fun load(status: String = "pending"): List<AdminIdentityVerification> = withContext(Dispatchers.IO) {
