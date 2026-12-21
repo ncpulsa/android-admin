@@ -1,0 +1,157 @@
+package id.ncpulsa.admin.features.transactions
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.Line
+import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.Teal
+import id.ncpulsa.admin.TealDark
+import id.ncpulsa.admin.data.transactions.AdminTransactionData
+import id.ncpulsa.admin.data.transactions.AdminTransactionsPage
+import id.ncpulsa.admin.data.transactions.AdminTransactionsRepository
+import kotlinx.coroutines.launch
+import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
+
+@Composable
+internal fun TransactionsScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repository = remember(context) { AdminTransactionsRepository(context) }
+    val scope = rememberCoroutineScope()
+    var page by remember { mutableStateOf<AdminTransactionsPage?>(null) }
+    var offset by remember { mutableIntStateOf(0) }
+    var status by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    val load: (Int, String) -> Unit = { targetOffset, targetStatus ->
+        scope.launch {
+            loading = true
+            error = null
+            runCatching { repository.loadPage(offset = targetOffset, status = targetStatus) }
+                .onSuccess { page = it; offset = it.offset }
+                .onFailure { error = it.message ?: "Transaksi gagal dimuat." }
+            loading = false
+        }
+    }
+
+    LaunchedEffect(repository) { load(0, status) }
+    val term = query.trim().lowercase(Locale("id", "ID"))
+    val visibleItems = page?.items.orEmpty().filter { item ->
+        term.isBlank() || listOf(item.id, item.username, item.productName, item.destination)
+            .any { it.lowercase(Locale("id", "ID")).contains(term) }
+    }
+
+    Column(
+        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(11.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Manajemen Transaksi", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text("Data transaksi langsung dari server • hanya baca", fontSize = 11.sp, color = Muted)
+            }
+            if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
+            else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark) }
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("" to "Semua", "pending" to "Menunggu", "success" to "Sukses", "failed" to "Gagal").forEach { (value, label) ->
+                FilterChip(
+                    selected = status == value,
+                    onClick = { if (status != value) { status = value; query = ""; load(0, value) } },
+                    label = { Text(label, fontSize = 10.sp) }
+                )
+            }
+        }
+
+        OutlinedTextField(
+            value = query,
+            onValueChange = { query = it },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            label = { Text("Cari pada halaman ini") },
+            placeholder = { Text("ID, username, produk, atau tujuan") },
+            shape = RoundedCornerShape(12.dp)
+        )
+
+        if (error != null) Text("Gagal memuat transaksi: $error", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        page?.let { Text("Total sesuai filter: ${it.total} • Menampilkan ${it.items.size}", color = Muted, fontSize = 11.sp) }
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)
+        ) {
+            if (page != null && visibleItems.isEmpty()) {
+                item { Text(if (page!!.items.isEmpty()) "Belum ada transaksi." else "Tidak ada hasil pada halaman ini.", color = Muted, modifier = Modifier.padding(vertical = 18.dp)) }
+            }
+            items(visibleItems, key = { it.id }) { TransactionCard(it) }
+        }
+
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            OutlinedButton(onClick = { load((offset - (page?.limit ?: 50)).coerceAtLeast(0), status) }, enabled = !loading && offset > 0) { Text("Sebelumnya") }
+            Text("Halaman ${offset / (page?.limit ?: 50) + 1}", fontSize = 10.sp, color = Muted)
+            Button(
+                onClick = { load(offset + (page?.limit ?: 50), status) },
+                enabled = !loading && page != null && offset + page!!.items.size < page!!.total
+            ) { Text("Berikutnya") }
+        }
+    }
+}
+
+@Composable
+private fun TransactionCard(item: AdminTransactionData) {
+    val statusColor = when (item.status.lowercase()) {
+        "success" -> TealDark
+        "failed" -> MaterialTheme.colorScheme.error
+        else -> Muted
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(13.dp),
+        colors = CardDefaults.cardColors(containerColor = androidx.compose.ui.graphics.Color.White),
+        border = BorderStroke(1.dp, Line)
+    ) {
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(item.productName.ifBlank { "Transaksi NcPulsa" }, modifier = Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                Text(item.status.uppercase(), color = statusColor, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+            }
+            Text("@${item.username} • ${item.destination}", color = Muted, fontSize = 11.sp)
+            Text("ID: ${item.id}", color = Muted, fontSize = 9.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(formatRupiah(item.sellingPrice), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Spacer(Modifier.weight(1f))
+                Text("Profit ${formatRupiah(item.profit)}", color = TealDark, fontSize = 10.sp)
+            }
+            if (item.serialNumber.isNotBlank()) Text("SN: ${item.serialNumber}", color = Ink, fontSize = 10.sp)
+            if (item.providerMessage.isNotBlank()) Text(item.providerMessage, color = Muted, fontSize = 10.sp, maxLines = 2)
+            if (item.createdAt.isNotBlank()) Text(formatWib(item.createdAt), color = Muted, fontSize = 9.sp)
+        }
+    }
+}
+
+private fun formatRupiah(value: Long): String =
+    "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(value)
+
+private fun formatWib(value: String): String = runCatching {
+    val input = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+    val output = SimpleDateFormat("dd MMM yyyy, HH:mm 'WIB'", Locale("id", "ID")).apply { timeZone = TimeZone.getTimeZone("Asia/Jakarta") }
+    output.format(input.parse(value) ?: return@runCatching value)
+}.getOrDefault(value)
