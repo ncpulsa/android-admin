@@ -88,9 +88,13 @@ internal fun NcPulsaAdminApp() {
                 onMenuSheetChange = { appState.isMenuSheetOpen = it },
                 onLogout = {
                     scope.launch {
-                        repository.logout()
-                        admin = null
-                        appState.resetAfterLogout()
+                        try {
+                            repository.logout()
+                        } finally {
+                            // Always leave the authenticated UI after local logout cleanup.
+                            admin = null
+                            appState.resetAfterLogout()
+                        }
                     }
                 }
             )
