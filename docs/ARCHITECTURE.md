@@ -20,11 +20,16 @@ Semua file berada pada package `id.ncpulsa.admin`.
 | --- | --- |
 | `MainActivity.kt` | Entry point, state aplikasi, login pratinjau, shell, navigasi utama, menu drawer, token warna bersama. |
 | `DashboardScreen.kt` | Dashboard, kartu ringkasan, saldo Digiflazz placeholder, akses cepat, aktivitas terbaru. |
-| `ModuleScreens.kt` | Daftar modul, filter/search pratinjau, detail modul, formulir konfigurasi lokal, komponen preview modul. |
+| `ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
+| `ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
+| `ModuleSpecificContent.kt` | Konten pratinjau khusus berdasarkan jenis modul. |
+| `ModuleDetailPreviewScreen.kt` | Tampilan detail contoh dengan nilai placeholder. |
+| `ConfigurationFormPreview.kt` | Formulir konfigurasi lokal yang tidak menyimpan atau mengirim data. |
+| `PreviewComponents.kt` | Komponen presentasi bersama: section, record, hint, bubble chat, dan notice. |
 
 ## Aturan pemisahan berikutnya
 
-1. Komponen UI umum dipindahkan ke `ui/components/` saat dipakai lintas fitur.
+1. Komponen UI umum dipindahkan ke `ui/components/` saat dipakai lintas fitur; komponen preview lintas layar saat ini dikumpulkan di `PreviewComponents.kt`.
 2. Setiap domain besar dapat dipisah menjadi file/feature tersendiri: `users`, `deposits`, `transactions`, `chat`, `providers`, `settings`, dan `security`.
 3. Model data tidak dicampur dengan composable layar.
 4. Akses API nantinya ditempatkan pada lapisan `data/` (service, DTO, repository); composable tidak memanggil endpoint langsung.
@@ -44,4 +49,4 @@ Semua file berada pada package `id.ncpulsa.admin`.
 
 ## Status saat ini
 
-Refactor awal memisahkan entry/navigation shell, dashboard, dan layar modul menjadi tiga file Kotlin. Ini adalah pemisahan struktur source; kompilasi belum diverifikasi karena build APK tidak dijalankan.
+Refactor memisahkan entry/navigation shell dan dashboard, lalu memecah layar modul menjadi file-file kecil berdasarkan satu tanggung jawab. `ModuleScreens.kt` yang sebelumnya menampung banyak layar telah dihapus setelah seluruh bagiannya dipindahkan. Ini adalah pemisahan struktur source; kompilasi belum diverifikasi karena build APK tidak dijalankan.
