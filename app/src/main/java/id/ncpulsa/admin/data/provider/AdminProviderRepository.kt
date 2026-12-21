@@ -10,6 +10,17 @@ import org.json.JSONObject
 internal class AdminProviderRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
 
+    suspend fun currentAdminRole():String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
+    suspend fun setProduction(enabled:Boolean):String = withContext(Dispatchers.IO) {
+        api.setDigiflazzProduction(enabled).optString("message",if(enabled)"Mode Production aktif." else "Mode Production nonaktif.")
+    }
+    suspend fun saveWebhookId(value:String) = withContext(Dispatchers.IO) { api.updateDigiflazzWebhookId(value) }
+    suspend fun saveWebhookSecret(value:String) = withContext(Dispatchers.IO) { api.updateDigiflazzWebhookSecret(value) }
+    suspend fun pingWebhook():String = withContext(Dispatchers.IO) { api.pingDigiflazzWebhook().optString("message","Ping webhook dikirim. Periksa riwayat callback.") }
+    suspend fun saveCatalogCredentials(username:String,key:String) = withContext(Dispatchers.IO) { api.saveCatalogCredentials(username,key) }
+    suspend fun syncCatalog():String = withContext(Dispatchers.IO) { api.syncCatalog().optString("message","Sinkronisasi katalog selesai.") }
+
     suspend fun digiflazzBalance(): DigiflazzBalance = withContext(Dispatchers.IO) {
         val payload = api.digiflazzBalance()
         val amount = payload.optDouble("deposit", Double.NaN)
