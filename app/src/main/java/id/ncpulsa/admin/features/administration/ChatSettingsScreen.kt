@@ -65,7 +65,7 @@ internal fun ChatSettingsScreen(modifier: Modifier = Modifier) {
                 Spacer(Modifier.width(8.dp))
                 Text(if (enabled) "Asisten AI aktif" else "Asisten AI nonaktif")
             }
-            Button(enabled = !saving && !testing && (apiKey.isBlank() || apiKey.length >= 20),
+            Button(enabled = !saving && !testing && (apiKey.isBlank() || apiKey.length >= 20) && (!enabled || status?.configured == true || apiKey.length >= 20),
                 onClick = {
                     scope.launch {
                         saving = true; error = null
