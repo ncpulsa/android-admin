@@ -2,6 +2,7 @@ package id.ncpulsa.admin
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
@@ -18,6 +19,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import id.ncpulsa.admin.notifications.AdminNotificationChannels
@@ -26,13 +31,17 @@ import id.ncpulsa.admin.notifications.AdminNotificationChannels
 internal fun NotificationSettingsDialog(onDismiss: () -> Unit) {
     val context = LocalContext.current
     val permissionRequired = Build.VERSION.SDK_INT >= 33
-    val permissionGranted = !permissionRequired ||
-        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
-        PackageManager.PERMISSION_GRANTED
+    var permissionGranted by remember {
+        mutableStateOf(
+            !permissionRequired ||
+                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+        )
+    }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
-        onResult = { /* Permission state is refreshed when the dialog is reopened. */ }
+        onResult = { granted -> permissionGranted = granted }
     )
 
     AlertDialog(
@@ -68,8 +77,15 @@ internal fun NotificationSettingsDialog(onDismiss: () -> Unit) {
                 OutlinedButton(
                     onClick = {
                         AdminNotificationChannels.createAll(context)
-                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
-                            putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                        val intent = if (Build.VERSION.SDK_INT >= 26) {
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
+                                putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+                            }
+                        } else {
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.parse("package:${context.packageName}")
+                            )
                         }
                         context.startActivity(intent)
                     },
