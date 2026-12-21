@@ -62,6 +62,19 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun wallets(limit: Int = 50, offset: Int = 0, search: String = ""): JSONObject {
+        require(limit in 1..100 && offset >= 0 && search.length <= 100)
+        val encoded = java.net.URLEncoder.encode(search, "UTF-8")
+        val response = execute("/api/wallets?limit=$limit&offset=$offset&search=$encoded", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun commissions(limit: Int = 100): JSONObject {
+        require(limit in 1..200)
+        val response = execute("/api/commissions?limit=$limit", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun identityVerifications(status: String = "pending", limit: Int = 100): JSONObject {
         require(status in setOf("pending", "approved", "rejected", "all"))
         require(limit in 1..200)
