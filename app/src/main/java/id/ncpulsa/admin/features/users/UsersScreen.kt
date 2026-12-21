@@ -35,6 +35,16 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
     var offset by remember { mutableIntStateOf(0) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var selectedUser by remember { mutableStateOf<AdminUserData?>(null) }
+    var action by remember { mutableStateOf("") }
+    var editName by remember { mutableStateOf("") }
+    var editEmail by remember { mutableStateOf("") }
+    var editPhone by remember { mutableStateOf("") }
+    var editLevel by remember { mutableStateOf("user") }
+    var editStatus by remember { mutableStateOf("active") }
+    var newPassword by remember { mutableStateOf("") }
+    var actionLoading by remember { mutableStateOf(false) }
 
     val load: (Int) -> Unit = { targetOffset ->
         scope.launch {
@@ -78,7 +88,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             shape = RoundedCornerShape(12.dp)
         )
 
-        if (error != null) Text("Gagal memuat pengguna: $error", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        message?.let { Text(it, color = TealDark, fontSize = 11.sp) }\n        if (error != null) Text("Gagal memuat pengguna: $error", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
 
         if (page != null) {
             Text(
@@ -100,7 +110,18 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                     )
                 }
             }
-            items(visibleUsers, key = { it.id }) { user -> UserCard(user) }
+            items(visibleUsers, key = { it.id }) { user ->
+                UserCard(user) { selectedAction ->
+                    selectedUser = user
+                    action = selectedAction
+                    editName = user.name
+                    editEmail = user.email
+                    editPhone = user.phone
+                    editLevel = user.level.ifBlank { "user" }
+                    editStatus = user.status.ifBlank { "active" }
+                    newPassword = ""
+                }
+            }
         }
 
         Row(
@@ -109,20 +130,93 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             OutlinedButton(
-                onClick = { load((offset - (page?.limit ?: 50)).coerceAtLeast(0)) },
+                onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0)) },
                 enabled = !loading && offset > 0
             ) { Text("Sebelumnya") }
-            Text("50 akun per halaman", fontSize = 10.sp, color = Muted)
+            Text("${page?.limit ?: 10} akun per halaman", fontSize = 10.sp, color = Muted)
             Button(
-                onClick = { load(offset + (page?.limit ?: 50)) },
+                onClick = { load(offset + (page?.limit ?: 10)) },
                 enabled = !loading && page != null && page!!.items.size == page!!.limit
             ) { Text("Berikutnya") }
         }
     }
+
+    val target = selectedUser
+    if (target != null) {
+        val title = when (action) {
+            "edit" -> "Edit data member"
+            "password" -> "Reset password member"
+            "unlock_pin" -> "Buka kunci PIN transaksi"
+            "reset_pin" -> "Reset PIN transaksi"
+            else -> "Kelola member"
+        }
+        AlertDialog(
+            onDismissRequest = { if (!actionLoading) selectedUser = null },
+            title = { Text(title) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text("@${target.username} • ID ${target.id}", color = Muted, fontSize = 11.sp)
+                    when (action) {
+                        "edit" -> {
+                            OutlinedTextField(editName, { editName = it }, label = { Text("Nama") }, singleLine = true)
+                            OutlinedTextField(editEmail, { editEmail = it }, label = { Text("Email") }, singleLine = true)
+                            OutlinedTextField(editPhone, { editPhone = it }, label = { Text("Nomor HP") }, singleLine = true)
+                            OutlinedTextField(editLevel, { editLevel = it }, label = { Text("Level: user / reseller / agen") }, singleLine = true)
+                            OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status: active / inactive / blocked") }, singleLine = true)
+                        }
+                        "password" -> OutlinedTextField(
+                            newPassword, { newPassword = it }, label = { Text("Password baru (8–128 karakter)") },
+                            singleLine = true
+                        )
+                        "unlock_pin" -> Text("Membuka kunci PIN transaksi akan menghapus penghitung percobaan gagal dan masa blokir. Hanya Super Admin yang diizinkan.", color = Muted, fontSize = 12.sp)
+                        "reset_pin" -> Text("PIN transaksi dan akses biometrik member akan direset. Member harus mengatur PIN baru melalui OTP email. Hanya Super Admin yang diizinkan.", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    enabled = !actionLoading && when (action) {
+                        "edit" -> editName.isNotBlank() && editLevel in setOf("user", "reseller", "agen") && editStatus in setOf("active", "inactive", "blocked")
+                        "password" -> newPassword.length in 8..128
+                        else -> true
+                    },
+                    onClick = {
+                        scope.launch {
+                            actionLoading = true
+                            runCatching {
+                                when (action) {
+                                    "edit" -> repository.updateUser(target, editName, editEmail, editPhone, editLevel, editStatus)
+                                    "password" -> repository.resetPassword(target.id, newPassword)
+                                    "unlock_pin" -> repository.unlockTransactionPin(target.id)
+                                    "reset_pin" -> repository.resetTransactionPin(target.id)
+                                }
+                            }.onSuccess {
+                                message = when (action) {
+                                    "edit" -> "Data member berhasil diperbarui."
+                                    "password" -> "Password member berhasil direset."
+                                    "unlock_pin" -> "Kunci PIN transaksi berhasil dibuka."
+                                    "reset_pin" -> "PIN transaksi dan biometrik berhasil direset."
+                                    else -> "Tindakan berhasil."
+                                }
+                                selectedUser = null
+                                load(offset)
+                            }.onFailure {
+                                error = it.message ?: "Tindakan member gagal."
+                            }
+                            actionLoading = false
+                        }
+                    }
+                ) { Text(if (actionLoading) "Memproses..." else "Simpan") }
+            },
+            dismissButton = {
+                TextButton(enabled = !actionLoading, onClick = { selectedUser = null }) { Text("Batal") }
+            }
+        )
+    }
 }
 
 @Composable
-private fun UserCard(user: AdminUserData) {
+private fun UserCard(user: AdminUserData, onAction: (String) -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(13.dp),
@@ -148,6 +242,14 @@ private fun UserCard(user: AdminUserData) {
                 Text("Saldo ${formatRupiah(user.balance)}", color = Ink, fontSize = 11.sp, fontWeight = FontWeight.Medium)
             }
             if (user.isDemo) Text("AKUN DEMO", color = TealDark, fontSize = 9.sp, fontWeight = FontWeight.Bold)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = { onAction("edit") }, modifier = Modifier.weight(1f)) { Text("Edit") }
+                OutlinedButton(onClick = { onAction("password") }, modifier = Modifier.weight(1f)) { Text("Reset sandi") }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f)) { Text("Buka PIN") }
+                OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f)) { Text("Reset PIN") }
+            }
         }
     }
 }
