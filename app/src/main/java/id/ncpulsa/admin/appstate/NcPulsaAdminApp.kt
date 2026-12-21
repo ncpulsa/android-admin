@@ -47,7 +47,7 @@ internal fun NcPulsaAdminApp() {
             restoringSession -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = Teal)
             }
-            admin == null -> LoginPreviewScreen(
+            admin == null -> AdminLoginScreen(
                 onLogin = { username, password ->
                     loginLoading = true
                     loginError = null
