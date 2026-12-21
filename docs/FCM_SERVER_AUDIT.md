@@ -117,3 +117,10 @@ Pemeriksaan source terbaru pada branch pengembangan menemukan:
 - Belum mendaftarkan token ke Worker live, mengirim pesan uji FCM, atau memeriksa penerimaan di perangkat.
 - Belum memverifikasi nilai secret Worker maupun project Firebase server.
 - Belum ada deployment Worker, perubahan D1 produksi, atau build APK.
+
+## Perbaikan privasi notifikasi client (22 Desember 2026)
+
+- Pemeriksaan lanjutan menemukan service Android sebelumnya membentuk isi notifikasi deposit dari field amount dan username yang diterima. Walaupun teks lock-screen ditandai private, detail itu tetap dapat tampil saat perangkat terbuka.
+- Client diperbaiki agar tidak membaca atau menampilkan amount, username, identitas member, saldo, atau teks bebas dari payload FCM. Notifikasi foreground hanya memakai judul dan kalimat generik berdasarkan kode event.
+- Worker mengirim judul/body generik untuk event admin; untuk background, Android dapat menampilkan payload notification langsung tanpa memanggil service client. Karena itu body yang dikirim Worker juga harus tetap generik dan tidak memuat identitas/nominal. Call sites yang diperiksa untuk deposit, chat, verifikasi identitas, dan peringatan login menggunakan kalimat generik.
+- Perubahan hanya pada APK branch pengembangan. Belum ada compile, build, atau pengujian FCM perangkat.
