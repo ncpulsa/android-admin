@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.sp
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AdminShell(
+    admin: AdminIdentity,
     activeMenu: String,
     onMenuSelected: (String) -> Unit,
     menuSheetOpen: Boolean,
@@ -52,6 +53,17 @@ internal fun AdminShell(
     onLogout: () -> Unit
 ) {
     var notificationSettingsOpen by remember { mutableStateOf(false) }
+    val canOpen: (String) -> Boolean = { menu -> AdminPermissionPolicy.canOpen(admin, menu) }
+    val visibleGroups = remember(admin) {
+        AdminMenuGroups.all.mapNotNull { group ->
+            val allowed = group.items.filter { AdminPermissionPolicy.canOpen(admin, it) }
+            if (allowed.isEmpty()) null else group.copy(items = allowed)
+        }
+    }
+    val visibleBottom = listOf("Ringkasan", "Pengguna", "Transaksi").filter(canOpen) + "Lainnya"
+    val safeMenu = if (canOpen(activeMenu)) activeMenu
+        else visibleGroups.firstOrNull()?.items?.firstOrNull() ?: "Ringkasan"
+    val safeSelect: (String) -> Unit = { menu -> if (canOpen(menu)) onMenuSelected(menu) }
 
     Scaffold(
         containerColor = PageBg,
@@ -59,7 +71,7 @@ internal fun AdminShell(
             TopAppBar(
                 title = {
                     Column {
-                        Text(activeMenu, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+                        Text(safeMenu, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
                         Text("NcPulsa Admin Console", fontSize = 11.sp, color = Muted)
                     }
                 },
@@ -81,23 +93,27 @@ internal fun AdminShell(
         },
         bottomBar = {
             NavigationBar(containerColor = Color.White) {
-                val destinations = listOf("Ringkasan", "Pengguna", "Transaksi", "Lainnya")
-                val icons = listOf(Icons.Default.Dashboard, Icons.Default.People, Icons.Default.ReceiptLong, Icons.Default.Apps)
-                destinations.forEachIndexed { index, label ->
+                val iconByLabel = mapOf(
+                    "Ringkasan" to Icons.Default.Dashboard,
+                    "Pengguna" to Icons.Default.People,
+                    "Transaksi" to Icons.Default.ReceiptLong,
+                    "Lainnya" to Icons.Default.Apps
+                )
+                visibleBottom.forEach { label ->
                     NavigationBarItem(
-                        selected = if (label == "Lainnya") false else activeMenu == label,
+                        selected = if (label == "Lainnya") false else safeMenu == label,
                         onClick = {
-                            if (label == "Lainnya") onMenuSheetChange(true) else onMenuSelected(label)
+                            if (label == "Lainnya") onMenuSheetChange(true) else safeSelect(label)
                         },
-                        icon = { Icon(icons[index], contentDescription = label) },
+                        icon = { Icon(iconByLabel.getValue(label), contentDescription = label) },
                         label = { Text(label, fontSize = 10.sp) }
                     )
                 }
             }
         }
     ) { padding ->
-        when (activeMenu) {
-            "Ringkasan" -> DashboardScreen(onNavigate = onMenuSelected, modifier = Modifier.padding(padding))
+        when (safeMenu) {
+            "Ringkasan" -> DashboardScreen(onNavigate = safeSelect, modifier = Modifier.padding(padding))
             "Pengguna" -> UsersScreen(modifier = Modifier.padding(padding))
             "Verifikasi Identitas" -> VerificationScreen(modifier = Modifier.padding(padding))
             "Transaksi" -> TransactionsScreen(modifier = Modifier.padding(padding))
@@ -131,8 +147,9 @@ internal fun AdminShell(
 
     if (menuSheetOpen) {
         AdminMenuSheet(
-            activeMenu = activeMenu,
-            onSelect = onMenuSelected,
+            activeMenu = safeMenu,
+            groups = visibleGroups,
+            onSelect = safeSelect,
             onClose = { onMenuSheetChange(false) }
         )
     }
@@ -142,6 +159,7 @@ internal fun AdminShell(
 @Composable
 private fun AdminMenuSheet(
     activeMenu: String,
+    groups: List<AdminMenuGroup>,
     onSelect: (String) -> Unit,
     onClose: () -> Unit
 ) {
@@ -157,7 +175,7 @@ private fun AdminMenuSheet(
         LazyColumn(
             modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).padding(horizontal = 12.dp)
         ) {
-            AdminMenuGroups.all.forEach { group ->
+            groups.forEach { group ->
                 item {
                     Text(
                         group.title.uppercase(),
