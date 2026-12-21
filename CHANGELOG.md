@@ -1,3 +1,10 @@
+## 2026-12-22 — privasi pratinjau notifikasi
+
+- Notifikasi yang dirender oleh callback aplikasi menggunakan teks generik per kategori, bukan title/body dari payload server.
+- Notifikasi ditandai private untuk pratinjau layar kunci.
+- Mendokumentasikan batasan FCM notification payload otomatis saat aplikasi background; server perlu memastikan payload generik atau memakai data-only.
+- Tidak mengubah backend atau layanan produksi.
+
 ## 2026-12-22 — penguatan penyimpanan sesi
 
 - Validasi format dan panjang cookie sesi bertanda tangan sebelum disimpan ke Android Keystore.
