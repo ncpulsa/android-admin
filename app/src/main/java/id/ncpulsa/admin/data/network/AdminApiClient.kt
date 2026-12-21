@@ -55,6 +55,34 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         }
     }
 
+    fun updateUser(id: String, name: String, email: String, phone: String, level: String, status: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        require(name.trim().length in 1..100 && email.length <= 190 && phone.length <= 32)
+        require(level in setOf("user", "reseller", "agen") && status in setOf("active", "inactive", "blocked"))
+        execute(
+            "/api/users/$id",
+            "PATCH",
+            JSONObject().put("name", name.trim()).put("email", email.trim())
+                .put("phone", phone.trim()).put("level", level).put("status", status).toString(),
+            true
+        ).close()
+    }
+
+    fun resetUserPassword(id: String, password: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")) && password.length in 8..128)
+        execute("/api/users/$id/password", "POST", JSONObject().put("password", password).toString(), true).close()
+    }
+
+    fun unlockUserTransactionPin(id: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        execute("/api/users/$id/transaction-pin/unlock", "POST", JSONObject().toString(), true).close()
+    }
+
+    fun resetUserTransactionPin(id: String) {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        execute("/api/users/$id/transaction-pin/reset", "POST", JSONObject().toString(), true).close()
+    }
+
     fun transactions(limit: Int, offset: Int, status: String = ""): JSONObject {
         require(limit in 1..100 && offset >= 0)
         require(status.isBlank() || status in setOf("pending", "success", "failed"))
