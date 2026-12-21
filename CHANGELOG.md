@@ -2,14 +2,16 @@
 
 Semua waktu menggunakan WIB (Asia/Jakarta). Versi dan status harus sesuai hasil build yang benar-benar diverifikasi.
 
-## [0.1.0-design] - 2026-12-21
+## [0.1.0-design] - 2026-12-22
 
-- Status: **Dalam tahap desain / debug awal**.
-- versionCode: `1` (identitas awal proyek; verifikasi riwayat sebelum membagikan APK berikutnya).
-- Acuan: konsep visual NcPulsa Admin Console teal-putih yang disetujui pengguna.
-- Fondasi: aplikasi Android native Kotlin + Jetpack Compose, kerangka login, dashboard, navigasi modul, dan workflow build debug.
-- Batasan: beberapa layar dan aksi masih berupa placeholder; autentikasi dan API belum terintegrasi. Belum layak disebut aplikasi operasional.
-- Pengujian: build dan pengujian perangkat belum dinyatakan lulus sampai ada hasil workflow dan pemeriksaan APK yang terverifikasi.
+- Status: **Dalam tahap desain**; belum menjadi rilis APK.
+- versionCode: `1` tetap dipertahankan karena belum ada APK baru yang dibagikan.
+- Acuan visual: konsep NcPulsa Admin Console teal-putih yang disetujui pengguna.
+- Penyempurnaan login: tombol diberi label pratinjau agar tidak disalahartikan sebagai autentikasi server.
+- Penyempurnaan dashboard: header sambutan teal, ringkasan bisnis, saldo Digiflazz dengan tombol refresh, akses cepat, dan aktivitas terbaru.
+- Penyempurnaan modul: halaman pratinjau memiliki judul, deskripsi, kolom pencarian, filter status, dan area daftar kosong yang menandai data belum terhubung.
+- Batasan: login, data dashboard, refresh saldo, pencarian, filter, dan seluruh aksi masih sebatas desain/prototipe; belum terhubung ke API.
+- Pengujian: tidak menjalankan build APK sesuai instruksi penghematan limit. Pemeriksaan tampilan melalui kode saja; belum diuji di perangkat.
 
 ## Aturan pencatatan update berikutnya
 
