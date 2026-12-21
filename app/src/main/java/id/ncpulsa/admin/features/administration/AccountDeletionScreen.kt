@@ -1,0 +1,88 @@
+package id.ncpulsa.admin.features.administration
+
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import id.ncpulsa.admin.data.administration.AdminAdministrationRepository
+import id.ncpulsa.admin.data.administration.AccountDeletionRequest
+import kotlinx.coroutines.launch
+
+@Composable internal fun AccountDeletionScreen(modifier:Modifier=Modifier){
+ val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val scope=rememberCoroutineScope()
+ var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")};var page by remember{mutableStateOf(0)}
+ var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
+ var isSuperAdmin by remember{mutableStateOf(false)}
+ var selected by remember{mutableStateOf<AccountDeletionRequest?>(null)};var decision by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var actionLoading by remember{mutableStateOf(false)};var message by remember{mutableStateOf<String?>(null)}
+ fun load(){scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}}
+ LaunchedEffect(status){page=0;load()}
+ LaunchedEffect(repo){runCatching{repo.currentAdminRole()}.onSuccess{isSuperAdmin=it=="Super Admin"}.onFailure{error=it.message?:"Peran admin gagal diverifikasi."}}
+ val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
+ val pageCount=((rows.size+9)/10).coerceAtLeast(1)
+ val visibleRows=rows.drop(page*10).take(10)
+ Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
+  AdministrationHeader("Permintaan Hapus Akun","Tinjau dan proses permintaan member",loading,::load)
+  message?.let{Text(it,color=MaterialTheme.colorScheme.primary,fontSize=11.sp)}
+  Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value;page=0},label={Text(label,fontSize=10.sp)})}}
+  error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
+  LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
+   item{AdministrationCard("Ringkasan hasil",listOf("Jumlah permintaan" to rows.size.toString(),"Menunggu" to rows.count{it.status=="requested"}.toString(),"Disetujui" to rows.count{it.status=="approved"}.toString(),"Selesai" to rows.count{it.status=="completed"}.toString()),"Super Admin dapat meninjau, menyetujui/menolak, lalu menyelesaikan anonimisasi setelah seluruh kewajiban akun terpenuhi.")}
+   items(visibleRows,key={it.id}){r->
+    AdministrationCard(r.name.ifBlank{r.username},listOf(
+     "Username" to r.username,"Email" to r.email,"Telepon" to r.phone,"Status" to r.status,
+     "Saldo wallet" to formatAdminCurrency(r.walletBalance),
+     "Saldo komisi" to formatAdminCurrency(r.commissionBalance),
+     "Diminta" to r.requestedAt,"Ditinjau" to r.reviewedAt,"Selesai" to r.completedAt,
+     "Alasan" to r.reason,"Catatan admin" to r.adminNote
+    ),"ID permintaan: "+r.id)
+    if(isSuperAdmin && r.status=="requested"){
+     Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
+      OutlinedButton(onClick={selected=r;decision="rejected";note=""},modifier=Modifier.weight(1f)){Text("Tolak")}
+      Button(onClick={selected=r;decision="approved";note=""},modifier=Modifier.weight(1f)){Text("Setujui")}
+     }
+    } else if(isSuperAdmin && r.status=="approved"){
+     Button(onClick={selected=r;decision="complete"},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Selesaikan penghapusan")}
+    }
+   }
+   if(rows.isEmpty()&&!loading&&error==null)item{Text("Tidak ada permintaan pada filter ini.",fontSize=11.sp)}
+  }
+  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
+   OutlinedButton(onClick={page=(page-1).coerceAtLeast(0)},enabled=page>0&&!loading){Text("Sebelumnya")}
+   Text("Halaman ${page+1}/$pageCount • ${rows.size} permintaan",fontSize=10.sp)
+   Button(onClick={page=(page+1).coerceAtMost(pageCount-1)},enabled=page<pageCount-1&&!loading){Text("Berikutnya")}
+  }
+ }
+ if(selected!=null){
+  val target=selected!!
+  val completing=decision=="complete"
+  AlertDialog(
+   onDismissRequest={if(!actionLoading)selected=null},
+   title={Text(when(decision){"approved"->"Setujui permintaan?";"rejected"->"Tolak permintaan?";else->"Hapus data akun permanen?"})},
+   text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
+    Text(target.name.ifBlank{target.username}+" • @"+target.username)
+    if(completing) Text("Profil akan dianonimkan dan dokumen identitas dihapus dari Google Drive. Riwayat transaksi/keuangan tetap dipertahankan. Pastikan saldo, komisi, dan transaksi sudah selesai.",color=MaterialTheme.colorScheme.error)
+    else OutlinedTextField(value=note,onValueChange={if(it.length<=500)note=it},label={Text("Catatan admin (opsional)")},minLines=2,maxLines=4)
+   }},
+   confirmButton={Button(enabled=!actionLoading,onClick={
+    scope.launch{
+     actionLoading=true
+     runCatching{if(completing)repo.completeDeletion(target.id) else repo.decideDeletion(target.id,decision,note)}
+      .onSuccess{message=when(decision){"approved"->"Permintaan disetujui dan akses akun dikunci.";"rejected"->"Permintaan penghapusan ditolak.";else->"Penghapusan/anonymisasi akun selesai."};selected=null;load()}
+      .onFailure{error=it.message?:"Tindakan gagal diproses."}
+     actionLoading=false
+    }
+   },colors=ButtonDefaults.buttonColors(containerColor=if(completing)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)){
+    Text(if(actionLoading)"Memproses..." else when(decision){"approved"->"Ya, Setujui";"rejected"->"Ya, Tolak";else->"Hapus permanen"})
+   }},
+   dismissButton={TextButton(enabled=!actionLoading,onClick={selected=null}){Text("Batal")}}
+  )
+ }
+
+}

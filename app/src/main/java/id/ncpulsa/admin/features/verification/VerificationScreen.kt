@@ -1,0 +1,200 @@
+package id.ncpulsa.admin.features.verification
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.Line
+import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.Teal
+import id.ncpulsa.admin.TealDark
+import id.ncpulsa.admin.data.verification.AdminIdentityVerification
+import id.ncpulsa.admin.data.verification.AdminVerificationRepository
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+@Composable
+internal fun VerificationScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repository = remember(context) { AdminVerificationRepository(context) }
+    val scope = rememberCoroutineScope()
+    var records by remember { mutableStateOf<List<AdminIdentityVerification>>(emptyList()) }
+    var status by remember { mutableStateOf("pending") }
+    var loading by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var successMessage by remember { mutableStateOf<String?>(null) }
+    var selectedRecord by remember { mutableStateOf<AdminIdentityVerification?>(null) }
+    var selectedDecision by remember { mutableStateOf("") }
+    var decisionNote by remember { mutableStateOf("") }
+    var decisionLoading by remember { mutableStateOf(false) }
+    val load: (String) -> Unit = { target ->
+        scope.launch {
+            loading = true
+            error = null
+            runCatching { repository.load(target) }
+                .onSuccess { records = it }
+                .onFailure { error = it.message ?: "Data verifikasi gagal dimuat." }
+            loading = false
+        }
+    }
+    LaunchedEffect(repository) { load(status) }
+
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Verifikasi Identitas", fontSize = 21.sp, color = Ink, fontWeight = FontWeight.Bold)
+                Text("Data pengajuan • data sensitif disamarkan • keputusan admin", fontSize = 11.sp, color = Muted)
+            }
+            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
+            else TextButton(onClick = { load(status) }) { Text("Muat ulang", color = TealDark) }
+        }
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf("pending" to "Menunggu", "approved" to "Disetujui", "rejected" to "Ditolak", "all" to "Semua").forEach { item ->
+                FilterChip(selected = status == item.first, onClick = {
+                    if (status != item.first) { status = item.first; load(item.first) }
+                }, label = { Text(item.second, fontSize = 10.sp) })
+            }
+        }
+        Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF7F8)),
+            shape = RoundedCornerShape(11.dp)) {
+            Row(Modifier.padding(11.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text("🔒", fontSize = 16.sp)
+                Text("NIK lengkap dan dokumen identitas tidak ditampilkan di daftar ini.", color = Ink, fontSize = 10.sp)
+            }
+        }
+        if (error != null) Text("Gagal memuat: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        successMessage?.let { Text(it, color = TealDark, fontSize = 11.sp) }
+        Text("Pengajuan ditemukan: " + records.size, color = Muted, fontSize = 11.sp)
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            if (!loading && records.isEmpty() && error == null) item {
+                Text("Tidak ada pengajuan pada filter ini.", color = Muted, modifier = Modifier.padding(vertical = 18.dp))
+            }
+            items(records, key = { it.id }) { item ->
+                VerificationCard(item, onDecision = { decision ->
+                    selectedRecord = item
+                    selectedDecision = decision
+                    decisionNote = ""
+                })
+            }
+        }
+        if (selectedRecord != null) {
+            val record = selectedRecord!!
+            val approving = selectedDecision == "approved"
+            AlertDialog(
+                onDismissRequest = { if (!decisionLoading) selectedRecord = null },
+                title = { Text(if (approving) "Setujui verifikasi?" else "Tolak verifikasi?") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(record.name.ifBlank { record.username } + " • @" + record.username)
+                        Text("NIK berakhir •••• " + record.nikLast4, color = Muted, fontSize = 11.sp)
+                        Text(
+                            if (approving) "Pastikan data dan dokumen telah diperiksa sebelum menyetujui."
+                            else "Alasan penolakan wajib diisi agar member mengetahui perbaikan yang diperlukan.",
+                            color = Muted, fontSize = 11.sp
+                        )
+                        OutlinedTextField(
+                            value = decisionNote,
+                            onValueChange = { if (it.length <= 500) decisionNote = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text(if (approving) "Catatan admin (opsional)" else "Alasan penolakan (wajib)") },
+                            minLines = 2, maxLines = 4
+                        )
+                    }
+                },
+                confirmButton = {
+                    Button(
+                        enabled = !decisionLoading && (approving || decisionNote.trim().length >= 3),
+                        onClick = {
+                            scope.launch {
+                                decisionLoading = true
+                                runCatching { repository.decide(record.id, selectedDecision, decisionNote) }
+                                    .onSuccess {
+                                        successMessage = if (approving) "Verifikasi identitas berhasil disetujui."
+                                            else "Verifikasi identitas berhasil ditolak."
+                                        selectedRecord = null
+                                        load(status)
+                                    }
+                                    .onFailure { error = it.message ?: "Keputusan verifikasi gagal disimpan." }
+                                decisionLoading = false
+                            }
+                        },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = if (approving) TealDark else MaterialTheme.colorScheme.error
+                        )
+                    ) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak") }
+                },
+                dismissButton = {
+                    TextButton(enabled = !decisionLoading, onClick = { selectedRecord = null }) { Text("Batal") }
+                }
+            )
+        }
+    }
+}
+
+@Composable
+private fun VerificationCard(item: AdminIdentityVerification, onDecision: (String) -> Unit) {
+    val statusColor = when (item.status) {
+        "approved" -> TealDark
+        "rejected" -> MaterialTheme.colorScheme.error
+        else -> Color(0xFF9A6A16)
+    }
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(13.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+        Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(item.name.ifBlank { item.username }, Modifier.weight(1f), color = Ink,
+                    fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                Text(item.status.uppercase(), color = statusColor, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+            }
+            Text("@${item.username} • ID ${item.userId}", color = Muted, fontSize = 10.sp)
+            Text("NIK berakhir •••• ${item.nikLast4.ifBlank { "—" }}", color = Ink, fontSize = 11.sp)
+            if (item.phone.isNotBlank()) Text("Telepon: ${item.phone}", color = Muted, fontSize = 10.sp)
+            if (item.email.isNotBlank()) Text("Email: ${item.email}", color = Muted, fontSize = 10.sp)
+            Text("OCR: ${item.ocrStatus.ifBlank { "Belum ada hasil" }}" +
+                (item.ocrConfidence?.let { " • ${"%.0f".format(Locale.US, it * 100)}%" } ?: ""),
+                color = Muted, fontSize = 10.sp)
+            Text("Diajukan: ${formatIdentityDate(item.submittedAt)}", color = Muted, fontSize = 10.sp)
+            if (item.reviewedAt.isNotBlank()) Text("Diperiksa: ${formatIdentityDate(item.reviewedAt)} • ${item.reviewer}",
+                color = Muted, fontSize = 10.sp)
+            if (item.reviewNote.isNotBlank()) Text("Catatan: ${item.reviewNote}", color = Muted, fontSize = 10.sp)
+            if (item.status == "pending") {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = { onDecision("approved") },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.buttonColors(containerColor = TealDark)
+                    ) { Text("Setujui") }
+                    OutlinedButton(
+                        onClick = { onDecision("rejected") },
+                        modifier = Modifier.weight(1f),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                    ) { Text("Tolak") }
+                }
+            }
+        }
+    }
+}
+
+private fun formatIdentityDate(value: String): String = runCatching {
+    DateTimeFormatter.ofPattern("dd MMM yyyy, HH:mm 'WIB'", Locale("id", "ID"))
+        .withZone(ZoneId.of("Asia/Jakarta")).format(Instant.parse(value))
+}.getOrDefault(value)
