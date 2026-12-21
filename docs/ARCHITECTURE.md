@@ -160,3 +160,8 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - APK Admin hanya mendeteksi keberadaan attachment_key dan menampilkan indikator netral. Nilai key tidak ditampilkan, tidak diperlakukan sebagai URL, dan tidak dikirim ulang ke layanan penyimpanan.
 - Fitur pilih gambar, upload, unduh, dan pratinjau tetap belum diaktifkan sampai kontrak endpoint, otorisasi file, batas ukuran/tipe, dan kebijakan penyimpanan diverifikasi.
 - Tidak ada perubahan Worker, D1, Google Drive, R2, Admin Panel produksi, atau APK Member selama audit ini.
+
+
+## Keputusan ruang lingkup Live Chat
+
+Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin membaca pesan dan membalas dengan teks. Tidak perlu tombol upload, kirim foto, pratinjau gambar, atau indikator lampiran. Field metadata lampiran pada API lama diabaikan oleh aplikasi.
