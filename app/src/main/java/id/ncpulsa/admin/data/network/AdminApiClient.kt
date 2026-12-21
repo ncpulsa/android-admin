@@ -190,6 +190,12 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun setIdentitySecuritySecret(secret:String):JSONObject {
+        require(secret.length in 32..512)
+        val response=execute("/api/identity-security/config","PUT",JSONObject().put("secret",secret).toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun identitySecurityStatus(): JSONObject {
         val response = execute("/api/identity-security/status", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
