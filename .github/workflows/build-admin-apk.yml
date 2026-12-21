@@ -53,8 +53,12 @@ jobs:
         id: app-version
         shell: bash
         run: |
-          # New workflow runs increase by 100; rerun attempts increase within that run.
-          VERSION_CODE=$((1000000 + GITHUB_RUN_NUMBER * 100 + GITHUB_RUN_ATTEMPT))
+          # Reserve 999 attempt slots per run so every new run is strictly higher.
+          if (( GITHUB_RUN_ATTEMPT < 1 || GITHUB_RUN_ATTEMPT >= 1000 )); then
+            echo "Unexpected build attempt number; refusing to reuse or overflow a version slot."
+            exit 1
+          fi
+          VERSION_CODE=$((1000000 + GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))
           VERSION_NAME="0.1.${GITHUB_RUN_NUMBER}-build${GITHUB_RUN_ATTEMPT}"
           echo "NCPULSA_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "NCPULSA_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
