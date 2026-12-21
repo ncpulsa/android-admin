@@ -352,3 +352,8 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Menonaktifkan pengiriman transaksi Live di APK karena endpoint backend dapat memotong saldo member dan mengirim order Production.
 - Tidak ada pengiriman promo, penghapusan riwayat, perubahan rekening, atau transaksi sungguhan.
 - Build dan kompilasi belum dijalankan.
+
+## 22 December 2026 — Privacy and navigation audit
+- Added shared email/phone masking helpers and applied them to Wallet and Commission list displays.
+- Confirmed Wallet search parameters and Commission response structure against the current backend source.
+- Reviewed menu route coverage and permission mapping; no missing menu-to-permission entry was found.
