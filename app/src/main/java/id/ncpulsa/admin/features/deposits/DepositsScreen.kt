@@ -68,13 +68,13 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
     }
 
     Column(
-        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("Manajemen Deposit", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Pantauan deposit • server otomatis menandai kedaluwarsa", fontSize = 11.sp, color = Muted)
+                Text("Deposit", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text("Kelola dan periksa pembayaran anggota", fontSize = 10.sp, color = Muted)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
             else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark) }
@@ -82,30 +82,13 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         // Keep the provider balance visible on the Deposit screen as well as Dashboard.
         DashboardDigiflazzCard()
         page?.summary?.let { summary ->
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F7F8)),
-                border = BorderStroke(1.dp, Color(0xFFB9E3E6)),
-                shape = RoundedCornerShape(13.dp)
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text("Perlu diperiksa", color = TealDark, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                        Text(summary.pending.toString() + " deposit menunggu keputusan", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-                        Text("Pastikan pembayaran sudah diterima sebelum menyetujui.", color = Muted, fontSize = 10.sp)
-                    }
-                    Button(onClick = { status = "pending"; query = ""; load(0, "pending") },
-                        enabled = !loading, colors = ButtonDefaults.buttonColors(containerColor = TealDark),
-                        contentPadding = PaddingValues(horizontal = 13.dp, vertical = 10.dp)) { Text("Periksa ulang", fontSize = 11.sp) }
-                }
-            }
-        }
-        page?.summary?.let { s ->
-            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                SummaryTile("Disetujui", s.approved, Modifier.weight(1f))
-                SummaryTile("Ditolak", s.rejected, Modifier.weight(1f))
-                SummaryTile("Expired", s.expired, Modifier.weight(1f))
+                Text("Deposit menunggu", color = Ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Text(summary.pending.toString() + " perlu diperiksa", color = TealDark, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -134,8 +117,8 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         }
         page?.let { Text("Menampilkan " + it.items.size + " dari " + it.summary.total + " deposit", color = Muted, fontSize = 11.sp) }
         LazyColumn(
-            modifier = Modifier.weight(1f), contentPadding = PaddingValues(bottom = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp)
+            modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(bottom = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
             if (page != null && visible.isEmpty()) item {
                 Text(if (page!!.items.isEmpty()) "Belum ada deposit pada filter ini." else "Tidak ada hasil pada halaman ini.",
