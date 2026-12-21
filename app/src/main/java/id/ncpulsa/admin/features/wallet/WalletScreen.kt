@@ -75,7 +75,7 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load(((page?.offset ?: 0) - (page?.limit ?: 10)).coerceAtLeast(0), appliedQuery) },
                 enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya") }
-            Text("50 akun per halaman", color = Muted, fontSize = 10.sp)
+            Text("${page?.limit ?: 10} akun per halaman", color = Muted, fontSize = 10.sp)
             Button(onClick = { load((page?.offset ?: 0) + (page?.limit ?: 10), appliedQuery) },
                 enabled = !loading && (page?.items?.size ?: 0) == (page?.limit ?: 10)) { Text("Berikutnya") }
         }
