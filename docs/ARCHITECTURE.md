@@ -238,3 +238,13 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Status provider menampilkan gerbang Production, kesiapan relay, konfigurasi webhook, dan metadata riwayat tanpa menampilkan secret maupun response body mentah.
 - Tidak ada pemanggilan endpoint untuk menyimpan kredensial, mengubah gerbang Production, mengirim ping webhook, mengambil saldo live, atau sinkronisasi katalog.
 - Sinkronisasi katalog secara backend dapat mengubah cost, harga jual otomatis, kategori, dan status provider. Aksi tersebut sengaja tidak tersedia pada APK tahap ini.
+
+
+## Pengaturan WhatsApp OTP, WhatsApp CS, dan Email
+
+- WhatsApp OTP membaca GET /api/whatsapp-otp/providers. API mengembalikan metadata provider dan konfigurasi template aman, bukan token terenkripsi. APK hanya menampilkan nama, tipe, endpoint, metode, status aktif, prioritas, dan indikator token tersimpan.
+- WhatsApp Gateway membaca GET /api/whatsapp/config. Secret tidak pernah diminta atau ditampilkan.
+- Nomor CS membaca GET /api/customer-service/number. Nomor CS terpisah dari provider OTP.
+- Email membaca GET /api/email/status. SMTP memakai mail bridge hosting; SMTP password berada di file privat hosting dan tidak diambil ke APK.
+- Ketiga layar hanya baca. APK tidak menambah/mengubah/menghapus provider, tidak mengirim tes OTP/email, tidak membuat QR Fonnte, tidak menghubungkan/memutus gateway, dan tidak mengubah nomor CS atau konfigurasi SMTP.
+- Semua endpoint ini dibatasi Super Admin pada backend.
