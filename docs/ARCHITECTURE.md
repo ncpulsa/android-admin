@@ -311,3 +311,9 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - The wallet endpoint supports `search`, `limit`, and `offset`; commission list supports `limit` and returns `items`, `exchanges`, `resellers`, `summary`, `commission_settings`, and minimum thresholds.
 - Menu review: all declared menu labels have either a dedicated screen route or an intentional preview fallback. Permission policy covers each item; privileged configuration/administration entries are Super Admin only. Server authorization remains authoritative.
 - No production API request, build, or device test was performed during this audit.
+
+## Session lifecycle audit — 22 December 2026
+- Session restoration distinguishes an absent/expired session from a temporary API/network failure. A 401 clears the invalid local session; other failures preserve it and show a retry action rather than incorrectly presenting the login screen.
+- FCM registration remains best-effort and does not block login/session restoration.
+- Logout always exits the authenticated UI and resets navigation after local cleanup, even if remote logout/revocation cannot complete. Server-side session expiry remains the fallback.
+- No production API request, build, or device test was performed during this source audit.
