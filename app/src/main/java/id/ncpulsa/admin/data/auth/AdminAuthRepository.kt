@@ -31,6 +31,7 @@ internal class AdminAuthRepository(context: Context) {
     suspend fun logout() {
         val token = FcmTokenStore.read(appContext)
         withContext(Dispatchers.IO) { api.logout(token) }
+        FcmTokenStore.clear(appContext)
     }
 
     suspend fun registerCurrentDevice() {
