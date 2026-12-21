@@ -1,3 +1,11 @@
+
+### Layar status operasional tambahan
+
+- **Setelan Chat** membaca `GET /api/support/ai-settings` untuk menampilkan status konfigurasi AI, model, dan status aktif tanpa membaca atau menampilkan API key. APK tidak mengubah konfigurasi dan tidak menjalankan tes koneksi.
+- **Keamanan Identitas** membaca `GET /api/identity-security/status`. Hanya status dan sumber penyimpanan yang ditampilkan; nilai HMAC tidak pernah diambil. Dokumen KTP/selfie tetap di Google Drive.
+- **Akun Demo Play Store** membaca `GET /api/users/demo-account`. Email dan nomor telepon disamarkan di UI. Pembuatan atau perubahan kata sandi akun demo tidak dilakukan.
+- Ketiga layar memakai permintaan baca-saja; tidak ada perubahan Worker, D1, atau konfigurasi produksi.
+
 # Arsitektur Kode NcPulsa Admin Android
 
 Dokumen ini menjadi aturan struktur kode agar pengembangan berikutnya mudah dirawat dan diperbarui.
