@@ -1,3 +1,11 @@
+## [0.1.0-design] - 2026-12-22 — pemecahan komponen dashboard
+
+- Memecah dashboard menjadi file terpisah untuk header, kartu ringkasan, saldo Digiflazz, akses cepat, dan aktivitas terbaru.
+- Menjadikan `DashboardScreen.kt` sebagai pengatur susunan komponen saja agar lebih mudah dibaca dan dirawat.
+- Tampilan, teks placeholder, dan navigasi lokal dipertahankan; tidak menambahkan koneksi API atau aksi server.
+- Pemeriksaan kompilasi/build APK belum dilakukan sesuai batasan; tidak mengklaim lolos build.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau konfigurasi Cloudflare.
+
 ## [0.1.0-design] - 2026-12-22 — aturan kontribusi dan struktur modular
 
 - Menambahkan `docs/CONTRIBUTING.md` sebagai pedoman wajib pemisahan file, struktur direktori, keamanan, pemeriksaan, build, merge, dan batas produksi.
