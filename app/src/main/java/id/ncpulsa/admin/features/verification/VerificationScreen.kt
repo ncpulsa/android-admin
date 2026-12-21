@@ -1,5 +1,7 @@
 package id.ncpulsa.admin.features.verification
 
+import android.graphics.Bitmap
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -12,6 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -43,6 +47,11 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
     var selectedDecision by remember { mutableStateOf("") }
     var decisionNote by remember { mutableStateOf("") }
     var decisionLoading by remember { mutableStateOf(false) }
+    var photoRecord by remember { mutableStateOf<AdminIdentityVerification?>(null) }
+    var photoKind by remember { mutableStateOf("ktp") }
+    var photoBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var photoLoading by remember { mutableStateOf(false) }
+    var photoError by remember { mutableStateOf<String?>(null) }
     val load: (String) -> Unit = { target ->
         scope.launch {
             loading = true
@@ -89,12 +98,76 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                 Text("Tidak ada pengajuan pada filter ini.", color = Muted, modifier = Modifier.padding(vertical = 18.dp))
             }
             items(records, key = { it.id }) { item ->
-                VerificationCard(item, onDecision = { decision ->
-                    selectedRecord = item
-                    selectedDecision = decision
-                    decisionNote = ""
-                })
+                VerificationCard(
+                    item,
+                    onDecision = { decision ->
+                        selectedRecord = item
+                        selectedDecision = decision
+                        decisionNote = ""
+                    },
+                    onViewPhoto = { kind ->
+                        photoRecord = item
+                        photoKind = kind
+                        photoBitmap = null
+                        photoError = null
+                        photoLoading = true
+                        scope.launch {
+                            runCatching { repository.loadPhoto(item.id, kind) }
+                                .onSuccess { loaded ->
+                                    if (photoRecord?.id == item.id && photoKind == kind) photoBitmap = loaded
+                                }
+                                .onFailure { failure ->
+                                    if (photoRecord?.id == item.id && photoKind == kind) {
+                                        photoError = failure.message ?: "Foto identitas gagal dibuka."
+                                    }
+                                }
+                            if (photoRecord?.id == item.id && photoKind == kind) photoLoading = false
+                        }
+                    }
+                )
             }
+        }
+        if (photoRecord != null) {
+            val record = photoRecord!!
+            val photoTitle = if (photoKind == "ktp") "Foto KTP" else "Foto Selfie"
+            AlertDialog(
+                onDismissRequest = {
+                    photoRecord = null
+                    photoBitmap = null
+                    photoError = null
+                },
+                title = { Text("$photoTitle • ${record.name.ifBlank { record.username }}") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        when {
+                            photoLoading -> Box(
+                                Modifier.fillMaxWidth().height(230.dp),
+                                contentAlignment = Alignment.Center
+                            ) { CircularProgressIndicator(color = Teal) }
+                            photoError != null -> Text(photoError.orEmpty(), color = MaterialTheme.colorScheme.error)
+                            photoBitmap != null -> Image(
+                                bitmap = photoBitmap!!.asImageBitmap(),
+                                contentDescription = photoTitle,
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp),
+                                contentScale = ContentScale.Fit
+                            )
+                            else -> Text("Foto belum tersedia.")
+                        }
+                        Text(
+                            "Foto diambil melalui akses privat Google Drive dan tidak disimpan sebagai file publik.",
+                            color = Muted,
+                            fontSize = 10.sp
+                        )
+                    }
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        photoRecord = null
+                        photoBitmap = null
+                        photoError = null
+                    }) { Text("Tutup") }
+                }
+            )
         }
         if (selectedRecord != null) {
             val record = selectedRecord!!
@@ -151,7 +224,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun VerificationCard(item: AdminIdentityVerification, onDecision: (String) -> Unit) {
+private fun VerificationCard(item: AdminIdentityVerification, onDecision: (String) -> Unit, onViewPhoto: (String) -> Unit) {
     val statusColor = when (item.status) {
         "approved" -> TealDark
         "rejected" -> MaterialTheme.colorScheme.error
@@ -176,6 +249,16 @@ private fun VerificationCard(item: AdminIdentityVerification, onDecision: (Strin
             if (item.reviewedAt.isNotBlank()) Text("Diperiksa: ${formatIdentityDate(item.reviewedAt)} • ${item.reviewer}",
                 color = Muted, fontSize = 10.sp)
             if (item.reviewNote.isNotBlank()) Text("Catatan: ${item.reviewNote}", color = Muted, fontSize = 10.sp)
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { onViewPhoto("ktp") },
+                    modifier = Modifier.weight(1f)
+                ) { Text("Lihat Foto KTP", fontSize = 11.sp) }
+                OutlinedButton(
+                    onClick = { onViewPhoto("selfie") },
+                    modifier = Modifier.weight(1f)
+                ) { Text("Lihat Selfie", fontSize = 11.sp) }
+            }
             if (item.status == "pending") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
