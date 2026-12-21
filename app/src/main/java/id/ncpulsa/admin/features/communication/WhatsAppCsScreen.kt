@@ -74,7 +74,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
                 OutlinedButton(enabled = !saving && data.configured, onClick = {
                     scope.launch {
                         saving = true
-                        runCatching { repo.testGateway() }.onSuccess { gatewayRuntime = it; message = it }
+                        runCatching { repo.testGateway() }.onSuccess { gatewayRuntime = it; message = it; load() }
                             .onFailure { error = it.message ?: "Tes Gateway gagal." }
                         saving = false
                     }
@@ -82,7 +82,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
                 OutlinedButton(enabled = !saving && data.configured, onClick = {
                     scope.launch {
                         saving = true
-                        runCatching { repo.connectGateway() }.onSuccess { gatewayRuntime = it; message = "Perintah koneksi: " + it }
+                        runCatching { repo.connectGateway() }.onSuccess { gatewayRuntime = it; message = "Perintah koneksi: " + it; load() }
                             .onFailure { error = it.message ?: "Perintah koneksi gagal." }
                         saving = false
                     }
@@ -90,7 +90,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
                 OutlinedButton(enabled = !saving && data.configured, onClick = {
                     scope.launch {
                         saving = true
-                        runCatching { repo.disconnectGateway() }.onSuccess { gatewayRuntime = it; message = "Perintah putus koneksi: " + it }
+                        runCatching { repo.disconnectGateway() }.onSuccess { gatewayRuntime = it; message = "Perintah putus koneksi: " + it; load() }
                             .onFailure { error = it.message ?: "Perintah putus koneksi gagal." }
                         saving = false
                     }
