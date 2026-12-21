@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  fun load(){scope.launch{loading=true;error=null;runCatching{repo.driveStatus()}.onSuccess{status=it}.onFailure{error=it.message?:"Status Google Drive gagal dimuat."};loading=false}}
  LaunchedEffect(repo){load()}
  Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-  AdministrationHeader("Google Drive","Penyimpanan dokumen verifikasi identitas • hanya baca",loading,::load)
+  AdministrationHeader("Google Drive","Status koneksi Drive • pemeriksaan menghubungi Google",loading,::load)
   error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
   status?.let{data->
    AdministrationCard("Kredensial Google Drive",listOf(
