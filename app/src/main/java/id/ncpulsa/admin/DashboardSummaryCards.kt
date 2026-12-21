@@ -1,5 +1,8 @@
 package id.ncpulsa.admin
 
+import id.ncpulsa.admin.data.dashboard.AdminDashboardData
+import java.text.NumberFormat
+import java.util.Locale
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -18,18 +21,40 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun DashboardSummaryCards() {
+fun DashboardSummaryCards(data: AdminDashboardData?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DashboardSummaryCard("Total Pengguna", "—", "Data server", androidx.compose.material.icons.Icons.Default.People, Modifier.weight(1f))
-            DashboardSummaryCard("Transaksi Hari Ini", "—", "Data server", androidx.compose.material.icons.Icons.Default.ReceiptLong, Modifier.weight(1f))
+            DashboardSummaryCard(
+                "Total Pengguna", data?.totalUsers?.let(::formatCount) ?: "—",
+                data?.let { "Aktif: ${formatCount(it.activeUsers)}" } ?: "Memuat data server",
+                androidx.compose.material.icons.Icons.Default.People, Modifier.weight(1f)
+            )
+            DashboardSummaryCard(
+                "Transaksi Hari Ini", data?.transactionsToday?.let(::formatCount) ?: "—",
+                data?.let { "Berhasil: ${formatCount(it.successfulToday)}" } ?: "Memuat data server",
+                androidx.compose.material.icons.Icons.Default.ReceiptLong, Modifier.weight(1f)
+            )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            DashboardSummaryCard("Deposit Menunggu", "—", "Tidak termasuk expired", androidx.compose.material.icons.Icons.Default.HourglassTop, Modifier.weight(1f))
-            DashboardSummaryCard("Keuntungan Bersih", "—", "Menunggu definisi API", androidx.compose.material.icons.Icons.Default.AccountBalanceWallet, Modifier.weight(1f))
+            DashboardSummaryCard(
+                "Deposit Menunggu", data?.depositsPending?.let(::formatCount) ?: "—",
+                "Tidak termasuk expired",
+                androidx.compose.material.icons.Icons.Default.HourglassTop, Modifier.weight(1f)
+            )
+            DashboardSummaryCard(
+                "Keuntungan Bersih", data?.profitToday?.let(::formatRupiah) ?: "—",
+                "Hari ini • setelah komisi",
+                androidx.compose.material.icons.Icons.Default.AccountBalanceWallet, Modifier.weight(1f)
+            )
         }
     }
 }
+
+private fun formatCount(value: Long): String =
+    NumberFormat.getIntegerInstance(Locale("id", "ID")).format(value)
+
+private fun formatRupiah(value: Long): String =
+    "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(value)
 
 @Composable
 private fun DashboardSummaryCard(
