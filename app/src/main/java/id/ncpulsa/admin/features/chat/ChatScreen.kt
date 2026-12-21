@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -174,7 +176,7 @@ private fun ChatInbox(
             leadingIcon = { Text("⌕", color = Muted, fontSize = 22.sp) }
         )
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 9.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             listOf("" to "Semua", "new" to "Baru", "processing" to "Diproses", "resolved" to "Selesai", "closed" to "Ditutup").forEach { (value, label) ->
