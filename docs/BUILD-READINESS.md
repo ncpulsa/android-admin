@@ -50,7 +50,7 @@ Tidak ada build, workflow GitHub Actions, permintaan API produksi, perubahan bac
 
 ## Live Chat status workflow (22 December 2026)
 
-- APK Admin now exposes explicit transitions: Baru → Diproses, Baru/Diproses → Selesai, and Selesai → Ditutup. Admin replies also move eligible tickets to Diproses on the Worker.
-- Worker PR #128 and Ro0TN3T mirror PR #258 add authenticated, permission-protected `POST /api/support/tickets/:id/process` and `POST /api/support/tickets/:id/close` routes. Processing is allowed only from `new`; closing is allowed only from `resolved`. Both updates use conditional SQL writes and audit events.
+- APK Admin now exposes explicit transitions: Baru → Diproses → Selesai → Ditutup. Admin replies also move a new ticket to Diproses on the Worker, and the APK updates its selected-ticket state after the reply.
+- Worker PR #128 and Ro0TN3T mirror PR #258 add authenticated, permission-protected `POST /api/support/tickets/:id/process` and `POST /api/support/tickets/:id/close` routes. Processing is allowed only from `new`; resolving is allowed only from `processing`; closing is allowed only from `resolved`. Each transition uses conditional SQL writes and audit events.
 - Permanent deletion remains Super Admin only and is allowed only after status `closed`. The APK now hides the delete action from non-Super Admin accounts.
 - These Worker changes remain in draft PRs and are not active in production. Do not expect the new APK status actions to work against production until the Worker PR is merged and deployed.
