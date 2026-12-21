@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Muted
@@ -15,28 +16,164 @@ import id.ncpulsa.admin.data.communication.AdminCommunicationRepository
 import id.ncpulsa.admin.data.communication.WhatsAppOtpProvider
 import kotlinx.coroutines.launch
 
-@Composable internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
-    val context=LocalContext.current; val repo=remember(context){AdminCommunicationRepository(context)}; val scope=rememberCoroutineScope()
-    var providers by remember{mutableStateOf<List<WhatsAppOtpProvider>>(emptyList())}
-    var loading by remember{mutableStateOf(false)}; var error by remember{mutableStateOf<String?>(null)}
-    fun load(){scope.launch{loading=true;error=null;runCatching{repo.otpProviders()}.onSuccess{providers=it}.onFailure{error=it.message?: "Pengaturan OTP gagal dimuat."};loading=false}}
-    LaunchedEffect(repo){load()}
-    Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)){
-        CommunicationScreenHeader("WhatsApp OTP","Multi-provider dan urutan failover • hanya baca",loading,::load)
-        error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
-        LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
-            item{CommunicationInfoCard("Ringkasan",listOf("Jumlah provider" to providers.size.toString(),"Provider aktif" to providers.count{it.enabled}.toString(),"Strategi" to "Prioritas terendah lebih dahulu"),"Token dan API Key tidak pernah diminta atau ditampilkan pada layar ini.")}
-            if(providers.isEmpty()&&!loading&&error==null)item{Text("Belum ada provider OTP yang terdaftar.",color=Muted,fontSize=11.sp)}
-            items(providers,key={it.id}){provider->
-                CommunicationInfoCard(provider.name,listOf(
-                    "Jenis" to provider.type,
-                    "Status" to if(provider.enabled)"Aktif" else "Nonaktif",
-                    "Prioritas" to provider.priority.toString(),
-                    "Metode" to provider.method,
-                    "Token" to if(provider.tokenSaved)"Tersimpan (rahasia)" else "Belum tersimpan",
-                    "Endpoint" to provider.endpoint
-                ),"Konfigurasi tidak dapat diubah dari layar baca-saja ini.")
+@Composable
+internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repo = remember(context) { AdminCommunicationRepository(context) }
+    val scope = rememberCoroutineScope()
+    var providers by remember { mutableStateOf<List<WhatsAppOtpProvider>>(emptyList()) }
+    var isSuperAdmin by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var dialog by remember { mutableStateOf(false) }
+    var selected by remember { mutableStateOf<WhatsAppOtpProvider?>(null) }
+    var providerType by remember { mutableStateOf("fonnte") }
+    var name by remember { mutableStateOf("") }
+    var endpoint by remember { mutableStateOf("https://api.fonnte.com/send") }
+    var method by remember { mutableStateOf("POST") }
+    var token by remember { mutableStateOf("") }
+    var enabled by remember { mutableStateOf(true) }
+    var priority by remember { mutableStateOf("100") }
+    var testPhone by remember { mutableStateOf("") }
+    var testing by remember { mutableStateOf(false) }
+    var deleteTarget by remember { mutableStateOf<WhatsAppOtpProvider?>(null) }
+
+    fun load() {
+        scope.launch {
+            loading = true; error = null
+            runCatching { repo.otpProviders() }.onSuccess { providers = it }
+                .onFailure { error = it.message ?: "Pengaturan OTP gagal dimuat." }
+            loading = false
+        }
+    }
+    LaunchedEffect(repo) {
+        runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
+        load()
+    }
+
+    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+        CommunicationScreenHeader("WhatsApp OTP", "Multi-provider dan urutan failover", loading, ::load)
+        if (isSuperAdmin) Button(onClick = {
+            selected = null; providerType = "fonnte"; name = "Fonnte"; endpoint = "https://api.fonnte.com/send"
+            method = "POST"; token = ""; enabled = true; priority = "100"; dialog = true
+        }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Provider") }
+        OutlinedTextField(testPhone, { testPhone = it.filter(Char::isDigit).take(15) },
+            modifier = Modifier.fillMaxWidth(), label = { Text("Nomor WhatsApp untuk tes (628...)") }, singleLine = true)
+        OutlinedButton(enabled = isSuperAdmin && !testing && testPhone.matches(Regex("628[1-9][0-9]{7,10}")),
+            onClick = {
+                scope.launch {
+                    testing = true; error = null
+                    runCatching { repo.testOtpProvider(testPhone) }.onSuccess { message = it }
+                        .onFailure { error = it.message ?: "Tes provider gagal." }
+                    testing = false
+                }
+            }, modifier = Modifier.fillMaxWidth()) { Text(if (testing) "Mengirim tes..." else "Tes Failover Provider") }
+        message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            item {
+                CommunicationInfoCard("Ringkasan", listOf(
+                    "Jumlah provider" to providers.size.toString(),
+                    "Provider aktif" to providers.count { it.enabled }.toString(),
+                    "Strategi" to "Prioritas terendah lebih dahulu"
+                ), "Token dan API key tidak pernah ditampilkan. Kredensial disimpan terenkripsi oleh backend.")
+            }
+            if (providers.isEmpty() && !loading && error == null) item { Text("Belum ada provider OTP yang terdaftar.", color = Muted, fontSize = 11.sp) }
+            items(providers, key = { it.id }) { provider ->
+                Card {
+                    Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        Text(provider.name, style = MaterialTheme.typography.titleMedium)
+                        Text(provider.type + " • " + if (provider.enabled) "Aktif" else "Nonaktif", style = MaterialTheme.typography.bodySmall)
+                        Text("Prioritas: " + provider.priority + " • Metode: " + provider.method, style = MaterialTheme.typography.bodySmall)
+                        Text("Token: " + if (provider.tokenSaved) "Tersimpan (rahasia)" else "Belum tersimpan", style = MaterialTheme.typography.bodySmall)
+                        Text("Endpoint: " + provider.endpoint, style = MaterialTheme.typography.bodySmall)
+                        if (isSuperAdmin) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(onClick = {
+                                selected = provider; providerType = provider.type; name = provider.name
+                                endpoint = provider.endpoint; method = provider.method; token = ""
+                                enabled = provider.enabled; priority = provider.priority.toString(); dialog = true
+                            }, modifier = Modifier.weight(1f)) { Text("Ubah") }
+                            TextButton(onClick = { deleteTarget = provider }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus") }
+                        }
+                    }
+                }
             }
         }
+    }
+
+    if (dialog) AlertDialog(
+        onDismissRequest = { if (!saving) dialog = false },
+        title = { Text(if (selected == null) "Tambah Provider OTP" else "Ubah Provider OTP") },
+        text = {
+            Column(Modifier.heightIn(max = 500.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                if (selected == null) {
+                    listOf("fonnte", "generic_http").forEach { type ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = providerType == type, onClick = {
+                                providerType = type
+                                if (type == "fonnte") { name = "Fonnte"; endpoint = "https://api.fonnte.com/send"; method = "POST" }
+                                else { name = "Provider HTTP"; endpoint = ""; method = "POST" }
+                            }); Text(type)
+                        }
+                    }
+                }
+                OutlinedTextField(name, { name = it }, label = { Text("Nama provider") }, singleLine = true)
+                if (providerType == "generic_http") {
+                    OutlinedTextField(endpoint, { endpoint = it }, label = { Text("Endpoint HTTPS (host harus diizinkan backend)") }, singleLine = true)
+                    listOf("POST", "GET").forEach { value ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = method == value, onClick = { method = value }); Text(value)
+                        }
+                    }
+                } else Text("Fonnte memakai endpoint resmi dan metode POST.", color = Muted, fontSize = 11.sp)
+                OutlinedTextField(token, { token = it }, label = { Text(if (selected == null) "Token / API key" else "Token baru (kosong = tidak berubah)") },
+                    visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                OutlinedTextField(priority, { priority = it.filter(Char::isDigit).take(3) }, label = { Text("Prioritas (1–999)") }, singleLine = true)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(enabled, { enabled = it }); Text("Provider aktif")
+                }
+            }
+        },
+        confirmButton = {
+            val priorityValue = priority.toIntOrNull()
+            Button(enabled = !saving && name.isNotBlank() && priorityValue in 1..999 &&
+                (selected != null || token.isNotBlank()) &&
+                (providerType == "fonnte" || (endpoint.startsWith("https://") && method in setOf("GET", "POST"))),
+                onClick = {
+                    scope.launch {
+                        saving = true; error = null
+                        runCatching {
+                            val p = priorityValue!!
+                            val item = selected
+                            if (item == null) repo.addOtpProvider(name, providerType, endpoint, method, token, enabled, p)
+                            else repo.updateOtpProvider(item.id, name, endpoint, method, token, enabled, p)
+                        }.onSuccess {
+                            message = "Pengaturan provider berhasil disimpan."; dialog = false; load()
+                        }.onFailure { error = it.message ?: "Provider gagal disimpan." }
+                        saving = false
+                    }
+                }) { Text(if (saving) "Menyimpan..." else "Simpan") }
+        },
+        dismissButton = { TextButton(enabled = !saving, onClick = { dialog = false }) { Text("Batal") } }
+    )
+
+    deleteTarget?.let { provider ->
+        AlertDialog(
+            onDismissRequest = { deleteTarget = null },
+            title = { Text("Hapus provider OTP?") },
+            text = { Text("Provider " + provider.name + " akan dihapus dari daftar failover. Pastikan provider lain siap digunakan.") },
+            confirmButton = {
+                Button(onClick = {
+                    scope.launch {
+                        runCatching { repo.deleteOtpProvider(provider.id) }.onSuccess {
+                            message = "Provider berhasil dihapus."; deleteTarget = null; load()
+                        }.onFailure { error = it.message ?: "Provider gagal dihapus." }
+                    }
+                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Hapus") }
+            },
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
+        )
     }
 }
