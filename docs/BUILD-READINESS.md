@@ -46,3 +46,11 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 ## Batas tindakan
 
 Tidak ada build, workflow GitHub Actions, permintaan API produksi, perubahan backend/Worker/D1, deployment, atau merge PR dalam pemeriksaan ini. Jangan menganggap fitur FCM end-to-end aktif sebelum endpoint backend admin disediakan dan diuji melalui persetujuan terpisah.
+
+
+## Live Chat status workflow (22 December 2026)
+
+- APK Admin now exposes explicit transitions: Baru → Diproses, Baru/Diproses → Selesai, and Selesai → Ditutup. Admin replies also move eligible tickets to Diproses on the Worker.
+- Worker PR #128 and Ro0TN3T mirror PR #258 add authenticated, permission-protected `POST /api/support/tickets/:id/process` and `POST /api/support/tickets/:id/close` routes. Processing is allowed only from `new`; closing is allowed only from `resolved`. Both updates use conditional SQL writes and audit events.
+- Permanent deletion remains Super Admin only and is allowed only after status `closed`. The APK now hides the delete action from non-Super Admin accounts.
+- These Worker changes remain in draft PRs and are not active in production. Do not expect the new APK status actions to work against production until the Worker PR is merged and deployed.
