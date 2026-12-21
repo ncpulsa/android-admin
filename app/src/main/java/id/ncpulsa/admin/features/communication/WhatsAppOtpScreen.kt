@@ -36,6 +36,11 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
     var token by remember { mutableStateOf("") }
     var enabled by remember { mutableStateOf(true) }
     var priority by remember { mutableStateOf("100") }
+    var authHeader by remember { mutableStateOf("Authorization") }
+    var authPrefix by remember { mutableStateOf("") }
+    var contentType by remember { mutableStateOf("application/json") }
+    var bodyTemplate by remember { mutableStateOf("{\"phone\":\"{{phone}}\",\"message\":\"{{message}}\"}") }
+    var queryTemplate by remember { mutableStateOf("phone={{phone}}&message={{message}}") }
     var testPhone by remember { mutableStateOf("") }
     var testing by remember { mutableStateOf(false) }
     var deleteTarget by remember { mutableStateOf<WhatsAppOtpProvider?>(null) }
@@ -57,7 +62,7 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
         CommunicationScreenHeader("WhatsApp OTP", "Multi-provider dan urutan failover", loading, ::load)
         if (isSuperAdmin) Button(onClick = {
             selected = null; providerType = "fonnte"; name = "Fonnte"; endpoint = "https://api.fonnte.com/send"
-            method = "POST"; token = ""; enabled = true; priority = "100"; dialog = true
+            method = "POST"; token = ""; enabled = true; priority = "100"; authHeader = "Authorization"; authPrefix = ""; contentType = "application/json"; bodyTemplate = "{\"phone\":\"{{phone}}\",\"message\":\"{{message}}\"}"; queryTemplate = "phone={{phone}}&message={{message}}"; dialog = true
         }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Provider") }
         OutlinedTextField(testPhone, { testPhone = it.filter(Char::isDigit).take(15) },
             modifier = Modifier.fillMaxWidth(), label = { Text("Nomor WhatsApp untuk tes (628...)") }, singleLine = true)
@@ -93,7 +98,7 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
                             OutlinedButton(onClick = {
                                 selected = provider; providerType = provider.type; name = provider.name
                                 endpoint = provider.endpoint; method = provider.method; token = ""
-                                enabled = provider.enabled; priority = provider.priority.toString(); dialog = true
+                                enabled = provider.enabled; priority = provider.priority.toString(); authHeader = provider.authHeader; authPrefix = provider.authPrefix; contentType = provider.contentType; bodyTemplate = provider.bodyTemplate; queryTemplate = provider.queryTemplate; dialog = true
                             }, modifier = Modifier.weight(1f)) { Text("Ubah") }
                             TextButton(onClick = { deleteTarget = provider }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus") }
                         }
@@ -127,6 +132,12 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
                             RadioButton(selected = method == value, onClick = { method = value }); Text(value)
                         }
                     }
+                    OutlinedTextField(authHeader, { authHeader = it }, label = { Text("Nama header autentikasi") }, singleLine = true)
+                    OutlinedTextField(authPrefix, { authPrefix = it }, label = { Text("Prefix autentikasi (opsional)") }, singleLine = true)
+                    OutlinedTextField(contentType, { contentType = it }, label = { Text("Content-Type") }, singleLine = true)
+                    if (method == "POST") OutlinedTextField(bodyTemplate, { bodyTemplate = it }, label = { Text("Body template") }, minLines = 3, maxLines = 5)
+                    if (method == "GET") OutlinedTextField(queryTemplate, { queryTemplate = it }, label = { Text("Query template (tanpa token)") }, minLines = 2, maxLines = 3)
+                    Text("Placeholder: {{phone}}, {{otp}}, {{message}}. Token/API key dikirim melalui header autentikasi, bukan URL.", color = Muted, fontSize = 10.sp)
                 } else Text("Fonnte memakai endpoint resmi dan metode POST.", color = Muted, fontSize = 11.sp)
                 OutlinedTextField(token, { token = it }, label = { Text(if (selected == null) "Token / API key" else "Token baru (kosong = tidak berubah)") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
@@ -147,8 +158,8 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
                         runCatching {
                             val p = priorityValue!!
                             val item = selected
-                            if (item == null) repo.addOtpProvider(name, providerType, endpoint, method, token, enabled, p)
-                            else repo.updateOtpProvider(item.id, name, endpoint, method, token, enabled, p)
+                            if (item == null) repo.addOtpProvider(name, providerType, endpoint, method, token, enabled, p, authHeader, authPrefix, contentType, bodyTemplate, queryTemplate)
+                            else repo.updateOtpProvider(item.id, name, endpoint, method, token, enabled, p, authHeader, authPrefix, contentType, bodyTemplate, queryTemplate)
                         }.onSuccess {
                             message = "Pengaturan provider berhasil disimpan."; dialog = false; load()
                         }.onFailure { error = it.message ?: "Provider gagal disimpan." }
