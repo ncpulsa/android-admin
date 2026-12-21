@@ -25,6 +25,10 @@ internal class AdminCommunicationRepository(context: Context) {
             json.optBoolean("secret_saved"))
     }
 
+    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
+    suspend fun updateCustomerService(number:String) = withContext(Dispatchers.IO) { api.updateCustomerServiceNumber(number) }
+
     suspend fun customerService(): CustomerServiceStatus = withContext(Dispatchers.IO) {
         val json = api.customerServiceNumber()
         CustomerServiceStatus(json.optString("whatsapp_number"))
