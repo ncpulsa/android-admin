@@ -94,6 +94,20 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun createBankAccount(bankName: String, accountName: String, accountNumber: String, active: Boolean) {
+        require(bankName.trim().length in 2..60 && accountName.trim().length in 2..100 && accountNumber.filterNot { it.isWhitespace() || it == '-' }.matches(Regex("\\d{5,30}")))
+        val body = JSONObject().put("bank_name", bankName.trim()).put("account_name", accountName.trim())
+            .put("account_number", accountNumber).put("is_active", active)
+        execute("/api/bank-accounts", "POST", body.toString(), true).close()
+    }
+
+    fun updateBankAccount(id: String, bankName: String, accountName: String, accountNumber: String, active: Boolean) {
+        require(id.isNotBlank() && bankName.trim().length in 2..60 && accountName.trim().length in 2..100 && accountNumber.filterNot { it.isWhitespace() || it == '-' }.matches(Regex("\\d{5,30}")))
+        val body = JSONObject().put("bank_name", bankName.trim()).put("account_name", accountName.trim())
+            .put("account_number", accountNumber).put("is_active", active)
+        execute("/api/bank-accounts/$id", "PATCH", body.toString(), true).close()
+    }
+
     fun bankAccounts(): JSONObject {
         val response = execute("/api/bank-accounts", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
@@ -124,6 +138,19 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     fun googleDriveStatus(): JSONObject {
         val response = execute("/api/drive/status", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun createManagedAdmin(username: String, displayName: String, email: String, password: String, roleId: String) {
+        require(username.matches(Regex("[A-Za-z0-9_.-]{3,40}")) && displayName.trim().length in 2..80 && password.length >= 12 && roleId.isNotBlank())
+        val body = JSONObject().put("username", username.trim()).put("display_name", displayName.trim())
+            .put("email", email.trim()).put("password", password).put("role_id", roleId)
+        execute("/api/admin-management", "POST", body.toString(), true).close()
+    }
+
+    fun updateManagedAdmin(id: String, roleId: String, status: String) {
+        require(id.isNotBlank() && roleId.isNotBlank() && status in setOf("active", "inactive", "blocked"))
+        val body = JSONObject().put("role_id", roleId).put("status", status)
+        execute("/api/admin-management/$id", "PATCH", body.toString(), true).close()
     }
 
     fun adminManagement(): JSONObject {
