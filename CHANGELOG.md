@@ -287,3 +287,14 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Tidak menjalankan tes kirim, scan QR, connect/disconnect, atau menyimpan perubahan konfigurasi.
 - Tidak mengubah backend Worker, D1, Admin Panel produksi, atau APK Member.
 - Build dan kompilasi belum dijalankan.
+
+
+## 2026-12-22 — Google Drive, Manajemen Admin, dan Permintaan Hapus Akun
+
+- Menambahkan layar status Google Drive dan koneksi akun tanpa menampilkan secret.
+- Menegaskan dokumen verifikasi identitas tetap disimpan di Google Drive, bukan R2.
+- Menambahkan daftar akun admin dan role secara baca-saja.
+- Menambahkan daftar permintaan penghapusan akun dengan filter status serta ringkasan saldo wallet/komisi.
+- Tidak membuat admin, mengubah role/status, memutus Drive, memutuskan permintaan, atau menghapus/menganonimkan akun.
+- Tidak mengubah Worker, D1, Admin Panel produksi, maupun APK Member.
+- Build dan kompilasi belum dijalankan.
