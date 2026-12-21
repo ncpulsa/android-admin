@@ -54,3 +54,11 @@ Tidak ada build, workflow GitHub Actions, permintaan API produksi, perubahan bac
 - Worker PR #128 and Ro0TN3T mirror PR #258 add authenticated, permission-protected `POST /api/support/tickets/:id/process` and `POST /api/support/tickets/:id/close` routes. Processing is allowed only from `new`; resolving is allowed only from `processing`; closing is allowed only from `resolved`. Each transition uses conditional SQL writes and audit events.
 - Permanent deletion remains Super Admin only and is allowed only after status `closed`. The APK now hides the delete action from non-Super Admin accounts.
 - These Worker changes remain in draft PRs and are not active in production. Do not expect the new APK status actions to work against production until the Worker PR is merged and deployed.
+
+
+## API contract review (22 December 2026)
+
+- Reviewed the Admin APK API client calls against the current Worker route declarations and mounted route groups. The identity verification endpoints are served by the mounted `/api/verification` router; bank accounts, Google Drive, WhatsApp, email, provider catalog, Digiflazz and account-deletion routes are mounted under their expected prefixes.
+- Corrected the Admin APK Digiflazz balance request to use `GET /api/provider/digiflazz/balance`, matching the Worker route. The previous POST would have returned 404/405 against the current backend.
+- Read-only list endpoints remain server-backed; no production API was called during this source review.
+- This is a static contract review, not an integration test. A full API/device test still requires a built APK and a test environment.
