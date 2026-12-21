@@ -85,3 +85,10 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - Dialog menyediakan pintasan ke halaman pengaturan notifikasi aplikasi Android agar pengguna dapat mengatur kanal dan prioritas.
 - Kanal dibuat saat aplikasi mulai dan saat pengaturan dibuka.
 - Notifikasi operasional tetap membutuhkan pesan FCM dari server; dialog ini tidak membuat data deposit, transaksi, atau chat sendiri.
+
+
+## Audit integrasi FCM server
+- Hasil audit source read-only dan rancangan API admin dicatat di `docs/FCM_SERVER_AUDIT.md`.
+- Endpoint push token saat ini hanya tersedia untuk member dan tabelnya berelasi ke `users`; jangan digunakan oleh APK Admin.
+- Admin menggunakan cookie sesi HttpOnly `np_session`; native client harus mempertahankan isolasi audience admin/member.
+- Implementasi server memerlukan tabel token admin, route dengan autentikasi admin, helper pengiriman terpisah, dan persetujuan eksplisit sebelum perubahan backend/D1.
