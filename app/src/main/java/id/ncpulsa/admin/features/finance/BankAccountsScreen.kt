@@ -25,6 +25,7 @@ internal fun BankAccountsScreen(modifier: Modifier = Modifier) {
     var message by remember { mutableStateOf<String?>(null) }
     var selected by remember { mutableStateOf<AdminBankAccount?>(null) }
     var editing by remember { mutableStateOf(false) }
+    var dialogOpen by remember { mutableStateOf(false) }
     var bank by remember { mutableStateOf("") }
     var owner by remember { mutableStateOf("") }
     var number by remember { mutableStateOf("") }
@@ -42,7 +43,7 @@ internal fun BankAccountsScreen(modifier: Modifier = Modifier) {
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         FinanceHeader("Rekening Bank", "Tambah, ubah, dan aktif/nonaktifkan rekening deposit", loading, ::load)
-        Button(onClick = { editing = false; selected = null; bank = ""; owner = ""; number = ""; active = true }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Rekening") }
+        Button(onClick = { editing = false; selected = null; bank = ""; owner = ""; number = ""; active = true; dialogOpen = true }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Rekening") }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -53,7 +54,7 @@ internal fun BankAccountsScreen(modifier: Modifier = Modifier) {
                         Text(r.bankName, style = MaterialTheme.typography.titleMedium)
                         Text(r.accountName + " • " + r.accountNumber, style = MaterialTheme.typography.bodyMedium)
                         Text(if (r.active) "Aktif" else "Nonaktif", style = MaterialTheme.typography.bodySmall)
-                        OutlinedButton(onClick = { editing = true; selected = r; bank = r.bankName; owner = r.accountName; number = r.accountNumber; active = r.active }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Rekening") }
+                        OutlinedButton(onClick = { editing = true; selected = r; bank = r.bankName; owner = r.accountName; number = r.accountNumber; active = r.active; dialogOpen = true }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Rekening") }
                     }
                 }
             }
@@ -61,10 +62,9 @@ internal fun BankAccountsScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    if (!editing || selected != null) {
-        val showDialog = (selected != null) || (bank.isEmpty() && owner.isEmpty() && number.isEmpty() && message == null && !loading)
-        if (showDialog) AlertDialog(
-            onDismissRequest = { selected = null; bank = " "; owner = " "; number = " " },
+    if (dialogOpen) {
+        AlertDialog(
+            onDismissRequest = { dialogOpen = false; selected = null },
             title = { Text(if (selected == null) "Tambah rekening" else "Ubah rekening") },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -86,13 +86,13 @@ internal fun BankAccountsScreen(modifier: Modifier = Modifier) {
                                 if (target == null) repo.createBankAccount(bank, owner, number, active)
                                 else repo.updateBankAccount(target.id, bank, owner, number, active)
                             }.onSuccess {
-                                message = "Rekening berhasil disimpan."; selected = null; bank = " "; owner = " "; number = " "; load()
+                                message = "Rekening berhasil disimpan."; dialogOpen = false; selected = null; load()
                             }.onFailure { error = it.message ?: "Rekening gagal disimpan." }
                             saving = false
                         }
                     }) { Text(if (saving) "Menyimpan..." else "Simpan") }
             },
-            dismissButton = { TextButton(enabled = !saving, onClick = { selected = null; bank = " "; owner = " "; number = " " }) { Text("Batal") } }
+            dismissButton = { TextButton(enabled = !saving, onClick = { dialogOpen = false; selected = null }) { Text("Batal") } }
         )
     }
 }
