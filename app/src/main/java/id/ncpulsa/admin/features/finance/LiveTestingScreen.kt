@@ -100,7 +100,9 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
                 "Saldo mencukupi" to if (q.sufficient) "Ya" else "Tidak"
             ), "Preview tidak mengubah saldo dan tidak mengirim order.")
         }
-        if (product?.type == "postpaid") {
+        val isPlnPostpaid = product?.type == "postpaid" &&
+            (product?.name.orEmpty() + " " + product?.brand.orEmpty() + " " + product?.code.orEmpty()).contains("pln", ignoreCase = true)
+        if (isPlnPostpaid) {
             OutlinedButton(enabled = !inquiryLoading && product != null && destination.matches(Regex("[0-9]{5,30}")),
                 onClick = {
                     scope.launch {
@@ -111,12 +113,14 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
                         inquiryLoading = false
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text(if (inquiryLoading) "Mengirim inquiry..." else "Inquiry PLN Pascabayar") }
-        } else {
+        } else if (product?.type == "prepaid") {
             Button(enabled = !submitting && quote?.sufficient == true && destination.length in 5..40 && product != null && member != null,
                 onClick = { confirmingSubmit = true }, modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
                 Text("Kirim Transaksi Live")
             }
+        } else if (product?.type == "postpaid") {
+            Text("Inquiry otomatis di APK ini hanya mendukung produk PLN. Produk pascabayar lain belum memiliki endpoint inquiry yang terverifikasi.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
         }
         result?.let { response ->
             val tx = response.optJSONObject("transaction")
