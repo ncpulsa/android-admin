@@ -362,3 +362,8 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Added retry UI for temporary session restoration failures without discarding a potentially valid local session.
 - Confirmed expired sessions are cleared on HTTP 401 and FCM token registration remains best-effort.
 - Made local logout UI cleanup unconditional.
+
+## 22 December 2026 — API and session hardening
+- Added recovery for corrupted encrypted session storage and invalidated Android Keystore keys.
+- Validated chat ticket IDs before API path construction.
+- Masked phone numbers in chat contact details.
