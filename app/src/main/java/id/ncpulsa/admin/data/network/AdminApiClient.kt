@@ -62,6 +62,23 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun products(limit: Int = 50, offset: Int = 0): JSONObject {
+        require(limit in 1..100 && offset >= 0)
+        val response = execute("/api/products?limit=$limit&offset=$offset", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun categories(limit: Int = 50, offset: Int = 0): JSONObject {
+        require(limit in 1..100 && offset >= 0)
+        val response = execute("/api/categories?limit=$limit&offset=$offset", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun pricingRules(): JSONObject {
+        val response = execute("/api/pricing/rules", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun reportSummary(from: String, to: String): JSONObject {
         require(from.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && to.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
         val response = execute("/api/reports/summary?from=$from&to=$to", "GET", authenticated = true)
