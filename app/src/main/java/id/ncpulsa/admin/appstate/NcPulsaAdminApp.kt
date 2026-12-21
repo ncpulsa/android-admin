@@ -95,8 +95,6 @@ internal fun NcPulsaAdminApp() {
                 admin = requireNotNull(admin),
                 activeMenu = appState.activeMenu,
                 onMenuSelected = appState::selectMenu,
-                menuSheetOpen = appState.isMenuSheetOpen,
-                onMenuSheetChange = { appState.isMenuSheetOpen = it },
                 onLogout = {
                     scope.launch {
                         try {
