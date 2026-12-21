@@ -1,3 +1,10 @@
+## [0.1.0-design] - 2026-12-22 — audit integrasi FCM server
+- Melakukan audit read-only source Worker untuk alur Firebase, registrasi token member, autentikasi admin, dan event deposit/chat.
+- Menemukan bahwa registrasi token yang ada khusus member; APK Admin memerlukan tabel dan endpoint terpisah.
+- Mencatat rancangan endpoint admin, helper pengiriman FCM, kontrol permission, dan pengujian pada `docs/FCM_SERVER_AUDIT.md`.
+- Tidak mengubah source Worker, migration, D1, Cloudflare, atau konfigurasi produksi.
+- Tidak menjalankan build APK maupun workflow Actions.
+
 ## [0.1.0-design] - 2026-12-22 — pengaturan izin dan preferensi notifikasi
 - Menghubungkan ikon notifikasi pada top bar ke dialog pengaturan.
 - Menambahkan permintaan izin runtime `POST_NOTIFICATIONS` untuk Android 13+.
