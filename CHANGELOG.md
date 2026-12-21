@@ -357,3 +357,8 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Added shared email/phone masking helpers and applied them to Wallet and Commission list displays.
 - Confirmed Wallet search parameters and Commission response structure against the current backend source.
 - Reviewed menu route coverage and permission mapping; no missing menu-to-permission entry was found.
+
+## 22 December 2026 — Session recovery
+- Added retry UI for temporary session restoration failures without discarding a potentially valid local session.
+- Confirmed expired sessions are cleared on HTTP 401 and FCM token registration remains best-effort.
+- Made local logout UI cleanup unconditional.
