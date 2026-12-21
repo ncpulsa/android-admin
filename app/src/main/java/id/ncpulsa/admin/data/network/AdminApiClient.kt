@@ -221,6 +221,36 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun addWhatsAppOtpProvider(name:String,type:String,endpoint:String,method:String,token:String,enabled:Boolean,priority:Int) {
+        require(name.trim().isNotEmpty() && token.length in 1..2048 && type in setOf("fonnte","generic_http"))
+        val url = if (type == "fonnte") "https://api.fonnte.com/send" else endpoint.trim()
+        val httpMethod = if (type == "fonnte") "POST" else method.uppercase()
+        require(type == "fonnte" || (url.startsWith("https://") && httpMethod in setOf("GET","POST")))
+        val body = JSONObject().put("provider_name",name.trim()).put("provider_type",type).put("api_url",url)
+            .put("method",httpMethod).put("token",token).put("enabled",enabled).put("priority",priority)
+        execute("/api/whatsapp-otp/providers","POST",body.toString(),true).close()
+    }
+
+    fun updateWhatsAppOtpProvider(id:String,name:String,endpoint:String,method:String,token:String,enabled:Boolean,priority:Int) {
+        require(id.isNotBlank() && name.trim().isNotEmpty() && (token.isBlank() || token.length in 10..2048))
+        val body=JSONObject().put("provider_name",name.trim()).put("enabled",enabled).put("priority",priority)
+        if(endpoint.isNotBlank()) body.put("api_url",endpoint.trim())
+        if(method.isNotBlank()) body.put("method",method.uppercase())
+        if(token.isNotBlank()) body.put("token",token)
+        execute("/api/whatsapp-otp/providers/$id","PATCH",body.toString(),true).close()
+    }
+
+    fun deleteWhatsAppOtpProvider(id:String) {
+        require(id.isNotBlank())
+        execute("/api/whatsapp-otp/providers/$id","DELETE",authenticated=true).close()
+    }
+
+    fun testWhatsAppOtpProvider(phone:String):JSONObject {
+        require(phone.filter(Char::isDigit).matches(Regex("628[1-9][0-9]{7,10}")))
+        val response=execute("/api/whatsapp-otp/test","POST",JSONObject().put("phone",phone).toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun whatsappOtpProviders(): JSONObject {
         val response = execute("/api/whatsapp-otp/providers", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
