@@ -1,3 +1,11 @@
+## 2026-12-22 — Deposit read-only dan Live Chat teks
+
+- Menambahkan layar Deposit native yang mengambil data dari GET /api/deposits.
+- Menambahkan ringkasan status, filter, pencarian halaman, pagination, nominal, waktu WIB, catatan, dan indikator bukti tersedia.
+- Deposit masih baca-saja; tidak ada persetujuan/penolakan, perubahan saldo, atau pembukaan bukti transfer.
+- Menegaskan Live Chat hanya teks; menghapus pemetaan metadata lampiran dan indikator lampiran dari model/tampilan.
+- Tidak mengubah Worker, D1, Admin Panel produksi, APK Member, atau konfigurasi penyimpanan. Tidak menjalankan build APK.
+
 ## [0.1.0-design] - 2026-12-22 — ruang lingkup Live Chat teks saja
 
 - Menetapkan Live Chat APK Admin sebagai percakapan teks saja.
