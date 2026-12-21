@@ -13,6 +13,14 @@ Semua waktu menggunakan WIB (Asia/Jakarta). Versi dan status harus sesuai hasil 
 - Batasan: login, data dashboard, refresh saldo, pencarian, filter, dan seluruh aksi masih sebatas desain/prototipe; belum terhubung ke API.
 - Pengujian: tidak menjalankan build APK sesuai instruksi penghematan limit. Pemeriksaan tampilan melalui kode saja; belum diuji di perangkat.
 
+## [0.1.0-design] - 2026-12-22 — navigasi akses cepat lokal
+
+- Tombol akses cepat Dashboard kini membuka modul Pengguna, Deposit, dan Chat di dalam aplikasi.
+- Tautan “Lihat semua” pada Aktivitas Terbaru membuka Audit Log.
+- Navigasi ini hanya berpindah layar lokal; tidak mengambil data, mengirim transaksi, atau mengubah server.
+- Pengujian kompilasi/perangkat belum dilakukan; build APK tetap tidak dijalankan.
+- Admin Panel produksi, APK Member, Worker, D1, dan konfigurasi Cloudflare tidak diubah.
+
 ## Aturan pencatatan update berikutnya
 
 Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat rilis sebelumnya. Catat versi, versionCode, tanggal WIB, commit, perubahan, cakupan uji, hasil build, dan risiko.
