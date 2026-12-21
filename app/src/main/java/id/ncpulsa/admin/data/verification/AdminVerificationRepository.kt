@@ -8,6 +8,12 @@ import kotlinx.coroutines.withContext
 
 internal class AdminVerificationRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
+    suspend fun decide(id: String, status: String, note: String) = withContext(Dispatchers.IO) {
+        require(id.isNotBlank() && status in setOf("approved", "rejected") && note.length <= 500)
+        require(status != "rejected" || note.trim().length >= 3)
+        api.decideIdentityVerification(id, status, note)
+    }
+
     suspend fun load(status: String = "pending"): List<AdminIdentityVerification> = withContext(Dispatchers.IO) {
         val payload = api.identityVerifications(status)
         payload.optJSONArray("items")?.let { rows ->
