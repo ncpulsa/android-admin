@@ -44,6 +44,12 @@ internal class AdminFinanceRepository(context:Context){
   }}.orEmpty()
   members to products
  }
+ suspend fun submitLiveTest(memberId:String,productCode:String,destination:String,requestId:String):JSONObject = withContext(Dispatchers.IO) {
+  api.submitLiveTest(memberId,productCode,destination,requestId)
+ }
+ suspend fun plnInquiry(productCode:String,destination:String):JSONObject = withContext(Dispatchers.IO) {
+  api.plnPostpaidInquiry(productCode,destination)
+ }
  suspend fun preview(memberId:String,productCode:String):LiveTestQuote = withContext(Dispatchers.IO){
   val r=api.previewLiveTest(memberId,productCode)
   val p=r.optJSONObject("product")?:JSONObject()
