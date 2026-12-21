@@ -1,3 +1,13 @@
+## [0.1.0-design] - 2026-12-22 — refactor struktur source agar mudah dirawat
+
+- Memisahkan entry point, state aplikasi, shell, dan navigasi ke `MainActivity.kt`.
+- Memindahkan dashboard dan komponen dashboard ke `DashboardScreen.kt`.
+- Memindahkan layar modul, detail, formulir konfigurasi, dan komponen preview modul ke `ModuleScreens.kt`.
+- Menambahkan `docs/ARCHITECTURE.md` sebagai peta file dan aturan pemisahan tanggung jawab, integrasi API, keamanan rahasia, serta kualitas perubahan.
+- Semua layar tetap dalam package yang sama agar perpindahan file tidak mengubah alur navigasi atau kontrak UI.
+- Tidak ada perubahan API, database, deployment, atau aksi operasional.
+- Build APK tidak dijalankan; kompilasi dan pengujian perangkat belum diverifikasi.
+
 ## [0.1.0-design] - 2026-12-22 — formulir konfigurasi pratinjau lokal
 
 - Menambahkan formulir lokal untuk Provider, WhatsApp OTP, WhatsApp CS, Email SMTP, Google Drive, Setelan Chat, Rekening Bank, Wallet, Keamanan Identitas, dan Akun Demo Play Store.
