@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.*
 import id.ncpulsa.admin.features.users.UsersScreen
 import id.ncpulsa.admin.features.transactions.TransactionsScreen
 import id.ncpulsa.admin.features.chat.ChatScreen
+import id.ncpulsa.admin.features.deposits.DepositsScreen
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,6 +82,7 @@ internal fun AdminShell(
             "Pengguna" -> UsersScreen(modifier = Modifier.padding(padding))
             "Transaksi" -> TransactionsScreen(modifier = Modifier.padding(padding))
             "Chat" -> ChatScreen(modifier = Modifier.padding(padding))
+            "Deposit" -> DepositsScreen(modifier = Modifier.padding(padding))
             else -> ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
     }
