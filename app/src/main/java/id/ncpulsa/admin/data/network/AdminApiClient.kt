@@ -226,6 +226,20 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun updateEmailBridgeConfig(bridgeSecret: String): JSONObject {
+        require(bridgeSecret.length >= 32 && bridgeSecret.length <= 512)
+        val body = JSONObject().put("bridge_url", "https://ncpulsa.my.id/ncpulsa-mailer.php")
+            .put("smtp_user", "noreply@ncpulsa.my.id").put("bridge_secret", bridgeSecret)
+        val response = execute("/api/email/config", "PUT", body.toString(), true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun testEmailBridge(to: String): JSONObject {
+        require(to.matches(Regex("[^\\s@]+@[^\\s@]+\\.[^\\s@]+")))
+        val response = execute("/api/email/test", "POST", JSONObject().put("to", to).toString(), true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun emailBridgeStatus(): JSONObject {
         val response = execute("/api/email/status", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
