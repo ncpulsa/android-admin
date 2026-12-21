@@ -8,6 +8,12 @@ import kotlinx.coroutines.withContext
 
 internal class AdminWalletRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
+    suspend fun adjust(userId: String, amount: Long, direction: String, reason: String): Long =
+        withContext(Dispatchers.IO) {
+            val result = api.adjustWallet(userId, amount, direction, reason)
+            result.optLong("balance")
+        }
+
     suspend fun load(limit: Int = 50, offset: Int = 0, search: String = ""): AdminWalletPage =
         withContext(Dispatchers.IO) {
             val json = api.wallets(limit, offset, search)
