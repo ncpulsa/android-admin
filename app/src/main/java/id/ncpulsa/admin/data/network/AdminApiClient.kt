@@ -62,6 +62,13 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun identityVerifications(status: String = "pending", limit: Int = 100): JSONObject {
+        require(status in setOf("pending", "approved", "rejected", "all"))
+        require(limit in 1..200)
+        val response = execute("/api/verification/list?status=$status&limit=$limit", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun deposits(limit: Int = 50, offset: Int = 0, status: String = "all"): JSONObject {
         require(limit in 1..100 && offset >= 0)
         require(status in setOf("all", "pending", "approved", "rejected", "cancelled", "expired"))
