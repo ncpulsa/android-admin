@@ -47,7 +47,7 @@ Karena itu, native client perlu menangani cookie sesi dengan aman (termasuk expi
 - Belum ditemukan mekanisme push yang mengirim event operasional ke perangkat admin.
 - Verifikasi dan event deposit perlu ditinjau per alur sebelum menetapkan penerima admin agar data sensitif tidak disebarkan ke semua perangkat.
 
-## Rancangan yang disarankan (belum diterapkan)
+## Rancangan awal (kemudian diimplementasikan pada branch terpisah)
 
 1. Buat tabel terpisah `admin_push_tokens` dengan foreign key ke `admins(id)`, token unik, platform, dan timestamp.
 2. Tambahkan route admin yang hanya menerima sesi admin valid:
@@ -61,9 +61,9 @@ Karena itu, native client perlu menangani cookie sesi dengan aman (termasuk expi
 
 ## Batas keamanan dan persetujuan
 
-- Belum ada perubahan pada Worker, D1, migration, Cloudflare, atau konfigurasi Firebase server.
-- Belum ada endpoint admin token yang dipanggil atau diuji.
-- Implementasi server membutuhkan persetujuan eksplisit karena memerlukan perubahan backend dan skema database.
+- Perubahan backend dan migration sudah ditulis pada branch `feature/admin-fcm-notifications`, tetapi belum merge, belum diterapkan ke D1, dan belum dideploy ke Worker produksi.
+- Endpoint admin token belum diuji terhadap Worker live; pengujian integrasi end-to-end masih menunggu environment yang disetujui.
+- Persetujuan implementasi server telah diberikan; persetujuan deployment produksi tetap terpisah dan belum diberikan.
 - APK Admin tetap menggunakan Firebase client config untuk menerima pesan; konfigurasi client tidak memberikan kewenangan untuk mengirim pesan.
 - Build APK dan workflow Actions tidak dijalankan.
 
