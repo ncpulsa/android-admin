@@ -195,6 +195,12 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun createOrResetDemoAccount(password:String):JSONObject {
+        require(password.length in 8..128)
+        val response=execute("/api/users/demo-account","POST",JSONObject().put("password",password).toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun demoAccountStatus(): JSONObject {
         val response = execute("/api/users/demo-account", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
