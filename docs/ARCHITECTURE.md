@@ -150,3 +150,13 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - Repository memetakan hanya kolom yang diperlukan layar: identitas akun dasar, level, status, saldo, dan penanda akun demo.
 - Pencarian dilakukan lokal pada halaman yang sudah dimuat karena endpoint daftar pengguna saat ini tidak menyediakan parameter pencarian maupun total hasil.
 - Navigasi halaman menggunakan `limit` dan `offset` dari respons API; layar ini read-only dan tidak menjalankan perubahan akun/saldo.
+
+
+## Audit lampiran Live Chat (22 Desember 2026)
+
+- Endpoint riwayat admin GET /api/support/tickets/:id/messages mengembalikan kolom attachment_key bersama isi dan waktu pesan.
+- Endpoint member untuk membaca riwayat juga memilih kolom attachment_key; ini membuktikan adanya metadata/kunci lampiran pada model pesan, bukan membuktikan tersedianya mekanisme upload atau pengambilan file.
+- Endpoint balasan admin yang diaudit hanya menerima teks message (1–5000 karakter). Belum ditemukan endpoint upload lampiran atau endpoint untuk memperoleh URL unduhan/pratinjau yang aman.
+- APK Admin hanya mendeteksi keberadaan attachment_key dan menampilkan indikator netral. Nilai key tidak ditampilkan, tidak diperlakukan sebagai URL, dan tidak dikirim ulang ke layanan penyimpanan.
+- Fitur pilih gambar, upload, unduh, dan pratinjau tetap belum diaktifkan sampai kontrak endpoint, otorisasi file, batas ukuran/tipe, dan kebijakan penyimpanan diverifikasi.
+- Tidak ada perubahan Worker, D1, Google Drive, R2, Admin Panel produksi, atau APK Member selama audit ini.
