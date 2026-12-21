@@ -1,0 +1,68 @@
+# Audit Read-only: Integrasi FCM APK Admin
+
+Tanggal audit: 2026-12-22
+
+## Ruang lingkup dan sumber
+
+Audit membaca source repository `ncpulsa/ncpulsa-admin-panel` tanpa mengubah repository atau layanan produksi.
+
+- Workflow `.github/workflows/production-worker-deploy.yml` mengambil source dari branch `main`, menjalankan `npm run typecheck -w backend` dan `npm run test -w backend`, lalu menjalankan Wrangler deploy hanya jika input konfirmasi produksi bernilai true.
+- Source branch `main` memuat `backend/src/firebase-push.ts`, `backend/src/index.ts`, `backend/src/member.ts`, `backend/src/security.ts`, dan migration `database/migrations/0008_member_push_tokens.sql`.
+- Tidak ada file produksi yang diubah dalam audit ini. Pembacaan source bukan bukti bahwa konfigurasi rahasia atau perilaku Worker live sudah diverifikasi.
+
+## Temuan
+
+### 1. Firebase server sudah ada untuk member
+
+`backend/src/firebase-push.ts`:
+- Mengambil OAuth access token dari service-account credentials di environment Worker (`FCM_CLIENT_EMAIL`, `FCM_PRIVATE_KEY`, `FCM_PROJECT_ID`).
+- Mengirim FCM HTTP v1 ke project Firebase yang dikonfigurasi di Worker.
+- `sendMemberPush` mencari token berdasarkan `user_id` dalam tabel `member_push_tokens`.
+- `notifyMember` menulis inbox notifikasi member, kemudian mengirim push.
+- `sendBroadcastPush` mengirim ke token member dan bukan target admin.
+
+### 2. Endpoint token yang ada hanya untuk member
+
+`backend/src/member.ts` menyediakan:
+- `POST /api/member/push-token`
+- `DELETE /api/member/push-token`
+
+Kedua endpoint memakai autentikasi member (Bearer member session). Jangan gunakan endpoint ini dari APK Admin.
+
+Migration `0008_member_push_tokens.sql` membuat tabel dengan foreign key `user_id REFERENCES users(id)`. Token admin tidak boleh dimasukkan ke tabel ini karena identitas admin disimpan pada tabel `admins`, bukan `users`.
+
+### 3. Autentikasi admin berbeda
+
+`backend/src/security.ts`:
+- Login admin membuat session audience admin.
+- Middleware admin membaca cookie HttpOnly bernama `np_session`.
+- Middleware memvalidasi sesi dengan `SESSION_SECRET`, lalu memuat admin aktif dan permission dari D1.
+
+Karena itu, native client perlu menangani cookie sesi dengan aman (termasuk expiry/logout). Jangan mengirim kredensial admin atau session secret ke Firebase. Jangan mengubah model autentikasi menjadi token member.
+
+### 4. Event operasional yang terlihat di source
+
+- Keputusan deposit memanggil `notifyMember` untuk memberi tahu pemilik deposit. Ini adalah push ke member, bukan admin.
+- Balasan admin/AI pada tiket support memanggil `notifyMember` untuk memberi tahu member.
+- Belum ditemukan mekanisme push yang mengirim event operasional ke perangkat admin.
+- Verifikasi dan event deposit perlu ditinjau per alur sebelum menetapkan penerima admin agar data sensitif tidak disebarkan ke semua perangkat.
+
+## Rancangan yang disarankan (belum diterapkan)
+
+1. Buat tabel terpisah `admin_push_tokens` dengan foreign key ke `admins(id)`, token unik, platform, dan timestamp.
+2. Tambahkan route admin yang hanya menerima sesi admin valid:
+   - `POST /api/admin/push-token` untuk registrasi/perbarui token perangkat milik admin yang sedang login.
+   - `DELETE /api/admin/push-token` untuk melepas token perangkat saat logout.
+3. Tambahkan helper `sendAdminPush` terpisah dari `sendMemberPush`.
+4. Tetapkan penerima berdasarkan permission/role untuk masing-masing event; hindari mengirim detail KTP, NIK, saldo, atau data transaksi lengkap ke notifikasi lock-screen.
+5. Tambahkan event admin secara bertahap: deposit baru menunggu review, chat baru, permintaan verifikasi, dan peringatan keamanan. Push harus non-fatal agar kegagalan FCM tidak menggagalkan proses bisnis.
+6. Gunakan FCM HTTP v1 credentials yang sudah dikelola sebagai secret Worker. Jangan menaruh service-account private key di APK, repository, atau `google-services.json`.
+7. Tambahkan pengujian untuk otorisasi, token duplikat, token invalid, logout, dan isolasi admin/member.
+
+## Batas keamanan dan persetujuan
+
+- Belum ada perubahan pada Worker, D1, migration, Cloudflare, atau konfigurasi Firebase server.
+- Belum ada endpoint admin token yang dipanggil atau diuji.
+- Implementasi server membutuhkan persetujuan eksplisit karena memerlukan perubahan backend dan skema database.
+- APK Admin tetap menggunakan Firebase client config untuk menerima pesan; konfigurasi client tidak memberikan kewenangan untuk mengirim pesan.
+- Build APK dan workflow Actions tidak dijalankan.
