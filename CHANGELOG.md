@@ -120,3 +120,11 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Aksi persetujuan, penolakan, uji provider, penghapusan, dan perubahan konfigurasi tetap nonaktif karena belum terhubung ke API.
 - Tidak menjalankan build APK; perubahan belum diverifikasi melalui kompilasi atau perangkat.
 - Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau konfigurasi Cloudflare.
+
+
+### Refactor konten modul berdasarkan domain
+- Memecah konten pratinjau modul menjadi file Pengguna/Identitas, Deposit/Transaksi, Chat, Provider/Pengaturan, dan Keamanan/Admin.
+- Menjadikan `ModuleSpecificContent.kt` sebagai dispatcher ringkas.
+- Mempertahankan seluruh teks dan kontrol pratinjau yang ada; belum menambahkan koneksi API atau aksi server.
+- Menambahkan import `Composable` secara eksplisit pada file hasil pemisahan.
+- Tidak menjalankan kompilasi atau build APK.
