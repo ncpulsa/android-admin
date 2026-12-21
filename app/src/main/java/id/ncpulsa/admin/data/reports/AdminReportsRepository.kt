@@ -13,7 +13,7 @@ internal class AdminReportsRepository(context: Context) {
         fun rows(key: String): List<ReportRow> = json.optJSONArray(key)?.let { arr ->
             (0 until arr.length()).mapNotNull { i ->
                 val r = arr.optJSONObject(i) ?: return@mapNotNull null
-                ReportRow(r.optString("status"), r.optInt("count"), r.optLong("amount"), r.optLong("profit"))
+                ReportRow(r.optString("status"), r.optInt("count"), r.optLong("amount", r.optLong("sales")), r.optLong("profit"))
             }
         }.orEmpty()
         val period = json.optJSONObject("period")
