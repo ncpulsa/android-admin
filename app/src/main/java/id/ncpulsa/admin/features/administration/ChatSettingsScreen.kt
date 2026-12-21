@@ -43,6 +43,10 @@ internal fun ChatSettingsScreen(modifier: Modifier = Modifier) {
                 "Model cadangan" to data.fallbackModel.ifBlank { "-" }
             ), "Nilai API key tidak pernah ditampilkan. Pengubahan konfigurasi dan tes koneksi belum diaktifkan di APK.")
             Text("Balasan manual admin tetap tersedia melalui menu Chat. Status ini hanya menunjukkan konfigurasi AI di server.", fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        } ?: if (!loading && error == null) Text("Status belum tersedia.", fontSize = 11.sp)
+        } ?: if (!loading && error == null) {
+            Text("Status belum tersedia.", fontSize = 11.sp)
+        } else {
+            Unit
+        }
     }
 }
