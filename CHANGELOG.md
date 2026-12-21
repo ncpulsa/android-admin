@@ -1,3 +1,15 @@
+## [0.1.0-design] - 2026-12-22 — pemisahan entry point, state, login, dan navigasi
+
+- Menyederhanakan `MainActivity.kt` menjadi entry point Android saja.
+- Memindahkan root composable dan tema ke `appstate/NcPulsaAdminApp.kt`.
+- Memisahkan state pratinjau lokal ke `appstate/AdminAppState.kt`.
+- Memindahkan login pratinjau ke `ui/login/LoginPreviewScreen.kt`.
+- Memisahkan shell navigasi dan menu sheet ke `ui/navigation/AdminShell.kt` serta definisi grup menu ke `navigation/AdminMenuGroups.kt`.
+- Memindahkan token warna bersama ke `ui/theme/DesignColors.kt`.
+- Tidak mengubah fitur atau integrasi server; login masih pratinjau lokal.
+- Pemeriksaan struktur source saja; build APK dan kompilasi belum dijalankan.
+- Admin Panel produksi, APK Member, Worker, D1, dan konfigurasi Cloudflare tidak disentuh.
+
 ## [0.1.0-design] - 2026-12-22 — pemecahan file modul menjadi tanggung jawab kecil
 
 - Menghapus file monolitik `ModuleScreens.kt` setelah memindahkan seluruh fungsi ke file khusus: `ModulePreviewScreen.kt`, `ConfigurationFormPreview.kt`, `ModuleDetailPreviewScreen.kt`, `ModuleSummaryStrip.kt`, `ModuleSpecificContent.kt`, dan `PreviewComponents.kt`.
