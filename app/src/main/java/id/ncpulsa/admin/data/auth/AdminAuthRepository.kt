@@ -1,0 +1,44 @@
+package id.ncpulsa.admin.data.auth
+
+import android.content.Context
+import com.google.firebase.messaging.FirebaseMessaging
+import id.ncpulsa.admin.data.network.AdminApiClient
+import id.ncpulsa.admin.data.network.AdminIdentity
+import id.ncpulsa.admin.notifications.FcmTokenStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.withContext
+
+/** Coordinates admin session lifecycle and best-effort FCM device registration. */
+internal class AdminAuthRepository(context: Context) {
+    private val appContext = context.applicationContext
+    private val sessionStore = AdminSessionStore(appContext)
+    private val api = AdminApiClient(sessionStore)
+
+    suspend fun login(username: String, password: String): AdminIdentity {
+        val identity = withContext(Dispatchers.IO) { api.login(username, password) }
+        registerCurrentDevice()
+        return identity
+    }
+
+    suspend fun restoreSession(): AdminIdentity? {
+        if (sessionStore.read().isNullOrBlank()) return null
+        val identity = runCatching { withContext(Dispatchers.IO) { api.currentAdmin() } }.getOrNull()
+        if (identity != null) registerCurrentDevice()
+        return identity
+    }
+
+    suspend fun logout() {
+        val token = FcmTokenStore.read(appContext)
+        withContext(Dispatchers.IO) { api.logout(token) }
+    }
+
+    suspend fun registerCurrentDevice() {
+        if (sessionStore.read().isNullOrBlank()) return
+        runCatching {
+            val token = FirebaseMessaging.getInstance().token.await()
+            FcmTokenStore.save(appContext, token)
+            withContext(Dispatchers.IO) { api.registerPushToken(token) }
+        }
+    }
+}
