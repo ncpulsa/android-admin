@@ -14,6 +14,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material3.*
@@ -59,6 +60,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
     var loading by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var showContactDetails by remember { mutableStateOf(false) }
 
     fun refreshTickets() {
         scope.launch {
@@ -129,7 +131,9 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             messages = messages,
             draft = draft,
             onDraft = { draft = it },
-            onBack = { selected = null; draft = ""; refreshTickets() },
+            onBack = { selected = null; draft = ""; showContactDetails = false; refreshTickets() },
+            onContactDetails = { showContactDetails = true },
+            onDismissContactDetails = { showContactDetails = false },
             onSend = ::sendMessage,
             loading = loading,
             sending = sending,
@@ -236,11 +240,14 @@ private fun ChatConversation(
     draft: String,
     onDraft: (String) -> Unit,
     onBack: () -> Unit,
+    onContactDetails: () -> Unit,
+    onDismissContactDetails: () -> Unit,
     onSend: () -> Unit,
     loading: Boolean,
     sending: Boolean,
     error: String?,
-    onRefresh: () -> Unit
+    onRefresh: () -> Unit,
+    onDismissContactDetails: () -> Unit
 ) {
     val listState = rememberLazyListState()
     val closed = ticket.status == "resolved" || ticket.status == "closed"
@@ -259,6 +266,9 @@ private fun ChatConversation(
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(ticket.name.ifBlank { ticket.username.ifBlank { "Member NcPulsa" } }, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
                 Text("@${ticket.username} • ${ticket.status}", color = Muted, fontSize = 10.sp)
+            }
+            IconButton(onClick = onContactDetails) {
+                Icon(Icons.Default.Info, contentDescription = "Detail kontak", tint = TealDark)
             }
             IconButton(onClick = onRefresh, enabled = !loading) {
                 Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = TealDark)
@@ -317,6 +327,28 @@ private fun ChatConversation(
             }
         }
     }
+    if (showContactDetails) {
+        AlertDialog(
+            onDismissRequest = onDismissContactDetails,
+            title = { Text("Detail kontak", color = Ink, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    ContactDetailRow("Nama", ticket.name.ifBlank { "Tidak tersedia" })
+                    ContactDetailRow("Username", ticket.username.ifBlank { "Tidak tersedia" })
+                    ContactDetailRow("Nomor HP", ticket.phone.ifBlank { "Tidak tersedia" })
+                    ContactDetailRow("User ID", ticket.userId.ifBlank { "Tidak tersedia" })
+                    ContactDetailRow("ID Percakapan", ticket.id)
+                    ContactDetailRow("Subjek", ticket.subject.ifBlank { "Tidak ada subjek" })
+                    ContactDetailRow("Status", ticket.status)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = onDismissContactDetails) { Text("Tutup", color = TealDark) }
+            },
+            containerColor = Color.White
+        )
+    }
+
 }
 
 @Composable
@@ -358,3 +390,11 @@ private fun formatChatTime(value: String): String = runCatching {
         .withZone(ZoneId.of("Asia/Jakarta")).format(instant)
 }.getOrDefault(value)
 
+
+@Composable
+private fun ContactDetailRow(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, color = Muted, fontSize = 10.sp)
+        Text(value, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+    }
+}
