@@ -238,3 +238,12 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Membatasi tampilan ke data ringkas; NIK lengkap dan nama KTP hasil dekripsi tidak dimasukkan ke model UI.
 - Belum mengaktifkan akses dokumen atau keputusan persetujuan/penolakan.
 - Tidak mengubah backend, database, Google Drive, R2, Admin Panel produksi, atau APK Member.
+
+
+## 2026-12-22 — Wallet dan Komisi read-only
+
+- Menambahkan daftar wallet anggota dengan pencarian server dan pagination.
+- Menambahkan ringkasan dan tampilan riwayat komisi, penukaran, jaringan referral, serta nominal per level.
+- Tidak menambahkan tindakan penyesuaian saldo, perubahan nominal komisi, atau pembayaran/penukaran.
+- Tidak mengubah Worker, D1, Admin Panel produksi, APK Member, atau penyimpanan identitas.
+- Belum menjalankan build APK atau kompilasi Kotlin.
