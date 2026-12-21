@@ -14,8 +14,9 @@ internal class AdminUsersRepository(context: Context) {
 
     suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
 
-    suspend fun permanentlyDeleteMember(userId:String):String = withContext(Dispatchers.IO) {
-        api.permanentlyDeleteMember(userId).optString("message","Akun member berhasil dihapus permanen.")
+    suspend fun permanentlyDeleteMember(userId:String) = withContext(Dispatchers.IO) {
+        api.permanentlyDeleteMember(userId)
+        Unit
     }
 
     suspend fun updateUser(user: AdminUserData, name: String, email: String, phone: String, level: String, status: String) =
