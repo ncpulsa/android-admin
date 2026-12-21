@@ -6,7 +6,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Chat
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.People
@@ -85,7 +84,6 @@ internal fun AdminShell(
                 scope.launch { drawerState.close() }
             },
             onLogoutRequest = { logoutConfirmationOpen = true },
-            compact = compact
         )
     }
 
@@ -202,7 +200,6 @@ private fun AdminDrawerContent(
     activeMenu: String,
     onMenuSelected: (String) -> Unit,
     onLogoutRequest: () -> Unit,
-    compact: Boolean
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp)) {
