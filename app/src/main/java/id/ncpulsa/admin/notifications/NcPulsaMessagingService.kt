@@ -2,6 +2,8 @@ package id.ncpulsa.admin.notifications
 
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Intent
 import android.content.Context
 import android.os.Build
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -41,8 +43,18 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
             @Suppress("DEPRECATION")
             Notification.Builder(this)
         }
+        val openAppIntent = Intent(this, id.ncpulsa.admin.MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
+        val contentIntent = PendingIntent.getActivity(
+            this,
+            notificationIdFor(event),
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         val notification = builder
             .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentIntent(contentIntent)
             .setContentTitle("NcPulsa Admin")
             .setContentText(safeBody)
             .setStyle(Notification.BigTextStyle().bigText(safeBody))
@@ -52,4 +64,6 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
         val notificationId = message.messageId?.hashCode() ?: System.currentTimeMillis().toInt()
         manager.notify(notificationId, notification)
     }
+
+    private fun notificationIdFor(event: String?): Int = event?.hashCode() ?: 0
 }
