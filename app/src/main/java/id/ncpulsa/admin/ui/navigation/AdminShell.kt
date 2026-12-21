@@ -18,6 +18,9 @@ import id.ncpulsa.admin.features.provider.CatalogProviderScreen
 import id.ncpulsa.admin.features.communication.WhatsAppOtpScreen
 import id.ncpulsa.admin.features.communication.WhatsAppCsScreen
 import id.ncpulsa.admin.features.communication.EmailSmtpScreen
+import id.ncpulsa.admin.features.administration.GoogleDriveAdminScreen
+import id.ncpulsa.admin.features.administration.AdminManagementScreen
+import id.ncpulsa.admin.features.administration.AccountDeletionScreen
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -109,6 +112,9 @@ internal fun AdminShell(
             "WhatsApp OTP" -> WhatsAppOtpScreen(modifier = Modifier.padding(padding))
             "WhatsApp CS" -> WhatsAppCsScreen(modifier = Modifier.padding(padding))
             "Email SMTP" -> EmailSmtpScreen(modifier = Modifier.padding(padding))
+            "Google Drive" -> GoogleDriveAdminScreen(modifier = Modifier.padding(padding))
+            "Manajemen Admin" -> AdminManagementScreen(modifier = Modifier.padding(padding))
+            "Permintaan Hapus Akun" -> AccountDeletionScreen(modifier = Modifier.padding(padding))
             else -> ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
     }
