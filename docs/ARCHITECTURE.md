@@ -34,7 +34,7 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengel
 | `DashboardDigiflazzCard.kt` | Kartu saldo Digiflazz dan tombol refresh pratinjau. |
 | `DashboardQuickActions.kt` | Akses cepat ke modul Pengguna, Deposit, dan Chat. |
 | `DashboardActivityCard.kt` | Ringkasan aktivitas terbaru dan navigasi Audit Log. |
-| `data/dashboard/AdminDashboardRepository.kt` | Memuat ringkasan dashboard dan aktivitas admin melalui endpoint terautentikasi. |\n| `data/dashboard/AdminDashboardData.kt` | Model respons dashboard dan aktivitas admin. |\n| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
+| `data/dashboard/AdminDashboardRepository.kt` | Memuat ringkasan dashboard dan aktivitas admin melalui endpoint terautentikasi. |\n| `data/dashboard/AdminDashboardData.kt` | Model respons dashboard dan aktivitas admin. |\n| `data/users/AdminUsersRepository.kt` | Mengambil daftar pengguna secara terpaginasikan dari API admin. |\n| `data/users/AdminUserData.kt` | Model data pengguna untuk tampilan admin. |\n| `features/users/UsersScreen.kt` | Daftar pengguna read-only, pencarian pada halaman aktif, dan navigasi halaman. |\n| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
 | `features/modules/content/ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
 | `features/modules/content/ModuleSpecificContent.kt` | Dispatcher ringan ke konten domain. |
 | `features/modules/content/UserIdentityContent.kt` | Pratinjau Pengguna dan Verifikasi Identitas. |
@@ -117,3 +117,10 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - Tombol muat ulang memanggil endpoint dashboard kembali; data tidak diperbarui otomatis.
 - Kartu saldo Digiflazz tetap ditampilkan, tetapi tombol refresh dinonaktifkan sampai endpoint saldo provider diaudit dan diintegrasikan.
 - Modul selain dashboard masih berupa pratinjau dan belum boleh dianggap terhubung ke API.
+
+
+## Integrasi daftar pengguna
+- Menu Pengguna memakai `GET /api/users?limit=50&offset=...` dengan sesi admin dan permission `users.manage`.
+- Repository memetakan hanya kolom yang diperlukan layar: identitas akun dasar, level, status, saldo, dan penanda akun demo.
+- Pencarian dilakukan lokal pada halaman yang sudah dimuat karena endpoint daftar pengguna saat ini tidak menyediakan parameter pencarian maupun total hasil.
+- Navigasi halaman menggunakan `limit` dan `offset` dari respons API; layar ini read-only dan tidak menjalankan perubahan akun/saldo.
