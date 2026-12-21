@@ -92,3 +92,16 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - Endpoint push token saat ini hanya tersedia untuk member dan tabelnya berelasi ke `users`; jangan digunakan oleh APK Admin.
 - Admin menggunakan cookie sesi HttpOnly `np_session`; native client harus mempertahankan isolasi audience admin/member.
 - Implementasi server memerlukan tabel token admin, route dengan autentikasi admin, helper pengiriman terpisah, dan persetujuan eksplisit sebelum perubahan backend/D1.
+
+
+## Integrasi sesi Admin dan token FCM
+
+- Login native menggunakan `POST /api/auth/login` dengan username/email dan password admin.
+- Cookie `np_session` dari respons disimpan terenkripsi dengan AES-GCM dan Android Keystore; cookie tidak ditulis ke log atau penyimpanan teks biasa.
+- Pemulihan sesi memakai `GET /api/auth/me`. Logout melepas token perangkat dari `DELETE /api/admin/push-token`, memanggil endpoint logout, lalu menghapus sesi lokal.
+- Setelah login/pemulihan sesi, APK mengambil FCM registration token dan mendaftarkannya ke `POST /api/admin/push-token`. Refresh token dari Firebase juga memicu registrasi ulang bila sesi admin aktif.
+- Kegagalan registrasi push tidak menggagalkan login. API client memakai endpoint Worker yang sudah ada; tidak membuat endpoint member baru.
+- Header `Origin` dikirim sebagai domain Admin Panel resmi agar memenuhi pemeriksaan origin Worker.
+- Channel Android dirutekan berdasarkan field `event` yang dikirim Worker: `deposit_pending`, `support_new_ticket`, `support_new_message`, `identity_verification_pending`, dan `admin_login_rate_limited`.
+- Implementasi APK sudah ditulis di branch source, tetapi belum diuji kompilasi/perangkat. Backend branch notifikasi belum merge/deploy sehingga registrasi token belum aktif pada Worker produksi.
+- Jangan menganggap push sudah aktif sampai backend branch direview, migration diterapkan, Worker dideploy, dan alur login/token diuji pada environment yang disetujui.
