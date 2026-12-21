@@ -11,6 +11,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -29,6 +31,9 @@ internal fun ReportsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminReportsRepository(context) }
     val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboardManager.current
+    var exportLoading by remember { mutableStateOf(false) }
+    var message by remember { mutableStateOf<String?>(null) }
     var data by remember { mutableStateOf<AdminReportData?>(null) }
     var from by remember { mutableStateOf("1970-01-01") }
     var to by remember { mutableStateOf("9999-12-31") }
@@ -60,6 +65,21 @@ internal fun ReportsScreen(modifier: Modifier = Modifier) {
             OutlinedTextField(to, { to = it }, Modifier.weight(1f), label = { Text("Sampai") }, singleLine = true, placeholder = { Text("YYYY-MM-DD") })
         }
         Button(onClick = ::load, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text("Tampilkan Laporan") }
+        OutlinedButton(onClick = {
+            if (!from.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) || !to.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) || from > to) {
+                error = "Tanggal ekspor tidak valid."
+            } else scope.launch {
+                exportLoading = true; error = null
+                runCatching { repo.exportCsv(from, to) }.onSuccess {
+                    clipboard.setText(AnnotatedString(it))
+                    message = "CSV transaksi berhasil disalin. Tempelkan ke aplikasi spreadsheet."
+                }.onFailure { error = it.message ?: "Ekspor CSV gagal." }
+                exportLoading = false
+            }
+        }, enabled = !exportLoading, modifier = Modifier.fillMaxWidth()) {
+            Text(if (exportLoading) "Menyiapkan CSV..." else "Salin Ekspor CSV Transaksi")
+        }
+        message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(bottom = 12.dp)) {
             val d = data
