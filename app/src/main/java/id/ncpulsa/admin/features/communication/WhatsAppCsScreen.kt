@@ -61,7 +61,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
                 OutlinedTextField(gatewaySecret, { gatewaySecret = it }, modifier = Modifier.fillMaxWidth(),
                     label = { Text("Secret Gateway baru (minimal 32 karakter)") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                Button(enabled = !saving && gatewayUrl.startsWith("https://") && (gatewaySecret.isBlank() || gatewaySecret.length >= 32),
+                Button(enabled = !saving && gatewayUrl.matches(Regex("^https://[^/]+/?$")) && ((data.configured && gatewaySecret.isBlank()) || gatewaySecret.length in 32..512),
                     onClick = {
                         scope.launch {
                             saving = true; error = null
