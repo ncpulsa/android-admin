@@ -142,7 +142,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
 
     fun resolveSelectedTicket() {
         val ticket = selected ?: return
-        if (ticket.status in listOf("resolved", "closed") || chatActionLoading) return
+        if (ticket.status != "processing" || chatActionLoading) return
         scope.launch {
             chatActionLoading = true
             runCatching { repository.resolveTicket(ticket.id) }
@@ -402,7 +402,7 @@ private fun ChatConversation(
                         Text(if (actionLoading) "Memproses..." else "Tandai Diproses", color = TealDark)
                     }
                 }
-                if (ticket.status == "processing" || ticket.status == "new") {
+                if (ticket.status == "processing") {
                     TextButton(onClick = onResolve, enabled = !actionLoading) {
                         Text("Tandai Selesai", color = TealDark)
                     }
