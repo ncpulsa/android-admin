@@ -31,3 +31,11 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Menegaskan bahwa navigasi pratinjau boleh berfungsi lokal, tetapi tidak boleh ada notifikasi sukses palsu, data operasional rekaan, atau aksi tulis yang tampak aktif tanpa API.
 - Integrasi harus dimulai dengan audit API read-only dan integrasi baca; aksi tulis menunggu persetujuan eksplisit.
 - Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, maupun konfigurasi Cloudflare. Tidak menjalankan build APK.
+## [0.1.0-design] - 2026-12-22 — layar pratinjau per modul
+
+- Memperbarui `MainActivity.kt` agar layar modul memiliki konten pratinjau khusus, bukan satu kartu kosong generik.
+- Menambahkan rancangan informasi dan ringkasan untuk Pengguna, Verifikasi Identitas, Komisi, Chat, Deposit, Transaksi, katalog, provider, pengaturan komunikasi, rekening/wallet, laporan, audit, admin, promo, dan permintaan hapus akun.
+- Menambahkan pratinjau bubble chat anggota/admin/AI dengan pembedaan visual; rincian status chat dan deposit expired; masking data sensitif; serta penjelasan penggunaan Google Drive untuk dokumen identitas.
+- Aksi persetujuan, penolakan, uji provider, penghapusan, dan perubahan konfigurasi tetap nonaktif karena belum terhubung ke API.
+- Tidak menjalankan build APK; perubahan belum diverifikasi melalui kompilasi atau perangkat.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau konfigurasi Cloudflare.
