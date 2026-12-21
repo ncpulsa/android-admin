@@ -109,9 +109,9 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, enabled = !loading && offset > 0) { Text("Sebelumnya") }
-            Text("Halaman ${offset / (page?.limit ?: 50) + 1}", fontSize = 10.sp, color = Muted)
+            Text("Halaman ${offset / (page?.limit ?: 10) + 1}", fontSize = 10.sp, color = Muted)
             Button(
-                onClick = { load(offset + (page?.limit ?: 50), status) },
+                onClick = { load(offset + (page?.limit ?: 10), status) },
                 enabled = !loading && page != null && offset + page!!.items.size < page!!.total
             ) { Text("Berikutnya") }
         }
