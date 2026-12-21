@@ -330,7 +330,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     fun updateWhatsAppGatewayConfig(url:String,secret:String):JSONObject {
-        require(url.startsWith("https://") && url.length <= 2048 && (secret.isBlank() || secret.length in 32..512))
+        require(url.matches(Regex("^https://[^/]+/?$")) && url.length <= 2048 && (secret.isBlank() || secret.length in 32..512))
         val body=JSONObject().put("gateway_url",url.trim())
         if(secret.isNotBlank()) body.put("gateway_secret",secret)
         val response=execute("/api/whatsapp/config","PUT",body.toString(),true)
