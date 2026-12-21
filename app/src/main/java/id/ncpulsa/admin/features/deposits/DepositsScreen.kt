@@ -1,5 +1,8 @@
 package id.ncpulsa.admin.features.deposits
 
+import androidx.compose.foundation.Image
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -47,6 +50,10 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
     var selectedDecision by remember { mutableStateOf("") }
     var decisionNote by remember { mutableStateOf("") }
     var decisionLoading by remember { mutableStateOf(false) }
+    var proofDeposit by remember { mutableStateOf<AdminDepositData?>(null) }
+    var proofPreview by remember { mutableStateOf<id.ncpulsa.admin.data.deposits.DepositProofPreview?>(null) }
+    var proofLoading by remember { mutableStateOf(false) }
+    var proofError by remember { mutableStateOf<String?>(null) }
 
     val load: (Int, String) -> Unit = { targetOffset, targetStatus ->
         scope.launch {
@@ -138,7 +145,23 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                 Text(if (page!!.items.isEmpty()) "Belum ada deposit pada filter ini." else "Tidak ada hasil pada halaman ini.",
                     color = Muted, modifier = Modifier.padding(vertical = 18.dp))
             }
-            items(visible, key = { it.id }) { item -> DepositCard(item) { decision -> selectedDeposit = item; selectedDecision = decision; decisionNote = "" } }
+            items(visible, key = { it.id }) { item ->
+                DepositCard(item,
+                    onDecision = { decision -> selectedDeposit = item; selectedDecision = decision; decisionNote = "" },
+                    onViewProof = {
+                        proofDeposit = item
+                        proofPreview = null
+                        proofError = null
+                        proofLoading = true
+                        scope.launch {
+                            runCatching { repository.loadProof(item.id) }
+                                .onSuccess { proofPreview = it }
+                                .onFailure { proofError = it.message ?: "Bukti tidak dapat dibuka." }
+                            proofLoading = false
+                        }
+                    }
+                )
+            }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load((offset - (page?.limit ?: 50)).coerceAtLeast(0), status) },
@@ -146,6 +169,26 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             Text("Halaman " + (offset / (page?.limit ?: 50) + 1), fontSize = 10.sp, color = Muted)
             Button(onClick = { load(offset + (page?.limit ?: 50), status) },
                 enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 50)) { Text("Berikutnya") }
+        }
+        if (proofDeposit != null) {
+            AlertDialog(
+                onDismissRequest = { if (!proofLoading) proofDeposit = null },
+                title = { Text("Bukti transfer • " + proofDeposit!!.username) },
+                text = {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        if (proofLoading) CircularProgressIndicator(color = Teal)
+                        else if (proofError != null) Text(proofError!!, color = MaterialTheme.colorScheme.error)
+                        else proofPreview?.let { preview ->
+                            Text(if (preview.mimeType == "application/pdf") "Pratinjau halaman pertama PDF" else "Pratinjau bukti transfer",
+                                color = Muted, fontSize = 10.sp)
+                            Image(bitmap = preview.bitmap.asImageBitmap(), contentDescription = "Bukti transfer deposit",
+                                modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp), contentScale = ContentScale.Fit)
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { proofDeposit = null }) { Text("Tutup") } }
+            )
         }
         if (selectedDeposit != null) {
             val deposit = selectedDeposit!!
@@ -195,7 +238,7 @@ private fun SummaryTile(label: String, value: Int, modifier: Modifier = Modifier
 }
 
 @Composable
-private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
+private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit, onViewProof: () -> Unit) {
     val statusColor = when (item.status.lowercase()) {
         "approved" -> TealDark
         "rejected" -> MaterialTheme.colorScheme.error
@@ -219,8 +262,15 @@ private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
             Text("Nomor deposit: " + item.id, color = Muted, fontSize = 9.sp)
             Text("Dibuat " + formatWib(item.createdAt), color = Muted, fontSize = 10.sp)
             if (item.expiresAt.isNotBlank()) Text("Kedaluwarsa: " + formatWib(item.expiresAt), color = Muted, fontSize = 10.sp)
-            Text(if (item.hasProof) "Bukti transfer tersedia" else "Belum ada bukti transfer",
-                color = if (item.hasProof) TealDark else Muted, fontSize = 10.sp)
+            if (item.hasProof) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text("Bukti transfer tersedia", color = TealDark, fontSize = 10.sp)
+                    TextButton(onClick = onViewProof, contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)) {
+                        Text("Lihat bukti", fontSize = 11.sp, color = TealDark)
+                    }
+                }
+            } else Text("Belum ada bukti transfer", color = Muted, fontSize = 10.sp)
             if (item.adminNote.isNotBlank()) Text("Catatan: " + item.adminNote, color = Muted, fontSize = 10.sp)
             if (item.status.equals("pending", ignoreCase = true)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
