@@ -6,9 +6,6 @@ internal data class WhatsAppOtpProvider(
     val authHeader: String = "Authorization", val authPrefix: String = "", val contentType: String = "application/json",
     val bodyTemplate: String = "", val queryTemplate: String = ""
 )
-internal data class WhatsAppGatewayStatus(
-    val configured: Boolean, val gatewayUrl: String, val secretSaved: Boolean
-)
 internal data class CustomerServiceStatus(val number: String)
 internal data class EmailBridgeStatus(
     val configured: Boolean, val bridgeUrl: String, val smtpUser: String,
