@@ -4,12 +4,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
-/**
- * UI-only state for the design preview.
- * This is intentionally not persisted and is not connected to the NcPulsa API.
- */
+/** Holds local navigation state only; authenticated data belongs in feature repositories. */
 internal class AdminAppState {
-    var isPreviewEntered by mutableStateOf(false)
     var activeMenu by mutableStateOf("Ringkasan")
     var isMenuSheetOpen by mutableStateOf(false)
 
@@ -18,8 +14,7 @@ internal class AdminAppState {
         isMenuSheetOpen = false
     }
 
-    fun exitPreview() {
-        isPreviewEntered = false
+    fun resetAfterLogout() {
         activeMenu = "Ringkasan"
         isMenuSheetOpen = false
     }
