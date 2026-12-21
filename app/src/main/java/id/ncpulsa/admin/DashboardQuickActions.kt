@@ -3,6 +3,10 @@ package id.ncpulsa.admin
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Chat
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Savings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -22,9 +26,9 @@ fun DashboardQuickActions(onNavigate: (String) -> Unit) {
         Text("Akses Cepat", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
         Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            DashboardQuickAction("Pengguna", androidx.compose.material.icons.Icons.Default.People, { onNavigate("Pengguna") }, Modifier.weight(1f))
-            DashboardQuickAction("Deposit", androidx.compose.material.icons.Icons.Default.Savings, { onNavigate("Deposit") }, Modifier.weight(1f))
-            DashboardQuickAction("Chat", androidx.compose.material.icons.Icons.Default.Chat, { onNavigate("Chat") }, Modifier.weight(1f))
+            DashboardQuickAction("Pengguna", Icons.Default.People, { onNavigate("Pengguna") }, Modifier.weight(1f))
+            DashboardQuickAction("Deposit", Icons.Default.Savings, { onNavigate("Deposit") }, Modifier.weight(1f))
+            DashboardQuickAction("Chat", Icons.Default.Chat, { onNavigate("Chat") }, Modifier.weight(1f))
         }
     }
 }
