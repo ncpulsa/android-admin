@@ -85,7 +85,7 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
                             OutlinedTextField(apiKey, { if (it.length <= 256) apiKey = it }, modifier = Modifier.fillMaxWidth(),
                                 label = { Text("API Key baru (kosong = tidak berubah)") },
                                 visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                            Button(enabled = !saving && username.length in 3..100 && (apiKey.isBlank() || apiKey.length >= 8),
+                            Button(enabled = !saving && username.matches(Regex("[A-Za-z0-9_.-]{3,100}")) && (apiKey.isBlank() || apiKey.length >= 8),
                                 onClick = {
                                     scope.launch {
                                         saving = true; error = null
