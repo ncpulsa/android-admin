@@ -62,7 +62,7 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                 modifier = Modifier.fillMaxWidth(), label = { Text("Client Secret baru (kosong = tetap)") },
                 visualTransformation = PasswordVisualTransformation(), singleLine = true)
             Button(enabled = !saving && clientId.contains(".apps.googleusercontent.com") &&
-                (clientSecret.isBlank() || clientSecret.length >= 10),
+                ((data.secretSaved && clientId == data.clientId && clientSecret.isBlank()) || clientSecret.length in 10..512),
                 onClick = {
                     scope.launch {
                         saving = true; error = null
