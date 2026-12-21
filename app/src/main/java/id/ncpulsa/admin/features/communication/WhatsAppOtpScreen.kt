@@ -150,7 +150,7 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
         confirmButton = {
             val priorityValue = priority.toIntOrNull()
             Button(enabled = !saving && name.isNotBlank() && priorityValue != null && priorityValue in 1..999 &&
-                (selected != null || token.isNotBlank()) &&
+                (if (selected == null) token.isNotBlank() else token.isBlank() || token.length >= 10) &&
                 (providerType == "fonnte" || (endpoint.startsWith("https://") && method in setOf("GET", "POST"))),
                 onClick = {
                     scope.launch {
