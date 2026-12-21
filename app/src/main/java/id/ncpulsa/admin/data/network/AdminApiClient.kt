@@ -51,6 +51,17 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         }
     }
 
+    fun transactions(limit: Int, offset: Int, status: String = ""): JSONObject {
+        require(limit in 1..100 && offset >= 0)
+        require(status.isBlank() || status in setOf("pending", "success", "failed"))
+        val query = buildString {
+            append("/api/transactions?limit=$limit&offset=$offset")
+            if (status.isNotBlank()) append("&status=$status")
+        }
+        val response = execute(query, "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun registerPushToken(token: String) {
         require(token.length in 100..4096 && !token.any { it.isWhitespace() })
         execute("/api/admin/push-token", "POST",
