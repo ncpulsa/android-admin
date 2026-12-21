@@ -25,8 +25,10 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
                 ?.substringBefore(';')?.substringAfter("np_session=")
                 ?.takeIf { it.length in 40..4096 && it.matches(Regex("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+")) }
                 ?: throw IOException("Server tidak mengirim sesi admin yang valid.")
-            sessionStore.save(cookie)
+            // Validate the login response before persisting the session cookie.
+            // A malformed/partial response must not leave an unusable local session.
             parseAdmin(result.body?.string().orEmpty())
+            sessionStore.save(cookie)
         }
         return currentAdmin()
     }
