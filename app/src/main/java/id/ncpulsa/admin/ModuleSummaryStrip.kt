@@ -9,7 +9,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-private fun ModuleSummaryStrip(title: String) {
+internal fun ModuleSummaryStrip(title: String) {
     val metrics = when (title) {
         "Pengguna" -> listOf("Total anggota" to "—", "Aktif" to "—", "Nonaktif" to "—")
         "Verifikasi Identitas" -> listOf("Menunggu" to "—", "Disetujui" to "—", "Ditolak" to "—")
