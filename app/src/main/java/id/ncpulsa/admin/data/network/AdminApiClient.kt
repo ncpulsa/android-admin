@@ -62,6 +62,28 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun bankAccounts(): JSONObject {
+        val response = execute("/api/bank-accounts", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun promotionHistory(): JSONObject {
+        val response = execute("/api/promotions", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun liveTestOptions(): JSONObject {
+        val response = execute("/api/admin/test-transactions/options", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun previewLiveTest(memberId: String, productCode: String): JSONObject {
+        require(memberId.isNotBlank() && productCode.isNotBlank())
+        val response = execute("/api/admin/test-transactions/preview", "POST",
+            JSONObject().put("member_id", memberId).put("product_code", productCode).toString(), true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun googleDriveConfig(): JSONObject {
         val response = execute("/api/drive/config", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
