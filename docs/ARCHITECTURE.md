@@ -34,7 +34,10 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengel
 | `DashboardDigiflazzCard.kt` | Kartu saldo Digiflazz dan tombol refresh pratinjau. |
 | `DashboardQuickActions.kt` | Akses cepat ke modul Pengguna, Deposit, dan Chat. |
 | `DashboardActivityCard.kt` | Ringkasan aktivitas terbaru dan navigasi Audit Log. |
-| `data/dashboard/AdminDashboardRepository.kt` | Memuat ringkasan dashboard dan aktivitas admin melalui endpoint terautentikasi. |\n| `data/dashboard/AdminDashboardData.kt` | Model respons dashboard dan aktivitas admin. |\n| `data/users/AdminUsersRepository.kt` | Mengambil daftar pengguna secara terpaginasikan dari API admin. |\n| `data/users/AdminUserData.kt` | Model data pengguna untuk tampilan admin. |\n| `features/users/UsersScreen.kt` | Daftar pengguna read-only, pencarian pada halaman aktif, dan navigasi halaman. |\n| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
+| `data/dashboard/AdminDashboardRepository.kt` | Memuat ringkasan dashboard dan aktivitas admin melalui endpoint terautentikasi. |\n| `data/dashboard/AdminDashboardData.kt` | Model respons dashboard dan aktivitas admin. |\n| `data/users/AdminUsersRepository.kt` | Mengambil daftar pengguna secara terpaginasikan dari API admin. |\n| `data/users/AdminUserData.kt` | Model data pengguna untuk tampilan admin. |
+| `data/transactions/AdminTransactionsRepository.kt` | Mengambil transaksi read-only dengan filter status dan paginasi server. |
+| `data/transactions/AdminTransactionData.kt` | Model data transaksi dan metadata halaman. |
+| `features/transactions/TransactionsScreen.kt` | Daftar transaksi, filter status, pencarian halaman aktif, dan paginasi; tanpa tindakan perubahan. |\n| `features/users/UsersScreen.kt` | Daftar pengguna read-only, pencarian pada halaman aktif, dan navigasi halaman. |\n| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
 | `features/modules/content/ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
 | `features/modules/content/ModuleSpecificContent.kt` | Dispatcher ringan ke konten domain. |
 | `features/modules/content/UserIdentityContent.kt` | Pratinjau Pengguna dan Verifikasi Identitas. |
@@ -118,6 +121,15 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - Kartu saldo Digiflazz tetap ditampilkan, tetapi tombol refresh dinonaktifkan sampai endpoint saldo provider diaudit dan diintegrasikan.
 - Modul selain dashboard masih berupa pratinjau dan belum boleh dianggap terhubung ke API.
 
+
+## Integrasi daftar transaksi
+
+- Menu Transaksi menggunakan `GET /api/transactions?limit=50&offset=...` dengan sesi Admin dan permission `transactions.manage`.
+- Endpoint yang diaudit menjalankan SELECT untuk daftar dan total transaksi; filter status yang didukung adalah pending, success, dan failed.
+- Layar menampilkan pengguna, produk, tujuan, nominal jual, profit, status, serial number, pesan provider, dan waktu WIB.
+- Pencarian lokal hanya berlaku pada halaman aktif. Paginasi mengikuti total hasil server.
+- Integrasi ini read-only: tidak memanggil endpoint recheck atau decision, tidak mengubah status, dan tidak mengirim permintaan ke provider.
+- Tidak ada pemanggilan API produksi saat audit atau implementasi.
 
 ## Integrasi daftar pengguna
 - Menu Pengguna memakai `GET /api/users?limit=50&offset=...` dengan sesi admin dan permission `users.manage`.
