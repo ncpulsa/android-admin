@@ -101,6 +101,21 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun supportAiSettings(): JSONObject {
+        val response = execute("/api/support/ai-settings", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun identitySecurityStatus(): JSONObject {
+        val response = execute("/api/identity-security/status", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun demoAccountStatus(): JSONObject {
+        val response = execute("/api/users/demo-account", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun accountDeletionRequests(status: String = "all"): JSONObject {
         require(status in setOf("all", "requested", "approved", "rejected", "completed"))
         val response = execute("/api/account-deletion-requests/?status=$status", "GET", authenticated = true)
