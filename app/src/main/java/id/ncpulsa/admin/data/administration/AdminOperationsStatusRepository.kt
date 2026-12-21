@@ -64,6 +64,12 @@ internal class AdminOperationsStatusRepository(context: Context) {
         )
     }
 
+    suspend fun createOrResetDemoAccount(password:String):String = withContext(Dispatchers.IO) {
+        api.createOrResetDemoAccount(password).optString("message","Akun demo berhasil disimpan.")
+    }
+
+    suspend fun currentAdminRole():String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
     suspend fun demoAccountStatus(): DemoAccountStatus = withContext(Dispatchers.IO) {
         val json = api.demoAccountStatus()
         DemoAccountStatus(
