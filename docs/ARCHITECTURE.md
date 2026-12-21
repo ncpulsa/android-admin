@@ -77,3 +77,11 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - `POST_NOTIFICATIONS` is declared; a user-facing runtime permission flow is still required for Android 13+.
 - FCM token upload is not implemented. API registration and server-side FCM sending require a separate read-only API audit and explicit approval.
 - Never commit Firebase service-account private keys to this repository.
+
+
+## Pengaturan notifikasi aplikasi
+- Ikon notifikasi pada top bar membuka dialog pengaturan.
+- Dialog meminta izin runtime `POST_NOTIFICATIONS` pada Android 13+.
+- Dialog menyediakan pintasan ke halaman pengaturan notifikasi aplikasi Android agar pengguna dapat mengatur kanal dan prioritas.
+- Kanal dibuat saat aplikasi mulai dan saat pengaturan dibuka.
+- Notifikasi operasional tetap membutuhkan pesan FCM dari server; dialog ini tidak membuat data deposit, transaksi, atau chat sendiri.
