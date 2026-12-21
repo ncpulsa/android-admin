@@ -14,7 +14,7 @@ Dokumen ini menjadi aturan struktur kode agar pengembangan berikutnya mudah dira
 
 ## Peta source saat ini
 
-Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori dipakai untuk mengelompokkan tanggung jawab (`appstate/`, `navigation/`, `ui/login/`, `ui/navigation/`, dan `ui/theme/`).
+Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengelompokkan tanggung jawab agar source tidak menumpuk.
 
 | File | Tanggung jawab |
 | --- | --- |
@@ -26,17 +26,17 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori dipaka
 | `ui/navigation/AdminShell.kt` | Scaffold, top bar, bottom navigation, dan menu sheet. |
 | `navigation/AdminMenuGroups.kt` | Definisi grup dan item menu navigasi. |
 | `DashboardScreen.kt` | Orkestrasi susunan komponen dashboard. |\n| `DashboardHeader.kt` | Header sambutan administrator. |\n| `DashboardSummaryCards.kt` | Kartu ringkasan pengguna, transaksi, deposit, dan keuntungan. |\n| `DashboardDigiflazzCard.kt` | Kartu saldo Digiflazz dan tombol refresh pratinjau. |\n| `DashboardQuickActions.kt` | Akses cepat ke modul Pengguna, Deposit, dan Chat. |\n| `DashboardActivityCard.kt` | Ringkasan aktivitas terbaru dan navigasi Audit Log. |
-| `ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
-| `ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
-| `ModuleSpecificContent.kt` | Konten pratinjau khusus berdasarkan jenis modul. |
-| `ModuleDetailPreviewScreen.kt` | Tampilan detail contoh dengan nilai placeholder. |
-| `ConfigurationFormPreview.kt` | Formulir konfigurasi lokal yang tidak menyimpan atau mengirim data. |
-| `PreviewComponents.kt` | Komponen presentasi bersama: section, record, hint, bubble chat, dan notice. |
+| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
+| `features/modules/content/ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
+| `features/modules/content/ModuleSpecificContent.kt` | Konten pratinjau khusus berdasarkan jenis modul. |
+| `features/modules/detail/ModuleDetailPreviewScreen.kt` | Tampilan detail contoh dengan nilai placeholder. |
+| `features/configuration/ConfigurationFormPreview.kt` | Formulir konfigurasi lokal yang tidak menyimpan atau mengirim data. |
+| `ui/components/PreviewComponents.kt` | Komponen presentasi bersama: section, record, hint, bubble chat, dan notice. |
 
 ## Aturan pemisahan berikutnya
 
-1. Komponen UI umum dipindahkan ke `ui/components/` saat dipakai lintas fitur; komponen preview lintas layar saat ini dikumpulkan di `PreviewComponents.kt`.
-2. Setiap domain besar dapat dipisah menjadi file/feature tersendiri: `users`, `deposits`, `transactions`, `chat`, `providers`, `settings`, dan `security`.
+1. Komponen UI umum lintas fitur ditempatkan di `ui/components/`; komponen preview lintas layar berada di `ui/components/PreviewComponents.kt`.
+2. Domain modul dikelompokkan di `features/`; layar, konten, detail, dan konfigurasi dipisah berdasarkan tanggung jawab. Domain spesifik (`users`, `deposits`, `transactions`, `chat`, `providers`, `settings`, `security`) dapat dipecah lebih lanjut saat implementasi tiap fitur dimulai.
 3. Model data tidak dicampur dengan composable layar.
 4. Akses API nantinya ditempatkan pada lapisan `data/` (service, DTO, repository); composable tidak memanggil endpoint langsung.
 5. State layar dikelola melalui ViewModel setelah integrasi nyata dimulai; jangan menambahkan dependency atau arsitektur setengah jadi hanya untuk preview.
