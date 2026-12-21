@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.administration
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -22,7 +24,7 @@ import kotlinx.coroutines.launch
  val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
  Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
   AdministrationHeader("Permintaan Hapus Akun","Tinjauan permintaan member • hanya baca",loading,::load)
-  Row(horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value},label={Text(label,fontSize=10.sp)})}}
+  Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value},label={Text(label,fontSize=10.sp)})}}
   error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
   LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
    item{AdministrationCard("Ringkasan hasil",listOf("Jumlah permintaan" to rows.size.toString(),"Menunggu" to rows.count{it.status=="requested"}.toString(),"Disetujui" to rows.count{it.status=="approved"}.toString(),"Selesai" to rows.count{it.status=="completed"}.toString()),"Keputusan dan penyelesaian penghapusan belum dapat dilakukan dari APK.")}
