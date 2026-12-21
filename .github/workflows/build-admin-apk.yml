@@ -27,13 +27,31 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Read app version
+        id: app-version
+        shell: bash
+        run: |
+          VERSION_NAME=$(sed -n 's/.*versionName = "\([^"]*\)".*/\1/p' app/build.gradle.kts | head -n 1)
+          VERSION_CODE=$(sed -n 's/.*versionCode = \([0-9][0-9]*\).*/\1/p' app/build.gradle.kts | head -n 1)
+          test -n "$VERSION_NAME"
+          test -n "$VERSION_CODE"
+          echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Building NcPulsa Admin $VERSION_NAME (code $VERSION_CODE)"
+
       - name: Build debug APK
         run: gradle assembleDebug
+
+      - name: Rename APK with version
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/NcPulsa-Admin-v${{ steps.app-version.outputs.name }}-code${{ steps.app-version.outputs.code }}-debug.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ncpulsa-admin-debug
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: NcPulsa-Admin-v${{ steps.app-version.outputs.name }}-code${{ steps.app-version.outputs.code }}-debug
+          path: dist/*.apk
           if-no-files-found: error
           retention-days: 7
