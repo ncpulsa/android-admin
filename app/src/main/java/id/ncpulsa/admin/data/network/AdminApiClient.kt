@@ -36,6 +36,13 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         }
     }
 
+    fun dashboard(): JSONObject {
+        val response = execute("/api/dashboard", "GET", authenticated = true)
+        return response.use { result ->
+            JSONObject(result.body?.string().orEmpty())
+        }
+    }
+
     fun registerPushToken(token: String) {
         require(token.length in 100..4096 && !token.any { it.isWhitespace() })
         execute("/api/admin/push-token", "POST",
