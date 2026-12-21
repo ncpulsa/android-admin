@@ -37,7 +37,10 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengel
 | `data/dashboard/AdminDashboardRepository.kt` | Memuat ringkasan dashboard dan aktivitas admin melalui endpoint terautentikasi. |\n| `data/dashboard/AdminDashboardData.kt` | Model respons dashboard dan aktivitas admin. |\n| `data/users/AdminUsersRepository.kt` | Mengambil daftar pengguna secara terpaginasikan dari API admin. |\n| `data/users/AdminUserData.kt` | Model data pengguna untuk tampilan admin. |
 | `data/transactions/AdminTransactionsRepository.kt` | Mengambil transaksi read-only dengan filter status dan paginasi server. |
 | `data/transactions/AdminTransactionData.kt` | Model data transaksi dan metadata halaman. |
-| `features/transactions/TransactionsScreen.kt` | Daftar transaksi, filter status, pencarian halaman aktif, dan paginasi; tanpa tindakan perubahan. |\n| `features/users/UsersScreen.kt` | Daftar pengguna read-only, pencarian pada halaman aktif, dan navigasi halaman. |\n| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
+| `features/transactions/TransactionsScreen.kt` | Daftar transaksi, filter status, pencarian halaman aktif, dan paginasi; tanpa tindakan perubahan. |
+| `data/chat/AdminChatRepository.kt` | Membaca inbox/riwayat chat dan mengirim balasan melalui endpoint yang sudah ada setelah admin menekan Kirim. |
+| `data/chat/AdminChatData.kt` | Model percakapan dan pesan Live Chat. |
+| `features/chat/ChatScreen.kt` | Inbox dan ruang percakapan bergaya WhatsApp Messenger dengan bubble, filter, pencarian, dan composer. |\n| `features/users/UsersScreen.kt` | Daftar pengguna read-only, pencarian pada halaman aktif, dan navigasi halaman. |\n| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
 | `features/modules/content/ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
 | `features/modules/content/ModuleSpecificContent.kt` | Dispatcher ringan ke konten domain. |
 | `features/modules/content/UserIdentityContent.kt` | Pratinjau Pengguna dan Verifikasi Identitas. |
@@ -121,6 +124,15 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - Kartu saldo Digiflazz tetap ditampilkan, tetapi tombol refresh dinonaktifkan sampai endpoint saldo provider diaudit dan diintegrasikan.
 - Modul selain dashboard masih berupa pratinjau dan belum boleh dianggap terhubung ke API.
 
+
+## Integrasi Live Chat bergaya Messenger
+
+- Menu Chat memakai layar native Jetpack Compose dengan inbox percakapan dan tampilan detail dua tahap.
+- Inbox menampilkan avatar inisial, nama member, cuplikan pesan terakhir, waktu WIB, status percakapan, pencarian, dan filter Baru/Diproses/Selesai/Ditutup.
+- Riwayat pesan menggunakan gelembung masuk/keluar yang dibedakan warna dan posisi; composer berada di bagian bawah seperti aplikasi messenger.
+- Daftar dan riwayat membaca `GET /api/support/tickets` serta `GET /api/support/tickets/:id/messages`; keduanya diaudit sebagai SELECT.
+- Tombol kirim memanggil endpoint reply yang sudah tersedia. Server menolak balasan pada percakapan resolved/closed, lalu mengubah status percakapan aktif menjadi processing dan mengirim notifikasi kepada member.
+- Tidak mengubah endpoint/backend atau database. Tidak ada pesan yang dikirim selama implementasi dan audit.
 
 ## Integrasi daftar transaksi
 
