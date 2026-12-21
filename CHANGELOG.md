@@ -21,6 +21,14 @@ Semua waktu menggunakan WIB (Asia/Jakarta). Versi dan status harus sesuai hasil 
 - Pengujian kompilasi/perangkat belum dilakukan; build APK tetap tidak dijalankan.
 - Admin Panel produksi, APK Member, Worker, D1, dan konfigurasi Cloudflare tidak diubah.
 
+## [0.1.0-design] - 2026-12-22 — halaman detail pratinjau lokal
+
+- Menambahkan tombol “Lihat contoh detail” pada modul Pengguna, Verifikasi Identitas, Chat, Transaksi, Deposit, Produk, Kategori, Harga, Promo, Manajemen Admin, dan Permintaan Hapus Akun.
+- Menambahkan halaman detail lokal dengan tombol kembali dan informasi contoh yang disamarkan sesuai jenis modul.
+- Semua nilai tetap placeholder; tidak ada data nyata yang diambil dan tidak ada aksi persetujuan, pengiriman, perubahan, atau penghapusan yang dijalankan.
+- Build APK dan pengujian perangkat tidak dijalankan; kompilasi belum diverifikasi.
+- Admin Panel produksi, APK Member, Worker, D1, dan konfigurasi Cloudflare tidak diubah.
+
 ## Aturan pencatatan update berikutnya
 
 Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat rilis sebelumnya. Catat versi, versionCode, tanggal WIB, commit, perubahan, cakupan uji, hasil build, dan risiko.
