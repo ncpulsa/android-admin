@@ -13,6 +13,8 @@ import id.ncpulsa.admin.features.audit.AuditLogScreen
 import id.ncpulsa.admin.features.catalog.ProductsScreen
 import id.ncpulsa.admin.features.catalog.CategoriesScreen
 import id.ncpulsa.admin.features.catalog.PricingScreen
+import id.ncpulsa.admin.features.provider.ProviderScreen
+import id.ncpulsa.admin.features.provider.CatalogProviderScreen
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -99,6 +101,8 @@ internal fun AdminShell(
             "Produk" -> ProductsScreen(modifier = Modifier.padding(padding))
             "Kategori" -> CategoriesScreen(modifier = Modifier.padding(padding))
             "Harga" -> PricingScreen(modifier = Modifier.padding(padding))
+            "Provider" -> ProviderScreen(modifier = Modifier.padding(padding))
+            "Katalog Provider" -> CatalogProviderScreen(modifier = Modifier.padding(padding))
             else -> ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
     }
