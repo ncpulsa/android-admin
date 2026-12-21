@@ -281,6 +281,15 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun savePricingRule(scope: String, scopeId: String, level: String, markupType: String, markupValue: Long) {
+        require(scope in setOf("default", "level", "product", "category", "brand"))
+        require(markupType in setOf("fixed", "percent", "manual") && markupValue in 0..1_000_000_000L)
+        val body = JSONObject().put("scope", scope).put("markup_type", markupType).put("markup_value", markupValue)
+        if (scope == "level") body.put("level", level.trim())
+        if (scope in setOf("product", "category", "brand")) body.put("scope_id", scopeId.trim())
+        execute("/api/pricing/rules", "POST", body.toString(), true).close()
+    }
+
     fun pricingRules(): JSONObject {
         val response = execute("/api/pricing/rules", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
