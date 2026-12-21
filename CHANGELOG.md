@@ -1,3 +1,10 @@
+## 2026-12-22 — penguatan penyimpanan sesi
+
+- Validasi format dan panjang cookie sesi bertanda tangan sebelum disimpan ke Android Keystore.
+- Hapus token FCM lokal setelah proses logout perangkat.
+- Dokumentasikan keterbatasan pencabutan sesi stateless di backend; tidak ada perubahan backend.
+- Build APK, kompilasi, pengujian perangkat, dan workflow Actions tidak dijalankan.
+
 ## 2026-12-22 — kontrol menu berdasarkan hak akses server
 
 - Memperluas model identitas admin agar menyimpan permission yang dikembalikan oleh GET /api/auth/me.
