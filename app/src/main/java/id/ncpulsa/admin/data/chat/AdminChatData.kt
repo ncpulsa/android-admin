@@ -17,6 +17,5 @@ internal data class AdminChatMessage(
     val senderType: String,
     val senderId: String,
     val message: String,
-    val attachmentKey: String,
     val createdAt: String
 )
