@@ -219,3 +219,13 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Menampilkan aksi, admin, entitas, ID entitas, dan waktu.
 - IP dan kolom details sengaja tidak dipetakan ke model UI.
 - Modul baca-saja dan memerlukan izin reports.read.
+
+
+## Modul Produk, Kategori, dan Harga APK Admin
+
+- Produk memakai GET /api/products dengan limit dan offset; daftar menampilkan harga modal, harga jual, harga efektif, margin, status provider, ketersediaan, dan persyaratan verifikasi identitas.
+- Kategori memakai GET /api/categories dengan pagination.
+- Aturan harga memakai GET /api/pricing/rules; tampilan hanya menunjukkan scope, target, jenis markup, dan nominal.
+- Semua modul katalog baca-saja. Endpoint POST/PATCH/DELETE produk/kategori dan endpoint POST/PUT/DELETE pricing tidak dipanggil.
+- Modul membutuhkan izin products.manage sesuai middleware server.
+- Data daftar produk difilter secara lokal pada halaman yang sedang dimuat karena endpoint GET /api/products belum menyediakan parameter pencarian atau total count.
