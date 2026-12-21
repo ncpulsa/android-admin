@@ -5,32 +5,30 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import com.google.firebase.messaging.FirebaseMessagingService
-import id.ncpulsa.admin.data.auth.AdminAuthRepository
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import com.google.firebase.messaging.RemoteMessage
 
-/** Receives operational FCM messages and registers refreshed tokens for a signed-in admin. */
+/** Receives operational FCM messages without exposing remote payload text in notifications. */
 internal class NcPulsaMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         FcmTokenStore.save(this, token)
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            AdminAuthRepository(this@NcPulsaMessagingService).registerCurrentDevice()
-        }
+        // Registration is performed after an authenticated session is available.
+        // A token refresh while logged out is retained locally and never logged.
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().token
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        val data = message.data
-        val title = message.notification?.title ?: data["title"] ?: "NcPulsa Admin"
-        val body = message.notification?.body
-            ?: data["body"]
-            ?: data["message"]
-            ?: "Ada pemberitahuan baru dari NcPulsa."
+        val event = message.data["event"] ?: message.data["type"]
+        val channelId = AdminNotificationChannels.channelFor(event)
+        val safeBody = when (channelId) {
+            "ncpulsa_deposits" -> "Ada pembaruan deposit. Buka aplikasi untuk melihat detail."
+            "ncpulsa_transactions" -> "Ada pembaruan transaksi. Buka aplikasi untuk melihat detail."
+            "ncpulsa_chats" -> "Ada pesan baru. Buka aplikasi untuk membacanya."
+            "ncpulsa_verifications" -> "Ada pembaruan verifikasi identitas. Buka aplikasi untuk melihat detail."
+            "ncpulsa_security" -> "Ada pemberitahuan keamanan. Buka aplikasi untuk memeriksanya."
+            else -> "Ada pemberitahuan baru. Buka aplikasi NcPulsa Admin."
+        }
 
         AdminNotificationChannels.createAll(this)
-        val channelId = AdminNotificationChannels.channelFor(data["event"] ?: data["type"])
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, channelId)
@@ -40,11 +38,13 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
         }
         val notification = builder
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle(title)
-            .setContentText(body)
-            .setStyle(Notification.BigTextStyle().bigText(body))
+            .setContentTitle("NcPulsa Admin")
+            .setContentText(safeBody)
+            .setStyle(Notification.BigTextStyle().bigText(safeBody))
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
             .setAutoCancel(true)
             .build()
-        manager.notify(message.messageId?.hashCode() ?: System.currentTimeMillis().toInt(), notification)
+        val notificationId = message.messageId?.hashCode() ?: System.currentTimeMillis().toInt()
+        manager.notify(notificationId, notification)
     }
 }
