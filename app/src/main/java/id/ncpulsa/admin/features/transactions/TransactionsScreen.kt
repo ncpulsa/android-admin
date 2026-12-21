@@ -139,12 +139,11 @@ private fun TransactionCard(item: AdminTransactionData) {
             if (item.providerRef.isNotBlank()) Text("Referensi provider: ${item.providerRef}", color = Muted, fontSize = 9.sp)
             Text("Harga modal: ${formatRupiah(item.costPrice)}", color = Muted, fontSize = 10.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(formatRupiah(item.sellingPrice), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
+                Text("Harga jual: " + formatRupiah(item.sellingPrice), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 Spacer(Modifier.weight(1f))
                 Text("Profit ${formatRupiah(item.profit)}", color = TealDark, fontSize = 10.sp)
             }
             if (item.serialNumber.isNotBlank()) Text("SN: ${item.serialNumber}", color = Ink, fontSize = 10.sp)
-            if (item.providerMessage.isNotBlank()) Text(item.providerMessage, color = Muted, fontSize = 10.sp, maxLines = 2)
             if (item.providerMessage.isNotBlank()) Text("Keterangan provider: " + item.providerMessage, color = Muted, fontSize = 10.sp, maxLines = 3)
             if (item.createdAt.isNotBlank()) Text("Dibuat: " + formatWib(item.createdAt), color = Muted, fontSize = 9.sp)
             if (item.updatedAt.isNotBlank() && item.updatedAt != item.createdAt) Text("Diperbarui: " + formatWib(item.updatedAt), color = Muted, fontSize = 9.sp)
