@@ -28,7 +28,7 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
             ?: "Ada pemberitahuan baru dari NcPulsa."
 
         AdminNotificationChannels.createAll(this)
-        val channelId = AdminNotificationChannels.channelFor(data["type"])
+        val channelId = AdminNotificationChannels.channelFor(data["event"] ?: data["type"])
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, channelId)
