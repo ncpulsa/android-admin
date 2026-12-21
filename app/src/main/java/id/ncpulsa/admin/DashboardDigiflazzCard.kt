@@ -1,14 +1,11 @@
 package id.ncpulsa.admin
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -24,6 +21,10 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
+/**
+ * Compact balance status: keeps the balance label and manual refresh action
+ * without adding another prominent dashboard card.
+ */
 @Composable
 fun DashboardDigiflazzCard() {
     val context = LocalContext.current
@@ -61,38 +62,34 @@ fun DashboardDigiflazzCard() {
             maximumFractionDigits = 0
             minimumFractionDigits = 0
         }.format(it)
-    } ?: if (loading) "Memuat saldo…" else "Belum tersedia"
+    } ?: if (loading) "Memuat…" else "Belum tersedia"
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        shape = RoundedCornerShape(14.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
     ) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Saldo Digiflazz", color = Muted, fontSize = 12.sp)
-                    Text(formattedAmount, color = Ink, fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                    Text(
-                        "Mode ${mode.replaceFirstChar { it.uppercase() }} • saldo dari server",
-                        color = Muted,
-                        fontSize = 10.sp
-                    )
-                }
-                if (loading) {
-                    CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-                } else {
-                    OutlinedButton(onClick = refreshBalance, shape = RoundedCornerShape(10.dp)) {
-                        Icon(Icons.Default.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text("Refresh")
-                    }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Saldo Digiflazz", color = Muted, fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                Text(formattedAmount, color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+            }
+            if (loading) {
+                CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
+            } else {
+                IconButton(onClick = refreshBalance) {
+                    Icon(Icons.Default.Refresh, contentDescription = "Refresh saldo Digiflazz", tint = TealDark)
                 }
             }
-            if (error != null) {
-                Text(error.orEmpty(), color = Color(0xFFB42318), fontSize = 11.sp)
-            } else if (lastMessage != null && amount != null) {
-                Text(lastMessage.orEmpty(), color = Muted, fontSize = 10.sp)
-            }
+        }
+        Text(
+            "Mode ${mode.replaceFirstChar { it.uppercase() }} • saldo dari server",
+            color = Muted,
+            fontSize = 10.sp
+        )
+        if (error != null) {
+            Text(error.orEmpty(), color = Color(0xFFB42318), fontSize = 11.sp)
+        } else if (lastMessage != null && amount != null) {
+            Text(lastMessage.orEmpty(), color = Muted, fontSize = 10.sp)
         }
     }
 }
