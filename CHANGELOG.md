@@ -298,3 +298,13 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Tidak membuat admin, mengubah role/status, memutus Drive, memutuskan permintaan, atau menghapus/menganonimkan akun.
 - Tidak mengubah Worker, D1, Admin Panel produksi, maupun APK Member.
 - Build dan kompilasi belum dijalankan.
+
+
+## 2026-12-22 — Rekening Bank, Promo, dan Testing Live
+
+- Menambahkan daftar rekening bank tujuan deposit secara baca-saja.
+- Menambahkan riwayat broadcast push; label menjelaskan bahwa endpoint saat ini bukan pengelolaan voucher.
+- Menambahkan pilihan member/produk dan kalkulasi preview untuk Testing Live.
+- Menonaktifkan pengiriman transaksi Live di APK karena endpoint backend dapat memotong saldo member dan mengirim order Production.
+- Tidak ada pengiriman promo, penghapusan riwayat, perubahan rekening, atau transaksi sungguhan.
+- Build dan kompilasi belum dijalankan.
