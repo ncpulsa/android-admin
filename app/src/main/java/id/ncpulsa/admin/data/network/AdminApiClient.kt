@@ -113,6 +113,20 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun sendPromotionBroadcast(title: String, message: String, imageUrl: String): JSONObject {
+        require(title.trim().length in 1..80 && message.trim().length in 1..500)
+        require(imageUrl.isBlank() || (imageUrl.startsWith("https://") && imageUrl.length <= 2048))
+        val body = JSONObject().put("title", title.trim()).put("message", message.trim())
+        if (imageUrl.isNotBlank()) body.put("image_url", imageUrl.trim())
+        val response = execute("/api/promotions/notify", "POST", body.toString(), true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun deletePromotionHistory(id: String) {
+        require(id.isNotBlank())
+        execute("/api/promotions/$id", "DELETE", authenticated = true).close()
+    }
+
     fun promotionHistory(): JSONObject {
         val response = execute("/api/promotions", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
