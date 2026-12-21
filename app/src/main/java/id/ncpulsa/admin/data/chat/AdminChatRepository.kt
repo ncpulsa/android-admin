@@ -40,6 +40,7 @@ internal class AdminChatRepository(context: Context) {
                     senderType = row.optString("sender_type"),
                     senderId = row.optString("sender_id"),
                     message = row.optString("message"),
+                    attachmentKey = row.optString("attachment_key"),
                     createdAt = row.optString("created_at")
                 )
             }
