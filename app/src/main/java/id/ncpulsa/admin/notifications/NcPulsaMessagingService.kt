@@ -5,12 +5,14 @@ import android.app.NotificationManager
 import android.content.Context
 import android.os.Build
 import com.google.firebase.messaging.FirebaseMessagingService
+import id.ncpulsa.admin.data.auth.AdminAuthRepository
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import com.google.firebase.messaging.RemoteMessage
 
-/**
- * Receives FCM messages. Token upload is deferred until the NcPulsa API
- * contract has been audited and the user explicitly approves server integration.
- */
+/** Receives operational FCM messages and registers refreshed tokens for a signed-in admin. */
 internal class NcPulsaMessagingService : FirebaseMessagingService() {
     override fun onNewToken(token: String) {
         FcmTokenStore.save(this, token)
