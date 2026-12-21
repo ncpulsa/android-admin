@@ -96,3 +96,24 @@ Dokumentasi implementasi backend: `docs/ADMIN_FCM_NOTIFICATIONS.md` pada branch 
 - Kode backend tersimpan di branch `ncpulsa/ncpulsa-admin-panel/feature/admin-fcm-notifications`.
 - Kedua branch belum merge; Worker belum dideploy. Karena itu notifikasi push belum aktif end-to-end pada produksi.
 - Build/compile APK dan pengujian perangkat belum dijalankan.
+
+## Verifikasi lanjutan client dan event (2026-12-22)
+
+Pemeriksaan source terbaru pada branch pengembangan menemukan:
+
+- AndroidManifest.xml sudah mendeklarasikan NcPulsaMessagingService untuk com.google.firebase.MESSAGING_EVENT, permission internet, dan permission notifikasi Android.
+- AdminAuthRepository meminta token Firebase setelah login dan pemulihan sesi, menyimpan token secara lokal, lalu mendaftarkannya ke endpoint admin. onNewToken juga mencoba registrasi ulang ketika token diperbarui.
+- Logout mencoba mencabut token dari endpoint server sebelum membersihkan token lokal. Jika jaringan gagal, pencabutan server bersifat best-effort; perlu pengujian dan pemantauan token yatim.
+- Backend branch feature/admin-fcm-notifications benar-benar memanggil sendAdminPush untuk: deposit pending (deposit_pending), tiket chat baru (support_new_ticket), pesan chat lanjutan (support_new_message), pengajuan identitas (identity_verification_pending), dan pembatasan login admin (admin_login_rate_limited).
+- Android channel mapping mengenali seluruh kode event di atas. Perbaikan commit 69bde2b5f661c81c7f477afc4064c78738162a28 menyamakan judul deposit foreground untuk deposit_pending.
+- google-services.json pada APK berisi project ID dan package Android id.ncpulsa.admin. Ini hanya membuktikan konfigurasi client ada; belum membuktikan FCM_PROJECT_ID Worker sama dengan project tersebut.
+- Worker memerlukan secrets FCM_PROJECT_ID, FCM_CLIENT_EMAIL, dan FCM_PRIVATE_KEY (private key service account). Tidak ada secret yang dibaca atau diubah dalam audit ini. Jangan menaruh private key di APK atau repository.
+- FCM mengirim payload notification + data untuk admin. Saat aplikasi background, Android dapat menampilkan notification payload langsung; saat foreground, service membangun notifikasi dengan teks generik dan channel berdasarkan event.
+- Tidak ada event push admin yang ditemukan untuk setiap pesan AI/admin yang dikirim ke member; push admin saat ini ditujukan untuk pesan masuk dari member dan pembukaan tiket.
+
+## Status pengujian yang belum dilakukan
+
+- Belum menjalankan Gradle compile/unit tests atau workflow GitHub Actions.
+- Belum mendaftarkan token ke Worker live, mengirim pesan uji FCM, atau memeriksa penerimaan di perangkat.
+- Belum memverifikasi nilai secret Worker maupun project Firebase server.
+- Belum ada deployment Worker, perubahan D1 produksi, atau build APK.
