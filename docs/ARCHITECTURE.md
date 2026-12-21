@@ -297,3 +297,9 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Notifikasi disetel `VISIBILITY_PRIVATE` agar pratinjau layar kunci mengikuti kebijakan privasi Android.
 - Catatan penting: Android/Firebase dapat menampilkan otomatis payload tipe `notification` ketika aplikasi berada di background, tanpa memanggil `onMessageReceived`. Backend harus mengirim data-only payload untuk alur ini, atau memastikan title/body notification payload selalu generik dan tidak memuat NIK, nomor telepon, saldo, isi chat, maupun data transaksi.
 - Tidak ada perubahan backend untuk memaksa data-only payload; hal ini perlu audit dan persetujuan terpisah.
+
+### Catatan efek samping pada endpoint status/list
+
+- `GET /api/deposits` menjalankan pembaruan status otomatis: deposit `pending` yang melewati masa berlaku diubah menjadi `expired` dan catatan admin ditambahkan. Ini perilaku backend produksi yang sudah ada; layar APK menjelaskannya secara eksplisit. APK tidak memanggil endpoint keputusan deposit dan tidak mengubah saldo.
+- `GET /api/drive/status` melakukan pemeriksaan langsung ke Google Drive. Proses memperoleh access token dapat memperbarui refresh token terenkripsi di database ketika Google mengeluarkan token baru. Karena itu layar menyebut pemeriksaan koneksi, bukan operasi yang sepenuhnya tanpa efek samping. Tidak ada perubahan konfigurasi Drive atau penghapusan file.
+- Pemeriksaan ini dilakukan dengan membaca source backend. Tidak ada endpoint yang dipanggil ke produksi selama audit.
