@@ -41,7 +41,7 @@ import kotlinx.coroutines.launch
                 items(logs,key={it.id}){CatalogLogCard(it)}
                 item{Text("Sinkronisasi dapat mengubah harga modal, harga jual otomatis, kategori, dan status provider. Tombol sinkronisasi serta pengubahan API Key tidak disediakan pada tahap ini.",color=Muted,fontSize=10.sp)}
             }
-        }?:if(!loading&&error==null)Text("Belum ada data katalog.",color=Muted) else Unit
+        }?:if(!loading&&error==null)Text("Belum ada data katalog.",color=Muted) else Unit else Unit
     }
 }
 @Composable private fun CatalogLogCard(item:ProviderLog){Card(Modifier.fillMaxWidth(),colors=CardDefaults.cardColors(containerColor=Color.White),border=BorderStroke(1.dp,Line)){Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(4.dp)){Row(verticalAlignment=Alignment.CenterVertically){Text(item.status.uppercase(),Modifier.weight(1f),color=if(item.status=="success")TealDark else Ink,fontWeight=FontWeight.Bold,fontSize=11.sp);Text(item.createdAt,color=Muted,fontSize=9.sp)};if(item.summary.isNotBlank())Text(item.summary,color=Muted,fontSize=10.sp,maxLines=3)}}}
