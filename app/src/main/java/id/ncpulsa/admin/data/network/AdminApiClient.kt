@@ -462,6 +462,12 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun transactionReportCsv(from:String,to:String):String {
+        require(from.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && to.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && from <= to)
+        val response=execute("/api/reports/transactions.csv?from=$from&to=$to","GET",authenticated=true)
+        return response.use { result -> result.body?.string().orEmpty() }
+    }
+
     fun reportSummary(from: String, to: String): JSONObject {
         require(from.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && to.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
         val response = execute("/api/reports/summary?from=$from&to=$to", "GET", authenticated = true)
