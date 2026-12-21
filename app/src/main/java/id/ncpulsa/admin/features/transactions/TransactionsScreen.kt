@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.transactions
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -44,7 +46,7 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
         scope.launch {
             loading = true
             error = null
-            runCatching { repository.loadPage(offset = targetOffset, status = targetStatus) }
+            runCatching { repository.loadPage(limit = 10, offset = targetOffset, status = targetStatus) }
                 .onSuccess { page = it; offset = it.offset }
                 .onFailure { error = it.message ?: "Transaksi gagal dimuat." }
             loading = false
@@ -71,7 +73,7 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
             else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark) }
         }
 
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("" to "Semua", "pending" to "Menunggu", "success" to "Sukses", "failed" to "Gagal").forEach { (value, label) ->
                 FilterChip(
                     selected = status == value,
@@ -106,7 +108,7 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load((offset - (page?.limit ?: 50)).coerceAtLeast(0), status) }, enabled = !loading && offset > 0) { Text("Sebelumnya") }
+            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, enabled = !loading && offset > 0) { Text("Sebelumnya") }
             Text("Halaman ${offset / (page?.limit ?: 50) + 1}", fontSize = 10.sp, color = Muted)
             Button(
                 onClick = { load(offset + (page?.limit ?: 50), status) },
