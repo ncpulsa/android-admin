@@ -22,6 +22,9 @@ import id.ncpulsa.admin.features.communication.EmailSmtpScreen
 import id.ncpulsa.admin.features.administration.GoogleDriveAdminScreen
 import id.ncpulsa.admin.features.administration.AdminManagementScreen
 import id.ncpulsa.admin.features.administration.AccountDeletionScreen
+import id.ncpulsa.admin.features.administration.ChatSettingsScreen
+import id.ncpulsa.admin.features.administration.IdentitySecurityScreen
+import id.ncpulsa.admin.features.administration.DemoAccountScreen
 import id.ncpulsa.admin.features.finance.BankAccountsScreen
 import id.ncpulsa.admin.features.finance.PromotionsScreen
 import id.ncpulsa.admin.features.finance.LiveTestingScreen
@@ -119,6 +122,9 @@ internal fun AdminShell(
             "Verifikasi Identitas" -> VerificationScreen(modifier = Modifier.padding(padding))
             "Transaksi" -> TransactionsScreen(modifier = Modifier.padding(padding))
             "Chat" -> ChatScreen(modifier = Modifier.padding(padding))
+            "Setelan Chat" -> ChatSettingsScreen(modifier = Modifier.padding(padding))
+            "Keamanan Identitas" -> IdentitySecurityScreen(modifier = Modifier.padding(padding))
+            "Akun Demo Play Store" -> DemoAccountScreen(modifier = Modifier.padding(padding))
             "Deposit" -> DepositsScreen(modifier = Modifier.padding(padding))
             "Wallet" -> WalletScreen(modifier = Modifier.padding(padding))
             "Komisi" -> CommissionsScreen(modifier = Modifier.padding(padding))
