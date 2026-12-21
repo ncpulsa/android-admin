@@ -165,3 +165,18 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 ## Keputusan ruang lingkup Live Chat
 
 Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin membaca pesan dan membalas dengan teks. Tidak perlu tombol upload, kirim foto, pratinjau gambar, atau indikator lampiran. Field metadata lampiran pada API lama diabaikan oleh aplikasi.
+
+
+## Batas fitur Live Chat
+
+- Live Chat pada APK Admin NcPulsa menggunakan percakapan teks saja.
+- Tidak menyediakan pemilihan foto, upload, unduh, atau pratinjau lampiran.
+- Riwayat pesan dan balasan teks memakai endpoint support yang sudah tersedia.
+- Tidak ada perubahan pada penyimpanan file atau backend untuk fitur chat.
+ 
+## Modul Deposit APK Admin
+
+- Menu Deposit menggunakan GET /api/deposits dengan filter status dan pagination yang tersedia pada Worker.
+- Menampilkan ringkasan jumlah seluruh status, data anggota, nominal, waktu, masa berlaku, catatan admin, dan indikator ketersediaan bukti transfer.
+- Tampilan bersifat baca-saja. Persetujuan/penolakan deposit dan pembukaan bukti belum diaktifkan di APK.
+- Status pending yang kedaluwarsa ditandai oleh perilaku endpoint server yang sudah ada; ringkasan pending server juga memperhitungkan expiry.
