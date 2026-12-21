@@ -17,7 +17,7 @@ internal class AdminCatalogRepository(context: Context) {
     suspend fun updateProduct(item:AdminProduct,name:String,categoryId:String,cost:Long,selling:Long,brand:String,pricingMode:String,status:String,requiresIdentity:Boolean) = withContext(Dispatchers.IO) {
         api.updateProduct(item.id,name,categoryId,cost,selling,brand,pricingMode,status,requiresIdentity)
     }
-    suspend fun updateCategory(item:AdminCategory,name:String,slug:String,icon:String,sortOrder:Int,status:String) = withContext(Dispatchers.IO) {
+    suspend fun updateCategory(item:AdminCategory,name:String,slug:String,icon:String,sortOrder:Int,status:String?) = withContext(Dispatchers.IO) {
         api.updateCategory(item.id,name,slug,icon,sortOrder,status)
     }
     suspend fun products(limit: Int = 10, offset: Int = 0): AdminCatalogPage<AdminProduct> = withContext(Dispatchers.IO) {
