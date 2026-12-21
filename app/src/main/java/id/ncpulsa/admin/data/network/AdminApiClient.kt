@@ -309,11 +309,19 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         else builder.method(method, null)
         val response = http.newCall(builder.build()).execute()
         if (!response.isSuccessful) {
-            val message = runCatching { JSONObject(response.body?.string().orEmpty()).optString("error") }.getOrDefault("")
             val status = response.code
             response.close()
             if (status == 401) sessionStore.clear()
-            throw AdminApiException(status, message.ifBlank { "Permintaan ke server gagal ($status)." })
+            val safeMessage = when (status) {
+                400 -> "Permintaan tidak valid. Periksa data yang dimasukkan."
+                401 -> "Sesi admin tidak valid atau telah berakhir. Silakan masuk kembali."
+                403 -> "Akun admin tidak memiliki izin untuk tindakan ini."
+                404 -> "Layanan atau data yang diminta tidak ditemukan."
+                429 -> "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi."
+                in 500..599 -> "Server sedang mengalami kendala. Coba lagi nanti."
+                else -> "Permintaan ke server gagal ($status)."
+            }
+            throw AdminApiException(status, safeMessage)
         }
         return response
     }
