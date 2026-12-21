@@ -35,6 +35,10 @@ internal class AdminAdministrationRepository(context: Context) {
         admins to roles
     }
 
+    suspend fun decideDeletion(id: String, decision: String, note: String) = withContext(Dispatchers.IO) { api.decideAccountDeletion(id, decision, note) }
+
+    suspend fun completeDeletion(id: String) = withContext(Dispatchers.IO) { api.completeAccountDeletion(id) }
+
     suspend fun deletionRequests(status: String): List<AccountDeletionRequest> = withContext(Dispatchers.IO) {
         val rows=api.accountDeletionRequests(status).optJSONArray("items")
         rows?.let { arr -> (0 until arr.length()).mapNotNull { i ->
