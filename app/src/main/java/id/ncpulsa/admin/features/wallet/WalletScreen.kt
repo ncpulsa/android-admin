@@ -73,11 +73,11 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
             items(page?.items.orEmpty(), key = { it.userId }) { WalletCard(it) }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load(((page?.offset ?: 0) - (page?.limit ?: 50)).coerceAtLeast(0), appliedQuery) },
+            OutlinedButton(onClick = { load(((page?.offset ?: 0) - (page?.limit ?: 10)).coerceAtLeast(0), appliedQuery) },
                 enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya") }
             Text("50 akun per halaman", color = Muted, fontSize = 10.sp)
-            Button(onClick = { load((page?.offset ?: 0) + (page?.limit ?: 50), appliedQuery) },
-                enabled = !loading && (page?.items?.size ?: 0) == (page?.limit ?: 50)) { Text("Berikutnya") }
+            Button(onClick = { load((page?.offset ?: 0) + (page?.limit ?: 10), appliedQuery) },
+                enabled = !loading && (page?.items?.size ?: 0) == (page?.limit ?: 10)) { Text("Berikutnya") }
         }
     }
 }
