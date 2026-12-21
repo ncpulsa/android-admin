@@ -1,3 +1,9 @@
+## 2026-12-22 — validasi respons login sebelum simpan sesi
+
+- Memastikan body respons login berhasil diparse sebagai identitas admin sebelum cookie sesi disimpan ke Android Keystore.
+- Respons login yang malformed tidak lagi meninggalkan cookie lokal yang tidak dapat dipakai.
+- Pemeriksaan source saja; tidak ada login ke API produksi, build, atau uji perangkat.
+
 ## 2026-12-22 — persiapan jalur build manual
 
 - Workflow APK tetap manual melalui `workflow_dispatch`; tidak berjalan otomatis saat push atau pembaruan PR.
