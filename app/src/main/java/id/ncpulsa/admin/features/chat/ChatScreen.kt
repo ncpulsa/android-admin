@@ -1,0 +1,359 @@
+package id.ncpulsa.admin.features.chat
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Send
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.Line
+import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.PageBg
+import id.ncpulsa.admin.Teal
+import id.ncpulsa.admin.TealDark
+import id.ncpulsa.admin.data.chat.AdminChatMessage
+import id.ncpulsa.admin.data.chat.AdminChatRepository
+import id.ncpulsa.admin.data.chat.AdminChatTicket
+import kotlinx.coroutines.launch
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private val ChatCanvas = Color(0xFFF1F5F3)
+private val IncomingBubble = Color.White
+private val OutgoingBubble = Color(0xFFDDF5E8)
+
+@Composable
+internal fun ChatScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repository = remember(context) { AdminChatRepository(context) }
+    val scope = rememberCoroutineScope()
+    var tickets by remember { mutableStateOf<List<AdminChatTicket>>(emptyList()) }
+    var selected by remember { mutableStateOf<AdminChatTicket?>(null) }
+    var messages by remember { mutableStateOf<List<AdminChatMessage>>(emptyList()) }
+    var filter by remember { mutableStateOf("") }
+    var search by remember { mutableStateOf("") }
+    var draft by remember { mutableStateOf("") }
+    var loading by remember { mutableStateOf(false) }
+    var sending by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
+
+    fun refreshTickets() {
+        scope.launch {
+            loading = true
+            error = null
+            runCatching { repository.loadTickets(filter) }
+                .onSuccess { tickets = it }
+                .onFailure { error = it.message ?: "Daftar chat gagal dimuat." }
+            loading = false
+        }
+    }
+    fun openTicket(ticket: AdminChatTicket) {
+        selected = ticket
+        messages = emptyList()
+        error = null
+        scope.launch {
+            loading = true
+            runCatching { repository.loadMessages(ticket.id) }
+                .onSuccess { messages = it }
+                .onFailure { error = it.message ?: "Riwayat pesan gagal dimuat." }
+            loading = false
+        }
+    }
+    fun sendMessage() {
+        val ticket = selected ?: return
+        val text = draft.trim()
+        if (text.isEmpty() || sending || ticket.status in listOf("resolved", "closed")) return
+        scope.launch {
+            sending = true
+            error = null
+            runCatching { repository.sendReply(ticket.id, text) }
+                .onSuccess {
+                    draft = ""
+                    runCatching { repository.loadMessages(ticket.id) }
+                        .onSuccess { messages = it }
+                        .onFailure { error = it.message ?: "Pesan terkirim, tetapi riwayat belum diperbarui." }
+                    refreshTickets()
+                }
+                .onFailure { error = it.message ?: "Pesan gagal dikirim." }
+            sending = false
+        }
+    }
+
+    LaunchedEffect(filter) { refreshTickets() }
+    val filtered = tickets.filter {
+        val q = search.trim().lowercase(Locale("id", "ID"))
+        q.isBlank() || listOf(it.name, it.username, it.subject, it.lastMessage, it.phone)
+            .any { value -> value.lowercase(Locale("id", "ID")).contains(q) }
+    }
+
+    if (selected == null) {
+        ChatInbox(
+            modifier = modifier,
+            tickets = filtered,
+            search = search,
+            onSearch = { search = it },
+            filter = filter,
+            onFilter = { filter = it },
+            loading = loading,
+            error = error,
+            onRefresh = ::refreshTickets,
+            onOpen = ::openTicket
+        )
+    } else {
+        ChatConversation(
+            modifier = modifier,
+            ticket = selected!!,
+            messages = messages,
+            draft = draft,
+            onDraft = { draft = it },
+            onBack = { selected = null; draft = ""; refreshTickets() },
+            onSend = ::sendMessage,
+            loading = loading,
+            sending = sending,
+            error = error,
+            onRefresh = { openTicket(selected!!) }
+        )
+    }
+}
+
+@Composable
+private fun ChatInbox(
+    modifier: Modifier,
+    tickets: List<AdminChatTicket>,
+    search: String,
+    onSearch: (String) -> Unit,
+    filter: String,
+    onFilter: (String) -> Unit,
+    loading: Boolean,
+    error: String?,
+    onRefresh: () -> Unit,
+    onOpen: (AdminChatTicket) -> Unit
+) {
+    Column(modifier.fillMaxSize().background(Color.White)) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Pesan", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text("Percakapan member NcPulsa", fontSize = 11.sp, color = Muted)
+            }
+            IconButton(onClick = onRefresh, enabled = !loading) {
+                if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
+                else Icon(Icons.Default.Refresh, contentDescription = "Muat ulang", tint = TealDark)
+            }
+        }
+        OutlinedTextField(
+            value = search,
+            onValueChange = onSearch,
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+            singleLine = true,
+            shape = RoundedCornerShape(24.dp),
+            placeholder = { Text("Cari nama atau pesan", fontSize = 13.sp) },
+            leadingIcon = { Text("⌕", color = Muted, fontSize = 22.sp) }
+        )
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 9.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            listOf("" to "Semua", "new" to "Baru", "processing" to "Diproses", "resolved" to "Selesai", "closed" to "Ditutup").forEach { (value, label) ->
+                FilterChip(
+                    selected = filter == value,
+                    onClick = { onFilter(value) },
+                    label = { Text(label, fontSize = 10.sp) }
+                )
+            }
+        }
+        if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        if (!loading && tickets.isEmpty()) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Belum ada percakapan.", color = Muted, fontSize = 13.sp)
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize()) {
+                items(tickets, key = { it.id }) { ticket ->
+                    ChatTicketRow(ticket = ticket, onClick = { onOpen(ticket) })
+                    HorizontalDivider(color = Color(0xFFF0F1F2), thickness = 0.7.dp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatTicketRow(ticket: AdminChatTicket, onClick: () -> Unit) {
+    val displayName = ticket.name.ifBlank { ticket.username.ifBlank { "Member NcPulsa" } }
+    val avatarColor = listOf(Color(0xFFE4F2EE), Color(0xFFEAF0FA), Color(0xFFFFF0E2))[displayName.length % 3]
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(Modifier.size(49.dp).clip(CircleShape).background(avatarColor), contentAlignment = Alignment.Center) {
+            Text(displayName.take(1).uppercase(), color = TealDark, fontWeight = FontWeight.Bold, fontSize = 18.sp)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(displayName, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, modifier = Modifier.weight(1f), maxLines = 1)
+                Text(formatChatTime(ticket.lastMessageAt.ifBlank { ticket.updatedAtFallback() }), color = Muted, fontSize = 10.sp)
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(ticket.lastMessage.ifBlank { ticket.subject.ifBlank { "Mulai percakapan" } }, color = Muted, fontSize = 12.sp, maxLines = 1, modifier = Modifier.weight(1f))
+                StatusPill(ticket.status)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatConversation(
+    modifier: Modifier,
+    ticket: AdminChatTicket,
+    messages: List<AdminChatMessage>,
+    draft: String,
+    onDraft: (String) -> Unit,
+    onBack: () -> Unit,
+    onSend: () -> Unit,
+    loading: Boolean,
+    sending: Boolean,
+    error: String?,
+    onRefresh: () -> Unit
+) {
+    val listState = rememberLazyListState()
+    val closed = ticket.status == "resolved" || ticket.status == "closed"
+    LaunchedEffect(messages.size) {
+        if (messages.isNotEmpty()) listState.animateScrollToItem(messages.lastIndex)
+    }
+    Column(modifier.fillMaxSize().background(ChatCanvas)) {
+        Row(
+            Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 6.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Ink) }
+            Box(Modifier.size(39.dp).clip(CircleShape).background(Color(0xFFE4F2EE)), contentAlignment = Alignment.Center) {
+                Text(ticket.name.ifBlank { ticket.username }.take(1).uppercase(), color = TealDark, fontWeight = FontWeight.Bold)
+            }
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text(ticket.name.ifBlank { ticket.username.ifBlank { "Member NcPulsa" } }, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
+                Text("@${ticket.username} • ${ticket.status}", color = Muted, fontSize = 10.sp)
+            }
+            IconButton(onClick = onRefresh, enabled = !loading) {
+                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = TealDark)
+            }
+        }
+        if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp))
+        LazyColumn(
+            state = listState,
+            modifier = Modifier.weight(1f).fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
+        ) {
+            if (messages.isEmpty() && !loading) item {
+                Box(Modifier.fillMaxWidth().padding(top = 40.dp), contentAlignment = Alignment.Center) {
+                    Text("Belum ada pesan di percakapan ini.", color = Muted, fontSize = 12.sp)
+                }
+            }
+            items(messages, key = { it.id }) { message ->
+                ChatMessageBubble(message)
+            }
+            if (loading) item { Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { CircularProgressIndicator(Modifier.size(18.dp), color = Teal, strokeWidth = 2.dp) } }
+        }
+        if (closed) {
+            Text(
+                if (ticket.status == "resolved") "Percakapan selesai. Member perlu membuat chat baru untuk membalas." else "Percakapan telah ditutup.",
+                modifier = Modifier.fillMaxWidth().background(Color.White).padding(14.dp),
+                color = Muted, fontSize = 11.sp
+            )
+        } else {
+            Row(
+                Modifier.fillMaxWidth().background(Color(0xFFF7F8F8)).padding(horizontal = 9.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.Bottom
+            ) {
+                BasicTextField(
+                    value = draft,
+                    onValueChange = onDraft,
+                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(Color.White)
+                        .border(1.dp, Line, RoundedCornerShape(22.dp)).padding(horizontal = 15.dp, vertical = 12.dp),
+                    textStyle = androidx.compose.ui.text.TextStyle(color = Ink, fontSize = 14.sp),
+                    decorationBox = { inner ->
+                        Box {
+                            if (draft.isEmpty()) Text("Ketik pesan", color = Muted, fontSize = 14.sp)
+                            inner()
+                        }
+                    }
+                )
+                Spacer(Modifier.width(8.dp))
+                IconButton(
+                    onClick = onSend,
+                    enabled = draft.isNotBlank() && !sending,
+                    modifier = Modifier.size(46.dp).clip(CircleShape).background(if (draft.isNotBlank() && !sending) Teal else Color(0xFFD4DDDA))
+                ) {
+                    if (sending) CircularProgressIndicator(Modifier.size(19.dp), color = Color.White, strokeWidth = 2.dp)
+                    else Icon(Icons.Default.Send, contentDescription = "Kirim pesan", tint = Color.White)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChatMessageBubble(message: AdminChatMessage) {
+    val outgoing = message.senderType.equals("admin", ignoreCase = true)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = if (outgoing) Arrangement.End else Arrangement.Start) {
+        Column(
+            Modifier.widthIn(max = 300.dp).clip(
+                RoundedCornerShape(
+                    topStart = 14.dp, topEnd = 14.dp,
+                    bottomStart = if (outgoing) 14.dp else 4.dp,
+                    bottomEnd = if (outgoing) 4.dp else 14.dp
+                )
+            ).background(if (outgoing) OutgoingBubble else IncomingBubble)
+                .border(0.5.dp, Color(0xFFE4E9E6), RoundedCornerShape(14.dp))
+                .padding(horizontal = 11.dp, vertical = 8.dp)
+        ) {
+            Text(message.message, color = Ink, fontSize = 13.sp)
+            Text(formatChatTime(message.createdAt), modifier = Modifier.align(Alignment.End).padding(top = 4.dp), color = Muted, fontSize = 9.sp)
+        }
+    }
+}
+
+@Composable
+private fun StatusPill(status: String) {
+    val label = when (status) {
+        "new" -> "Baru"
+        "processing" -> "Diproses"
+        "resolved" -> "Selesai"
+        "closed" -> "Ditutup"
+        else -> status
+    }
+    Text(label, color = TealDark, fontSize = 9.sp, modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFFE7F5EF)).padding(horizontal = 7.dp, vertical = 3.dp))
+}
+
+private fun formatChatTime(value: String): String = runCatching {
+    val instant = Instant.parse(value)
+    DateTimeFormatter.ofPattern("HH:mm", Locale("id", "ID"))
+        .withZone(ZoneId.of("Asia/Jakarta")).format(instant)
+}.getOrDefault(value)
+
+private fun AdminChatTicket.updatedAtFallback(): String = lastMessageAt
