@@ -21,6 +21,9 @@ import id.ncpulsa.admin.features.communication.EmailSmtpScreen
 import id.ncpulsa.admin.features.administration.GoogleDriveAdminScreen
 import id.ncpulsa.admin.features.administration.AdminManagementScreen
 import id.ncpulsa.admin.features.administration.AccountDeletionScreen
+import id.ncpulsa.admin.features.finance.BankAccountsScreen
+import id.ncpulsa.admin.features.finance.PromotionsScreen
+import id.ncpulsa.admin.features.finance.LiveTestingScreen
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -115,6 +118,9 @@ internal fun AdminShell(
             "Google Drive" -> GoogleDriveAdminScreen(modifier = Modifier.padding(padding))
             "Manajemen Admin" -> AdminManagementScreen(modifier = Modifier.padding(padding))
             "Permintaan Hapus Akun" -> AccountDeletionScreen(modifier = Modifier.padding(padding))
+            "Rekening Bank" -> BankAccountsScreen(modifier = Modifier.padding(padding))
+            "Promo" -> PromotionsScreen(modifier = Modifier.padding(padding))
+            "Testing Live" -> LiveTestingScreen(modifier = Modifier.padding(padding))
             else -> ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
     }
