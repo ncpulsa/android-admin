@@ -269,13 +269,13 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         val body = JSONObject().put("name", name.trim()).put("slug", slug).put("icon", icon).put("sort_order", sortOrder).put("status", status)
         execute("/api/categories/$id", "PATCH", body.toString(), true).close()
     }
-    fun products(limit: Int = 50, offset: Int = 0): JSONObject {
+    fun products(limit: Int = 10, offset: Int = 0): JSONObject {
         require(limit in 1..100 && offset >= 0)
         val response = execute("/api/products?limit=$limit&offset=$offset", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
-    fun categories(limit: Int = 50, offset: Int = 0): JSONObject {
+    fun categories(limit: Int = 10, offset: Int = 0): JSONObject {
         require(limit in 1..100 && offset >= 0)
         val response = execute("/api/categories?limit=$limit&offset=$offset", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
