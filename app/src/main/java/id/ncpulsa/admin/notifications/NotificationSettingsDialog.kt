@@ -58,7 +58,6 @@ internal fun NotificationSettingsDialog(onDismiss: () -> Unit) {
                 )
                 Text("Kategori yang disiapkan:")
                 Text("• Deposit masuk dan perubahan status")
-                Text("• Transaksi berhasil, gagal, atau tertunda")
                 Text("• Pesan chat baru")
                 Text("• Verifikasi identitas")
                 Text("• Peringatan keamanan")
