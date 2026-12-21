@@ -1,3 +1,10 @@
+## [0.1.0-design] - 2026-12-22 — ruang lingkup Live Chat teks saja
+
+- Menetapkan Live Chat APK Admin sebagai percakapan teks saja.
+- Menghapus pemetaan metadata lampiran dan indikator lampiran dari model serta tampilan.
+- Tidak menambahkan upload, foto, unduhan, atau integrasi penyimpanan.
+- Tidak mengubah backend, Worker, D1, Google Drive, R2, Admin Panel produksi, atau APK Member.
+
 ## [0.1.0-design] - 2026-12-22 — audit metadata lampiran Live Chat
 
 - Mengonfirmasi endpoint riwayat admin mengirim field attachment_key, tetapi endpoint balasan admin yang diaudit hanya menerima teks.
