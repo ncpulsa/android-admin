@@ -33,7 +33,7 @@ import kotlinx.coroutines.launch
   Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value;page=0},label={Text(label,fontSize=10.sp)})}}
   error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
   LazyColumn(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(9.dp)){
-   item{AdministrationCard("Ringkasan hasil",listOf("Jumlah permintaan" to rows.size.toString(),"Menunggu" to rows.count{it.status=="requested"}.toString(),"Disetujui" to rows.count{it.status=="approved"}.toString(),"Selesai" to rows.count{it.status=="completed"}.toString()),"Keputusan dan penyelesaian penghapusan belum dapat dilakukan dari APK.")}
+   item{AdministrationCard("Ringkasan hasil",listOf("Jumlah permintaan" to rows.size.toString(),"Menunggu" to rows.count{it.status=="requested"}.toString(),"Disetujui" to rows.count{it.status=="approved"}.toString(),"Selesai" to rows.count{it.status=="completed"}.toString()),"Super Admin dapat meninjau, menyetujui/menolak, lalu menyelesaikan anonimisasi setelah seluruh kewajiban akun terpenuhi.")}
    items(visibleRows,key={it.id}){r->
     AdministrationCard(r.name.ifBlank{r.username},listOf(
      "Username" to r.username,"Email" to r.email,"Telepon" to r.phone,"Status" to r.status,
