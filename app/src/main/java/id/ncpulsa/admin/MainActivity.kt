@@ -56,7 +56,7 @@ private fun NcPulsaAdminApp() {
         )
     ) {
         if (!loggedIn) {
-            LoginScreen(onLogin = { loggedIn = true })
+            LoginScreen(onPreview = { loggedIn = true })
         } else {
             AdminShell(
                 activeMenu = activeMenu,
@@ -70,7 +70,7 @@ private fun NcPulsaAdminApp() {
 }
 
 @Composable
-private fun LoginScreen(onLogin: () -> Unit) {
+private fun LoginScreen(onPreview: () -> Unit) {
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
 
@@ -111,13 +111,13 @@ private fun LoginScreen(onLogin: () -> Unit) {
         )
         Spacer(Modifier.height(22.dp))
         Button(
-            onClick = onLogin,
+            onClick = onPreview,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(12.dp)
-        ) { Text("Masuk", fontWeight = FontWeight.SemiBold) }
+        ) { Text("Lihat Pratinjau Desain", fontWeight = FontWeight.SemiBold) }
         Spacer(Modifier.height(14.dp))
         Text(
-            "PROTOTIPE DESAIN — login belum terhubung ke server.",
+            "MODE DESAIN — tombol hanya membuka pratinjau. Login server belum diaktifkan.",
             color = Muted, fontSize = 11.sp
         )
     }
@@ -189,7 +189,7 @@ private fun AdminShell(
         if (activeMenu == "Ringkasan") {
             DashboardScreen(Modifier.padding(padding))
         } else {
-            ModulePlaceholder(activeMenu, Modifier.padding(padding))
+            ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
     }
 
@@ -221,7 +221,7 @@ private fun ModalNavigationDrawerContent(
         LazyColumn(
             modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp).padding(horizontal = 12.dp)
         ) {
-            menuGroups.forEach { (group, items) ->
+            menuGroups.forEach { (group, menuItems) ->
                 item {
                     Text(
                         group.uppercase(),
@@ -229,11 +229,11 @@ private fun ModalNavigationDrawerContent(
                         fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Muted
                     )
                 }
-                items(items) { item ->
+                items(menuItems) { menuItem ->
                     NavigationDrawerItem(
-                        label = { Text(item, fontSize = 14.sp) },
-                        selected = activeMenu == item,
-                        onClick = { onSelect(item) },
+                        label = { Text(menuItem, fontSize = 14.sp) },
+                        selected = activeMenu == menuItem,
+                        onClick = { onSelect(menuItem) },
                         modifier = Modifier.padding(vertical = 2.dp),
                         shape = RoundedCornerShape(10.dp),
                         colors = NavigationDrawerItemDefaults.colors(
@@ -257,10 +257,34 @@ private fun DashboardScreen(modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            Column {
-                Text("Selamat datang,", color = Muted, fontSize = 13.sp)
-                Text("Administrator NcPulsa", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Ringkasan operasional • WIB", color = Muted, fontSize = 12.sp)
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Teal),
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(18.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Selamat datang,", color = Color.White.copy(alpha = 0.88f), fontSize = 13.sp)
+                        Text("Administrator NcPulsa", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        Spacer(Modifier.height(5.dp))
+                        Text("Ringkasan operasional • WIB", color = Color.White.copy(alpha = 0.88f), fontSize = 11.sp)
+                    }
+                    Box(
+                        Modifier.size(46.dp).background(Color.White.copy(alpha = 0.18f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Bolt, contentDescription = null, tint = Color.White, modifier = Modifier.size(27.dp))
+                    }
+                }
+            }
+        }
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Ringkasan Bisnis", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Spacer(Modifier.weight(1f))
+                Text("Hari ini", fontSize = 11.sp, color = TealDark, fontWeight = FontWeight.SemiBold)
             }
         }
         item {
@@ -291,14 +315,22 @@ private fun DashboardScreen(modifier: Modifier = Modifier) {
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Column(Modifier.padding(16.dp)) {
-                    Text("Aktivitas Terbaru", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text("Aktivitas Terbaru", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Ink)
+                        Spacer(Modifier.weight(1f))
+                        Text("Lihat semua", color = TealDark, fontSize = 11.sp)
+                    }
                     Spacer(Modifier.height(8.dp))
                     Text("Aktivitas akan ditampilkan setelah aplikasi terhubung ke API NcPulsa.", color = Muted, fontSize = 13.sp)
                 }
             }
         }
         item {
-            Text("Tampilan ini masih menggunakan data contoh. Belum ada koneksi ke server.", color = Muted, fontSize = 11.sp)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Default.Info, contentDescription = null, tint = Amber, modifier = Modifier.size(15.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Pratinjau desain — belum menggunakan data server.", color = Muted, fontSize = 11.sp)
+            }
         }
     }
 }
@@ -375,22 +407,83 @@ private fun QuickAction(label: String, icon: androidx.compose.ui.graphics.vector
 }
 
 @Composable
-private fun ModulePlaceholder(title: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier = modifier.fillMaxSize().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+private fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
+    var search by remember(title) { mutableStateOf("") }
+    val helper = when (title) {
+        "Pengguna" -> "Kelola akun, status anggota, dan detail pengguna."
+        "Verifikasi Identitas" -> "Tinjau status verifikasi dan dokumen sesuai akses admin."
+        "Komisi" -> "Pantau komisi dan ringkasan pencatatan."
+        "Chat", "Setelan Chat" -> "Kelola percakapan dan alur layanan pelanggan."
+        "Transaksi", "Deposit", "Wallet", "Rekening Bank", "Laporan" -> "Pantau transaksi dan keuangan dengan filter yang jelas."
+        "Produk", "Kategori", "Harga", "Katalog Provider" -> "Kelola katalog dan informasi produk."
+        else -> "Kelola konfigurasi dan aktivitas sistem NcPulsa."
+    }
+    val filters = when (title) {
+        "Pengguna" -> listOf("Semua", "Aktif", "Nonaktif")
+        "Deposit" -> listOf("Semua", "Menunggu", "Disetujui", "Ditolak")
+        "Chat" -> listOf("Pesan Baru", "Diproses", "Selesai", "Ditutup")
+        "Transaksi" -> listOf("Semua", "Berhasil", "Pending", "Gagal")
+        else -> listOf("Semua", "Aktif", "Nonaktif")
+    }
+    var selectedFilter by remember(title) { mutableStateOf(filters.first()) }
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
+        contentPadding = PaddingValues(top = 18.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Card(colors = CardDefaults.cardColors(containerColor = Color.White), shape = RoundedCornerShape(14.dp)) {
-            Column(Modifier.padding(18.dp)) {
-                Text("Rancangan modul", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Kerangka layar native sudah disiapkan. Field, daftar, filter, dan aksi akan disesuaikan setelah audit menu serta endpoint Admin Panel.",
-                    fontSize = 13.sp, color = Muted
-                )
-                Spacer(Modifier.height(12.dp))
-                Text("Belum terhubung ke server.", color = Amber, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        item {
+            Column {
+                Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Spacer(Modifier.height(4.dp))
+                Text(helper, fontSize = 13.sp, color = Muted)
+            }
+        }
+        item {
+            OutlinedTextField(
+                value = search,
+                onValueChange = { search = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                placeholder = { Text("Cari $title...") },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = Muted) },
+                shape = RoundedCornerShape(12.dp)
+            )
+        }
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                filters.forEach { filter ->
+                    FilterChip(
+                        selected = selectedFilter == filter,
+                        onClick = { selectedFilter = filter },
+                        label = { Text(filter, fontSize = 11.sp) },
+                        shape = RoundedCornerShape(10.dp)
+                    )
+                }
+            }
+        }
+        item {
+            Card(
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                shape = RoundedCornerShape(14.dp)
+            ) {
+                Column(Modifier.fillMaxWidth().padding(18.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(
+                        Modifier.size(48.dp).background(Teal.copy(alpha = 0.10f), CircleShape),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(Icons.Default.Dns, contentDescription = null, tint = TealDark, modifier = Modifier.size(24.dp))
+                    }
+                    Spacer(Modifier.height(12.dp))
+                    Text("Tampilan $title", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink)
+                    Spacer(Modifier.height(5.dp))
+                    Text(
+                        "Daftar dan detail akan diisi dari API NcPulsa setelah audit endpoint dan hak akses selesai.",
+                        fontSize = 12.sp, color = Muted
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text("MODE DESAIN • DATA BELUM TERHUBUNG", fontSize = 10.sp, color = Amber, fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
