@@ -1,3 +1,12 @@
+## [0.1.0-design] - 2026-12-22 — pengelompokan source berdasarkan fitur
+
+- Memindahkan orkestrasi modul ke `features/modules/`, konten modul ke `features/modules/content/`, detail ke `features/modules/detail/`, serta formulir konfigurasi ke `features/configuration/`.
+- Memindahkan komponen presentasi bersama ke `ui/components/`.
+- Package Kotlin tetap `id.ncpulsa.admin`, sehingga pemindahan direktori tidak mengubah nama package atau kontrak composable.
+- Dokumentasi arsitektur diperbarui. Tidak mengubah isi fitur, navigasi, API, atau perilaku server.
+- Pemeriksaan kompilasi/build APK belum dilakukan; belum ada pengujian perangkat.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau konfigurasi Cloudflare.
+
 ## [0.1.0-design] - 2026-12-22 — pemecahan komponen dashboard
 
 - Memecah dashboard menjadi file terpisah untuk header, kartu ringkasan, saldo Digiflazz, akses cepat, dan aktivitas terbaru.
