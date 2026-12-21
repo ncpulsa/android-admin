@@ -1,3 +1,13 @@
+## [0.1.0-design] - 2026-12-22 — integrasi sesi Admin dan registrasi token FCM
+- Mengganti tombol pratinjau login menjadi login native melalui `/api/auth/login` dengan username/email dan password Admin.
+- Menambahkan pemulihan sesi melalui `/api/auth/me` serta logout yang melepas token push sebelum membersihkan sesi.
+- Menyimpan cookie sesi Admin terenkripsi AES-GCM menggunakan Android Keystore; tidak menyimpan cookie sebagai teks biasa dan tidak mencatat token/sesi ke log.
+- Menambahkan API client modular berbasis OkHttp dan repository autentikasi/FCM berbasis coroutine.
+- Mendaftarkan FCM token ke endpoint khusus Admin setelah login/pemulihan sesi dan saat token Firebase diperbarui. Kegagalan push tidak menggagalkan login.
+- Menambahkan izin INTERNET dan memetakan kode event backend ke kanal notifikasi Android yang sesuai.
+- Integrasi mengarah ke Worker produksi yang sudah ada, tetapi endpoint khusus Admin belum tersedia di Worker produksi sampai branch backend direview, migration diterapkan, dan deployment disetujui.
+- Tidak menjalankan build/compile APK atau workflow Actions. Tidak mengubah APK Member maupun Admin Panel produksi.
+
 ## [0.1.0-design] - 2026-12-22 — audit integrasi FCM server
 - Melakukan audit read-only source Worker untuk alur Firebase, registrasi token member, autentikasi admin, dan event deposit/chat.
 - Menemukan bahwa registrasi token yang ada khusus member; APK Admin memerlukan tabel dan endpoint terpisah.
