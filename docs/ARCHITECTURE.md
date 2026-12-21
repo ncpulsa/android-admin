@@ -19,10 +19,13 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengel
 | File | Tanggung jawab |
 | --- | --- |
 | `MainActivity.kt` | Entry point Android saja; memanggil composable root. |
-| `appstate/NcPulsaAdminApp.kt` | Root composable, tema aplikasi, dan pemilihan layar login/pratinjau. |
-| `appstate/AdminAppState.kt` | State UI sementara dan aksi navigasi lokal; tidak persisten. |
+| `appstate/NcPulsaAdminApp.kt` | Root composable, tema, pemulihan sesi, dan pemilihan login atau shell Admin. |
+| `appstate/AdminAppState.kt` | State navigasi menu lokal; tidak menyimpan sesi atau data bisnis. |
 | `ui/theme/DesignColors.kt` | Token warna bersama aplikasi. |
-| `ui/login/AdminLoginScreen.kt` | Formulir login pratinjau yang belum terhubung autentikasi server. |
+| `data/auth/AdminSessionStore.kt` | Penyimpanan cookie sesi terenkripsi melalui Android Keystore AES-GCM. |
+| `data/auth/AdminAuthRepository.kt` | Login, pemulihan sesi, logout, dan registrasi FCM. |
+| `data/network/AdminApiClient.kt` | HTTP client untuk API NcPulsa, cookie admin, dan token push. |
+| `ui/login/AdminLoginScreen.kt` | Formulir login native ke endpoint autentikasi Admin. |
 | `ui/navigation/AdminShell.kt` | Scaffold, top bar, bottom navigation, dan menu sheet. |
 | `navigation/AdminMenuGroups.kt` | Definisi grup dan item menu navigasi. |
 | `DashboardScreen.kt` | Orkestrasi susunan komponen dashboard. |
