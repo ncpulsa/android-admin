@@ -248,3 +248,11 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Email membaca GET /api/email/status. SMTP memakai mail bridge hosting; SMTP password berada di file privat hosting dan tidak diambil ke APK.
 - Ketiga layar hanya baca. APK tidak menambah/mengubah/menghapus provider, tidak mengirim tes OTP/email, tidak membuat QR Fonnte, tidak menghubungkan/memutus gateway, dan tidak mengubah nomor CS atau konfigurasi SMTP.
 - Semua endpoint ini dibatasi Super Admin pada backend.
+
+
+## Google Drive, Manajemen Admin, dan Permintaan Hapus Akun
+
+- Google Drive memakai GET /api/drive/config dan GET /api/drive/status. Status endpoint melakukan pemeriksaan akses Google Drive, tetapi APK tidak mengubah kredensial, memulai OAuth, atau memutus koneksi. Dokumen KTP/selfie tetap berada di Google Drive; tidak dipindahkan ke R2.
+- Manajemen Admin membaca GET /api/admin-management yang hanya tersedia untuk Super Admin. APK menampilkan daftar admin dan role. Pembuatan admin serta perubahan role/status belum diaktifkan.
+- Permintaan Hapus Akun membaca GET /api/account-deletion-requests/?status=... yang hanya tersedia untuk Super Admin. APK menampilkan status, identitas akun, alasan, catatan, saldo wallet, dan saldo komisi. Tidak ada aksi persetujuan, penolakan, atau penyelesaian penghapusan.
+- Backend mengunci akun ketika permintaan disetujui dan menyelesaikan penghapusan dengan menghapus dokumen identitas Drive serta menganonimkan profil. Karena itu, aksi tersebut tetap dinonaktifkan di APK tahap ini.
