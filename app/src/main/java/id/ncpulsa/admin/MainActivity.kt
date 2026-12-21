@@ -134,6 +134,7 @@ private val menuGroups = listOf(
     "Pengaturan" to listOf("Provider", "Katalog Provider", "Keamanan Identitas", "Email SMTP", "WhatsApp OTP", "WhatsApp CS", "Google Drive", "Manajemen Admin", "Permintaan Hapus Akun", "Akun Demo Play Store")
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AdminShell(
     activeMenu: String,
