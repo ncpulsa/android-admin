@@ -274,3 +274,11 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Menu pengaturan sensitif yang belum memiliki pemetaan permission terverifikasi dibatasi ke Super Admin pada tampilan. Pemeriksaan server tetap menjadi otoritas akhir.
 - Logout client membersihkan token FCM perangkat dan cookie lokal serta memanggil endpoint logout yang hanya menghapus cookie respons; server belum menyediakan pencabutan sesi admin individual.
 - Tidak mengubah Worker, D1, endpoint, role, permission, maupun data produksi. Build/compile APK dan workflow Actions tidak dijalankan.
+
+### Pemeriksaan penyimpanan sesi dan notifikasi perangkat
+
+- Cookie sesi yang diterima saat login divalidasi sebagai token bertanda tangan dua bagian base64url dengan panjang terbatas sebelum disimpan ke Android Keystore AES-GCM.
+- Penyimpanan sesi menggunakan `MODE_PRIVATE`, Android Keystore, AES-GCM, dan tidak mengaktifkan Android backup.
+- Logout mencoba mencabut registrasi FCM perangkat, menghapus cookie sesi lokal, lalu menghapus salinan token FCM lokal.
+- Token sesi admin di backend bersifat stateless dan belum memiliki daftar pencabutan individual. Jika token dicuri, penghapusan cookie pada perangkat saja tidak membatalkan token tersebut sebelum kedaluwarsa. Ini tetap menjadi risiko backend yang belum ditangani.
+- Tidak ada secret service account Firebase di repository. File `google-services.json` hanya konfigurasi aplikasi Android dan bukan kredensial server FCM HTTP v1.
