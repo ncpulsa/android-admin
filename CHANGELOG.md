@@ -1,3 +1,12 @@
+## [0.1.0-design] - 2026-12-22 — pemecahan file modul menjadi tanggung jawab kecil
+
+- Menghapus file monolitik `ModuleScreens.kt` setelah memindahkan seluruh fungsi ke file khusus: `ModulePreviewScreen.kt`, `ConfigurationFormPreview.kt`, `ModuleDetailPreviewScreen.kt`, `ModuleSummaryStrip.kt`, `ModuleSpecificContent.kt`, dan `PreviewComponents.kt`.
+- Memisahkan orkestrasi layar, formulir, detail, ringkasan, konten spesifik, serta komponen presentasi bersama.
+- Mengatur visibilitas composable lintas-file secara eksplisit agar referensi antarlayar tetap dapat digunakan.
+- Tidak menambahkan dependency baru dan tidak mengubah alur API/server.
+- Pemeriksaan dilakukan pada struktur source dan referensi; kompilasi/build APK belum dijalankan.
+- Admin Panel produksi, APK Member, Worker, D1, dan konfigurasi Cloudflare tidak diubah.
+
 ## [0.1.0-design] - 2026-12-22 — refactor struktur source agar mudah dirawat
 
 - Memisahkan entry point, state aplikasi, shell, dan navigasi ke `MainActivity.kt`.
