@@ -56,7 +56,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Manajemen Komisi", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Ringkasan, riwayat, penukaran, dan jaringan • hanya baca", color = Muted, fontSize = 10.sp)
+                Text("Ringkasan, riwayat, penukaran, jaringan, dan pengaturan nominal", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
             else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark) }
