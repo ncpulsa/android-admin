@@ -25,7 +25,7 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori dipaka
 | `ui/login/LoginPreviewScreen.kt` | Formulir login pratinjau yang belum terhubung autentikasi server. |
 | `ui/navigation/AdminShell.kt` | Scaffold, top bar, bottom navigation, dan menu sheet. |
 | `navigation/AdminMenuGroups.kt` | Definisi grup dan item menu navigasi. |
-| `DashboardScreen.kt` | Dashboard, kartu ringkasan, saldo Digiflazz placeholder, akses cepat, aktivitas terbaru. |
+| `DashboardScreen.kt` | Orkestrasi susunan komponen dashboard. |\n| `DashboardHeader.kt` | Header sambutan administrator. |\n| `DashboardSummaryCards.kt` | Kartu ringkasan pengguna, transaksi, deposit, dan keuntungan. |\n| `DashboardDigiflazzCard.kt` | Kartu saldo Digiflazz dan tombol refresh pratinjau. |\n| `DashboardQuickActions.kt` | Akses cepat ke modul Pengguna, Deposit, dan Chat. |\n| `DashboardActivityCard.kt` | Ringkasan aktivitas terbaru dan navigasi Audit Log. |
 | `ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
 | `ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
 | `ModuleSpecificContent.kt` | Konten pratinjau khusus berdasarkan jenis modul. |
