@@ -174,6 +174,17 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun googleDriveOAuthStartUrl(): String {
+        val response = execute("/api/drive/oauth/start-url", "GET", authenticated = true)
+        return response.use { result ->
+            val url = JSONObject(result.body?.string().orEmpty()).optString("authorization_url")
+            require(url.startsWith("https://accounts.google.com/o/oauth2/v2/auth?")) {
+                "Server tidak mengirim URL otorisasi Google yang valid."
+            }
+            url
+        }
+    }
+
     fun disconnectGoogleDrive():JSONObject {
         val response=execute("/api/drive/disconnect","POST","{}",true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
