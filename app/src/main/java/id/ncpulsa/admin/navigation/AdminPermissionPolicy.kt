@@ -37,4 +37,8 @@ internal object AdminPermissionPolicy {
         val required = permissionByMenu[menu] ?: return false
         return required in admin.permissions
     }
+
+    /** Returns the first authorized menu, or null when the account has no menu access. */
+    fun firstAllowedMenu(admin: AdminIdentity, menus: Iterable<String>): String? =
+        menus.firstOrNull { canOpen(admin, it) }
 }
