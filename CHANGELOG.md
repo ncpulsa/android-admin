@@ -1,3 +1,12 @@
+## [0.1.0-design] - 2026-12-22 — formulir konfigurasi pratinjau lokal
+
+- Menambahkan formulir lokal untuk Provider, WhatsApp OTP, WhatsApp CS, Email SMTP, Google Drive, Setelan Chat, Rekening Bank, Wallet, Keamanan Identitas, dan Akun Demo Play Store.
+- Field dapat diedit untuk meninjau tata letak; token dan password memakai tampilan tersamarkan.
+- Tombol tinjau hanya membuka dialog penjelasan. Tidak ada penyimpanan lokal permanen, request API, pengiriman pesan, atau perubahan konfigurasi server.
+- Tidak menggunakan kredensial atau data operasional nyata.
+- Build APK tidak dijalankan; kompilasi dan pengujian perangkat belum diverifikasi.
+- Admin Panel produksi, APK Member, Worker, D1, dan konfigurasi Cloudflare tidak diubah.
+
 # Changelog NcPulsa Admin APK
 
 Semua waktu menggunakan WIB (Asia/Jakarta). Versi dan status harus sesuai hasil build yang benar-benar diverifikasi.
