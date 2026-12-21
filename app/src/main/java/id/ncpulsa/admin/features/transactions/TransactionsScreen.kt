@@ -135,7 +135,9 @@ private fun TransactionCard(item: AdminTransactionData) {
                 Text(item.status.uppercase(), color = statusColor, fontWeight = FontWeight.Bold, fontSize = 10.sp)
             }
             Text("@${item.username} • ${item.destination}", color = Muted, fontSize = 11.sp)
-            Text("ID: ${item.id}", color = Muted, fontSize = 9.sp)
+            Text("ID transaksi: ${item.id}", color = Muted, fontSize = 9.sp)
+            if (item.providerRef.isNotBlank()) Text("Referensi provider: ${item.providerRef}", color = Muted, fontSize = 9.sp)
+            Text("Harga modal: ${formatRupiah(item.costPrice)}", color = Muted, fontSize = 10.sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(formatRupiah(item.sellingPrice), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
                 Spacer(Modifier.weight(1f))
@@ -143,7 +145,9 @@ private fun TransactionCard(item: AdminTransactionData) {
             }
             if (item.serialNumber.isNotBlank()) Text("SN: ${item.serialNumber}", color = Ink, fontSize = 10.sp)
             if (item.providerMessage.isNotBlank()) Text(item.providerMessage, color = Muted, fontSize = 10.sp, maxLines = 2)
-            if (item.createdAt.isNotBlank()) Text(formatWib(item.createdAt), color = Muted, fontSize = 9.sp)
+            if (item.providerMessage.isNotBlank()) Text("Keterangan provider: " + item.providerMessage, color = Muted, fontSize = 10.sp, maxLines = 3)
+            if (item.createdAt.isNotBlank()) Text("Dibuat: " + formatWib(item.createdAt), color = Muted, fontSize = 9.sp)
+            if (item.updatedAt.isNotBlank() && item.updatedAt != item.createdAt) Text("Diperbarui: " + formatWib(item.updatedAt), color = Muted, fontSize = 9.sp)
         }
     }
 }
