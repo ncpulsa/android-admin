@@ -1,3 +1,12 @@
+## [0.1.0-design] - 2026-12-22 — pengaturan izin dan preferensi notifikasi
+- Menghubungkan ikon notifikasi pada top bar ke dialog pengaturan.
+- Menambahkan permintaan izin runtime `POST_NOTIFICATIONS` untuk Android 13+.
+- Menambahkan pintasan ke pengaturan notifikasi Android untuk mengelola kanal dan prioritas.
+- Menampilkan kategori deposit, transaksi, chat, verifikasi identitas, dan keamanan.
+- Tidak menambahkan koneksi API/server dan tidak membuat notifikasi operasional palsu.
+- Build/compile APK tidak dijalankan; kompilasi dan uji perangkat belum diverifikasi.
+- Tidak mengubah Admin Panel produksi, APK Member, Worker, D1, atau Cloudflare.
+
 ## [0.1.0-design] - 2026-12-22 — fondasi Firebase Cloud Messaging
 - Menambahkan Google Services Gradle plugin (Kotlin DSL) dan Firebase BoM sesuai panduan Firebase proyek.
 - Menambahkan Firebase Messaging SDK dan konfigurasi Android untuk paket `id.ncpulsa.admin`.
