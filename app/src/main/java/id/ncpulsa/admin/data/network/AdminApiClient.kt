@@ -615,6 +615,16 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         execute("/api/support/tickets/$ticketId/resolve", "POST", JSONObject().toString(), true).close()
     }
 
+    fun processChatTicket(ticketId: String) {
+        require(ticketId.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        execute("/api/support/tickets/$ticketId/process", "POST", JSONObject().toString(), true).close()
+    }
+
+    fun closeChatTicket(ticketId: String) {
+        require(ticketId.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        execute("/api/support/tickets/$ticketId/close", "POST", JSONObject().toString(), true).close()
+    }
+
     fun permanentlyDeleteChatTicket(ticketId: String) {
         require(ticketId.matches(Regex("[A-Za-z0-9_-]{1,128}")))
         execute(
