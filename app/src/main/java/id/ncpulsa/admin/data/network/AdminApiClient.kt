@@ -271,7 +271,8 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         permissions = buildSet {
             val values = optJSONArray("permissions") ?: return@buildSet
             for (index in 0 until values.length()) {
-                values.optString(index).takeIf { it.isNotBlank() }?.let(::add)
+                val permission = values.optString(index)
+                if (permission.isNotBlank()) add(permission)
             }
         }
     )
