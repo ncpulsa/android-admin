@@ -189,3 +189,18 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Nilai NIK lengkap dan nama KTP hasil dekripsi sengaja tidak dipetakan ke model UI.
 - Tidak ada tampilan dokumen, unduh file, persetujuan, atau penolakan pada tahap baca-saja ini.
 - Dokumen identitas tetap dikelola melalui alur Google Drive yang sudah ada; tidak dipindahkan ke R2.
+
+
+## Modul Wallet APK Admin
+
+- Daftar saldo anggota memakai GET /api/wallets dengan parameter search, limit, dan offset.
+- Tampilan memuat identitas akun, level, status, kontak, dan saldo.
+- Modul bersifat baca-saja; POST /api/wallet/adjust dan endpoint ledger tidak dipanggil.
+- Perubahan saldo tidak tersedia pada APK sampai ada audit alur otorisasi dan persetujuan terpisah.
+
+## Modul Komisi APK Admin
+
+- Data komisi memakai GET /api/commissions.
+- Menampilkan ringkasan total, nominal disetujui/menunggu, riwayat komisi, penukaran yang tercatat, jaringan referral, dan nominal tetap per level.
+- Modul tidak memanggil PUT /api/commissions/settings dan tidak memproses penukaran atau pembayaran.
+- Kedua modul memerlukan izin wallet.manage dari server.
