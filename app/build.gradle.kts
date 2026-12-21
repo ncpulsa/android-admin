@@ -12,8 +12,10 @@ android {
         applicationId = "id.ncpulsa.admin"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0-design"
+        // Baseline for local builds. The manual APK workflow injects a unique
+        // version for each workflow run/attempt.
+        versionCode = providers.environmentVariable("NCPULSA_VERSION_CODE").orElse("2").get().toInt()
+        versionName = providers.environmentVariable("NCPULSA_VERSION_NAME").orElse("0.1.1-design").get()
     }
     buildFeatures { compose = true }
     compileOptions {
