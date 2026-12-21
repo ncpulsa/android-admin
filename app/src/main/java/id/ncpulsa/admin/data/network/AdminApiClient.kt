@@ -33,7 +33,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     fun registerPushToken(token: String) {
-        require(token.length in 100..4096 && !token.any(Char::isWhitespace))
+        require(token.length in 100..4096 && !token.any { it.isWhitespace() })
         execute("/api/admin/push-token", "POST",
             JSONObject().put("token", token).put("platform", "android").toString(), true).close()
     }
