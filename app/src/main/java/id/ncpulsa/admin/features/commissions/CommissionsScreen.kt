@@ -37,6 +37,12 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
     var tab by remember { mutableStateOf("Riwayat") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    var editSettings by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var userAmount by remember { mutableStateOf("0") }
+    var agentAmount by remember { mutableStateOf("0") }
+    var resellerAmount by remember { mutableStateOf("0") }
     fun load() {
         scope.launch {
             loading = true; error = null
@@ -73,6 +79,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
             }
         }
         if (error != null) Text("Gagal memuat: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
             val d = data
@@ -95,12 +102,35 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
                         Metric("User", money(d.settings.user), Modifier.fillMaxWidth())
                         Metric("Agen", money(d.settings.agen), Modifier.fillMaxWidth())
                         Metric("Reseller", money(d.settings.reseller), Modifier.fillMaxWidth())
-                        Text("Pengaturan hanya ditampilkan. Pengubahan nominal belum tersedia di APK.", color = Muted, fontSize = 10.sp)
+                        Button(onClick = { userAmount = d.settings.user.toString(); agentAmount = d.settings.agen.toString(); resellerAmount = d.settings.reseller.toString(); editSettings = true }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Nominal Komisi") }
+                        Text("Perubahan berlaku untuk perhitungan komisi berikutnya sesuai aturan backend.", color = Muted, fontSize = 10.sp)
                     }
                 }
             }
         }
     }
+    if (editSettings) AlertDialog(
+        onDismissRequest = { if (!saving) editSettings = false },
+        title = { Text("Nominal Komisi per Level") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(userAmount, { userAmount = it.filter(Char::isDigit) }, label = { Text("User (Rupiah)") }, singleLine = true)
+            OutlinedTextField(agentAmount, { agentAmount = it.filter(Char::isDigit) }, label = { Text("Agen (Rupiah)") }, singleLine = true)
+            OutlinedTextField(resellerAmount, { resellerAmount = it.filter(Char::isDigit) }, label = { Text("Reseller (Rupiah)") }, singleLine = true)
+            Text("Nilai harus bilangan bulat Rp0 sampai Rp1.000.000.000.", style = MaterialTheme.typography.bodySmall)
+        } },
+        confirmButton = {
+            val u = userAmount.toLongOrNull(); val a = agentAmount.toLongOrNull(); val r = resellerAmount.toLongOrNull()
+            Button(enabled = !saving && u != null && a != null && r != null && u in 0..1_000_000_000L && a in 0..1_000_000_000L && r in 0..1_000_000_000L, onClick = {
+                scope.launch {
+                    saving = true; error = null
+                    runCatching { repository.saveSettings(u!!, a!!, r!!) }.onSuccess { message = "Nominal komisi berhasil diperbarui."; editSettings = false; load() }
+                        .onFailure { error = it.message ?: "Nominal komisi gagal disimpan." }
+                    saving = false
+                }
+            }) { Text(if (saving) "Menyimpan..." else "Simpan") }
+        },
+        dismissButton = { TextButton(enabled = !saving, onClick = { editSettings = false }) { Text("Batal") } }
+    )
 }
 @Composable
 private fun Metric(label: String, value: String, modifier: Modifier = Modifier) {
