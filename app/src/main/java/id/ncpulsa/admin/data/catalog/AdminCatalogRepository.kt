@@ -18,7 +18,7 @@ internal class AdminCatalogRepository(context: Context) {
     suspend fun updateCategory(item:AdminCategory,name:String,slug:String,icon:String,sortOrder:Int,status:String) = withContext(Dispatchers.IO) {
         api.updateCategory(item.id,name,slug,icon,sortOrder,status)
     }
-    suspend fun products(limit: Int = 50, offset: Int = 0): AdminCatalogPage<AdminProduct> = withContext(Dispatchers.IO) {
+    suspend fun products(limit: Int = 10, offset: Int = 0): AdminCatalogPage<AdminProduct> = withContext(Dispatchers.IO) {
         val json = api.products(limit, offset)
         val categories = api.categories(100, 0).optJSONArray("items")
         val categoryNames = buildMap {
@@ -45,7 +45,7 @@ internal class AdminCatalogRepository(context: Context) {
         AdminCatalogPage(items, json.optInt("limit", limit), json.optInt("offset", offset))
     }
 
-    suspend fun categories(limit: Int = 50, offset: Int = 0): AdminCatalogPage<AdminCategory> = withContext(Dispatchers.IO) {
+    suspend fun categories(limit: Int = 10, offset: Int = 0): AdminCatalogPage<AdminCategory> = withContext(Dispatchers.IO) {
         val json = api.categories(limit, offset)
         val rows = json.optJSONArray("items")
         val items = rows?.let { arr -> (0 until arr.length()).mapNotNull { i ->
