@@ -53,7 +53,7 @@ internal fun NotificationSettingsDialog(onDismiss: () -> Unit) {
                     if (permissionGranted) {
                         "Izin notifikasi aplikasi sudah aktif. Atur kategori dan prioritas melalui pengaturan Android."
                     } else {
-                        "Izinkan notifikasi agar pemberitahuan deposit, transaksi, chat, verifikasi, dan keamanan dapat ditampilkan."
+                        "Izinkan notifikasi agar pemberitahuan deposit, chat, verifikasi, dan keamanan dapat ditampilkan."
                     }
                 )
                 Text("Kategori yang disiapkan:")
