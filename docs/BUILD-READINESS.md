@@ -69,3 +69,10 @@ Tidak ada build, workflow GitHub Actions, permintaan API produksi, perubahan bac
 - Compared every menu entry in `AdminMenuGroups` with `AdminScreenContent`: all declared menu items have an explicit native screen mapping. No declared menu entry falls through to the generic preview screen.
 - Static inspection of core operational screens (admin management, identity verification, wallet, commissions, provider, product catalog, reports, audit log, account deletion, chat settings, WhatsApp OTP/CS, email, Google Drive, bank accounts and promotions) found no empty `onClick = {}` handlers or explicit TODO/NotImplemented placeholders in those files.
 - This check does not prove compilation or successful server-side operations. Each workflow still requires integration and device testing after a build.
+
+
+## Branch alignment (22 December 2026)
+
+- Incorporated the two latest `main` commits into `feature/native-compose-ui-shell` using a non-force merge commit. The resulting branch is 0 commits behind `main` and GitHub reports the pull request merge state as `clean`.
+- The manual workflow still generates a unique `versionCode` and `versionName` for each build attempt; that logic was preserved during branch alignment.
+- The pull request remains draft and unmerged. This alignment does not certify Kotlin compilation, unit tests, device behavior, or backend integration.
