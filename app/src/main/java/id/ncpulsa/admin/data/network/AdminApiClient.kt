@@ -333,6 +333,21 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         ).close()
     }
 
+    fun resolveChatTicket(ticketId: String) {
+        require(ticketId.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        execute("/api/support/tickets/$ticketId/resolve", "POST", JSONObject().toString(), true).close()
+    }
+
+    fun permanentlyDeleteChatTicket(ticketId: String) {
+        require(ticketId.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        execute(
+            "/api/support/tickets/$ticketId/permanent-delete",
+            "DELETE",
+            JSONObject().put("confirmation", "HAPUS PERMANEN").toString(),
+            true
+        ).close()
+    }
+
     fun registerPushToken(token: String) {
         require(token.length in 100..4096 && !token.any { it.isWhitespace() })
         execute("/api/admin/push-token/", "POST",
