@@ -8,6 +8,8 @@ import kotlinx.coroutines.withContext
 
 internal class AdminReportsRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
+    suspend fun exportCsv(from:String,to:String):String = withContext(Dispatchers.IO) { api.transactionReportCsv(from,to) }
+
     suspend fun load(from: String, to: String): AdminReportData = withContext(Dispatchers.IO) {
         val json = api.reportSummary(from, to)
         fun rows(key: String): List<ReportRow> = json.optJSONArray(key)?.let { arr ->
