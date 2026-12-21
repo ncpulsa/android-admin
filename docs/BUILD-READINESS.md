@@ -17,7 +17,7 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 - Kegagalan registrasi FCM tidak memblokir login, dan pembatalan coroutine diteruskan.
 - Notifikasi native memakai teks generik; payload notification otomatis dari Firebase saat background tetap harus dipastikan generik di sisi server.
 - Live Chat teks saja; tidak ada upload atau lampiran.
-- Testing Live tidak menghubungkan endpoint submit yang dapat mendebit saldo.
+- Testing Live memang memiliki endpoint submit Production nyata: setelah konfirmasi, server dapat memotong saldo member dan mengirim order ke Digiflazz. Fitur ini berisiko finansial dan wajib diuji hanya dengan izin, akun uji, serta nomor tujuan yang benar; jangan jalankan saat audit.
 - Batas isolasi produksi dipertahankan.
 
 ## Penghalang sebelum build standar
@@ -25,7 +25,7 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 1. Gradle Wrapper belum ada: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, dan `gradle-wrapper.jar` belum tersedia. Ini menghalangi build lokal standar melalui wrapper, tetapi bukan penghalang workflow manual karena workflow memasang Gradle 8.9 secara eksplisit.
 2. Belum ada hasil compile/debug APK maupun unit test. Pemeriksaan source statis tidak dapat membuktikan bahwa semua Kotlin/Compose source berhasil dikompilasi.
 3. Endpoint registrasi/pencabutan token FCM Admin dan pengiriman notifikasi operasional sudah disiapkan di Worker PR #128 dan mirror Ro0TN3T PR #258. Belum aktif di produksi karena PR belum digabungkan dan migration `0044_admin_push_tokens.sql` belum diterapkan ke D1. Pengujian end-to-end di perangkat tetap diperlukan.
-4. Endpoint penghapusan permanen tiket Live Chat saat ini memeriksa role Super Admin dan confirmation string, tetapi belum memeriksa bahwa status tiket benar-benar `closed`. APK hanya menampilkan aksi untuk tiket tertutup; backend tetap perlu diperbaiki agar aturan ini aman terhadap pemanggilan langsung.
+4. Penghapusan permanen Live Chat kini memiliki pemeriksaan server-side `status === closed` pada Worker PR #128 dan mirror Ro0TN3T PR #258. Guard ini belum aktif di produksi karena PR belum digabungkan.
 5. Sesi admin backend bersifat stateless dan logout server belum menyediakan pencabutan sesi individual. Penghapusan cookie lokal tidak membatalkan token yang sudah dicuri sebelum kedaluwarsa.
 
 ## Jalur build manual dan checklist
@@ -34,10 +34,10 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 - Workflow memasang JDK 17, Android SDK platform/build-tools 35, dan Gradle 8.9 secara eksplisit. Workflow menjalankan `testDebugUnitTest` sebelum `assembleDebug`. Workflow belum dijalankan.
 - [ ] Lengkapi Gradle Wrapper resmi jika build lokal melalui Android Studio/Termux diperlukan.
 - [ ] Setelah persetujuan build diberikan, jalankan workflow manual atau build lokal yang sudah memiliki wrapper.
-- [ ] Pastikan workflow lulus unit test dan kompilasi; jika gagal, perbaiki source lalu ulangi hanya setelah persetujuan.
+- [ ] Pastikan workflow Admin APK lulus unit test dan kompilasi; workflow Android Member Build yang berjalan dari PR Worker bukan bukti compile/build untuk repo Admin APK.
 - [ ] Perbaiki seluruh error compile tanpa menghapus atau menurunkan fitur.
 - [x] Menambahkan unit test awal untuk formatter privasi dan permission policy.
-- [ ] Jalankan unit test; perluasan test session store/API error handling dan model parser masih diperlukan.
+- [ ] Jalankan unit test Admin APK; perluasan test session store/API error handling dan model parser masih diperlukan.
 - [ ] Uji login, restore sesi, logout, navigasi permission, pagination, chat teks, dan tampilan pada perangkat Android.
 - [ ] Uji APK pada Oppo Reno 5 dan Redmi 12 sebelum menyetujui rilis.
 - [ ] Periksa ukuran APK, manifest final, permission, serta tidak ada secret server di artefak.
