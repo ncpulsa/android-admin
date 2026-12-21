@@ -73,6 +73,19 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
             else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark) }
         }
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E8)),
+            border = BorderStroke(1.dp, Color(0xFFEAD7B5)),
+            shape = RoundedCornerShape(10.dp)
+        ) {
+            Text(
+                "Catatan server: saat daftar deposit dimuat, backend otomatis menandai deposit yang melewati masa berlaku sebagai expired. APK tidak menyetujui, menolak, atau mengubah saldo.",
+                modifier = Modifier.padding(10.dp),
+                color = Color(0xFF76531B),
+                fontSize = 10.sp
+            )
+        }
         page?.summary?.let { s ->
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
