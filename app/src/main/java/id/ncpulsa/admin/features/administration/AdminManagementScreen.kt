@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -95,7 +96,7 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
                         OutlinedTextField(username, { username = it }, label = { Text("Username") }, singleLine = true)
                         OutlinedTextField(displayName, { displayName = it }, label = { Text("Nama tampilan") }, singleLine = true)
                         OutlinedTextField(email, { email = it }, label = { Text("Email (opsional)") }, singleLine = true)
-                        OutlinedTextField(password, { password = it }, label = { Text("Password (minimal 12 karakter)") }, singleLine = true)
+                        OutlinedTextField(password, { password = it }, label = { Text("Password (minimal 12 karakter)") }, visualTransformation = PasswordVisualTransformation(), singleLine = true)
                     } else {
                         Text("@" + (selected?.username ?: "") + " • " + (selected?.displayName ?: ""))
                         Text("Perubahan akun sendiri tidak diizinkan. Gunakan admin Super Admin lain.", style = MaterialTheme.typography.bodySmall)
