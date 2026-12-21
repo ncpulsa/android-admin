@@ -1,3 +1,9 @@
+## 2026-12-22 — audit batas Testing Live
+
+- Memastikan layar Testing Live hanya memanggil endpoint options dan preview.
+- Endpoint submit yang memotong saldo dan membuat transaksi tidak dipanggil atau dihubungkan ke UI APK.
+- Menambahkan batasan tersebut ke dokumentasi arsitektur.
+
 ## 2026-12-22 — transparansi efek samping endpoint
 
 - Menjelaskan pada layar Deposit bahwa backend otomatis mengubah deposit kedaluwarsa menjadi expired saat daftar dimuat.
