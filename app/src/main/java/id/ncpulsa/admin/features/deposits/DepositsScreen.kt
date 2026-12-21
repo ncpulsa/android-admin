@@ -132,9 +132,9 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) },
                 enabled = !loading && offset > 0) { Text("Sebelumnya") }
-            Text("Halaman " + (offset / (page?.limit ?: 50) + 1), fontSize = 10.sp, color = Muted)
-            Button(onClick = { load(offset + (page?.limit ?: 50), status) },
-                enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 50)) { Text("Berikutnya") }
+            Text("Halaman " + (offset / (page?.limit ?: 10) + 1), fontSize = 10.sp, color = Muted)
+            Button(onClick = { load(offset + (page?.limit ?: 10), status) },
+                enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 10)) { Text("Berikutnya") }
         }
 
     }
