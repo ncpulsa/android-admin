@@ -144,6 +144,19 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun updateGoogleDriveConfig(clientId:String,clientSecret:String):JSONObject {
+        require(clientId.matches(Regex("[0-9]+-[a-zA-Z0-9_-]+\\.apps\\.googleusercontent\\.com")) && (clientSecret.isBlank() || clientSecret.length in 10..512))
+        val body=JSONObject().put("client_id",clientId.trim())
+        if(clientSecret.isNotBlank()) body.put("client_secret",clientSecret)
+        val response=execute("/api/drive/config","PUT",body.toString(),true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun disconnectGoogleDrive():JSONObject {
+        val response=execute("/api/drive/disconnect","POST","{}",true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun googleDriveConfig(): JSONObject {
         val response = execute("/api/drive/config", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
