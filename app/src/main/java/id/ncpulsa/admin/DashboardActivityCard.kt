@@ -61,7 +61,7 @@ fun DashboardActivityCard(
 
 private fun actionLabel(action: String): String {
     val readable = action.replace('.', ' ').replace('_', ' ').trim()
-    return readable.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale("id", "ID")) else it.toString() }
+    return readable.replaceFirstChar { if (it.isLowerCase()) it.uppercase(Locale("id", "ID")) else it.toString() }
         .ifBlank { "Aktivitas admin" }
 }
 
