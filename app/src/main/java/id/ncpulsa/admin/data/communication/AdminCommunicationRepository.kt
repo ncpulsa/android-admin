@@ -40,26 +40,12 @@ internal class AdminCommunicationRepository(context: Context) {
         } }.orEmpty()
     }
 
-    suspend fun gatewayStatus(): WhatsAppGatewayStatus = withContext(Dispatchers.IO) {
-        val json = api.whatsappGatewayConfig()
-        WhatsAppGatewayStatus(json.optBoolean("configured"), json.optString("gateway_url"),
-            json.optBoolean("secret_saved"))
-    }
-
-    suspend fun updateGateway(url:String,secret:String) = withContext(Dispatchers.IO) { api.updateWhatsAppGatewayConfig(url,secret) }
-    suspend fun testGateway():String = withContext(Dispatchers.IO) { api.testWhatsAppGateway().optString("message","Gateway berhasil diuji.") }
-    suspend fun gatewayRuntimeStatus():String = withContext(Dispatchers.IO) { api.whatsappGatewayRuntimeStatus().toString() }
-    suspend fun connectGateway():String = withContext(Dispatchers.IO) { api.connectWhatsAppGateway().toString() }
-    suspend fun disconnectGateway():String = withContext(Dispatchers.IO) { api.disconnectWhatsAppGateway().toString() }
-
-
     suspend fun updateCustomerService(number:String) = withContext(Dispatchers.IO) { api.updateCustomerServiceNumber(number) }
 
     suspend fun customerService(): CustomerServiceStatus = withContext(Dispatchers.IO) {
         val json = api.customerServiceNumber()
         CustomerServiceStatus(json.optString("whatsapp_number"))
     }
-
 
     suspend fun updateEmailBridge(secret:String) = withContext(Dispatchers.IO) { api.updateEmailBridgeConfig(secret) }
 
