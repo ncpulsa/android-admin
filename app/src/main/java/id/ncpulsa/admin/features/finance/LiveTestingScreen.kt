@@ -114,7 +114,7 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
                     }
                 }, modifier = Modifier.fillMaxWidth()) { Text(if (inquiryLoading) "Mengirim inquiry..." else "Inquiry PLN Pascabayar") }
         } else if (product?.type == "prepaid") {
-            Button(enabled = !submitting && quote?.sufficient == true && destination.length in 5..40 && product != null && member != null,
+            Button(enabled = !submitting && quote?.sufficient == true && destination.matches(Regex("[0-9A-Za-z.+-]{5,40}")) && product != null && member != null,
                 onClick = { confirmingSubmit = true }, modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) {
                 Text("Kirim Transaksi Live")
@@ -152,7 +152,7 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
                     val requestId = pendingRequestId ?: UUID.randomUUID().toString().also { pendingRequestId = it }
                     runCatching { repo.submitLiveTest(member!!.id, product!!.code, destination, requestId) }
                         .onSuccess {
-                            result = it; confirmingSubmit = false; pendingRequestId = null
+                            result = it; confirmingSubmit = false; pendingRequestId = null; quote = null
                             message = if (it.optBoolean("duplicate")) "ID pengujian yang sama sudah diproses; tidak ada order provider baru." else "Respons transaksi Live diterima."
                         }.onFailure {
                             error = it.message ?: "Transaksi Live belum terkonfirmasi. Jika mencoba lagi, ID idempotensi yang sama akan digunakan."
