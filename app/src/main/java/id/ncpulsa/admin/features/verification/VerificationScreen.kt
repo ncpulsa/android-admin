@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.verification
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -58,7 +60,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
             else TextButton(onClick = { load(status) }) { Text("Muat ulang", color = TealDark) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("pending" to "Menunggu", "approved" to "Disetujui", "rejected" to "Ditolak", "all" to "Semua").forEach { item ->
                 FilterChip(selected = status == item.first, onClick = {
                     if (status != item.first) { status = item.first; load(item.first) }
