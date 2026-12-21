@@ -38,7 +38,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminDepositsPage?>(null) }
     var offset by remember { mutableIntStateOf(0) }
-    var status by remember { mutableStateOf("all") }
+    var status by remember { mutableStateOf("pending") }
     var query by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -51,16 +51,16 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         scope.launch {
             loading = true
             error = null
-            runCatching { repository.loadPage(offset = targetOffset, status = targetStatus) }
+            runCatching { repository.loadPage(limit = 10, offset = targetOffset, status = targetStatus) }
                 .onSuccess { page = it; offset = it.offset }
                 .onFailure { error = it.message ?: "Deposit gagal dimuat." }
             loading = false
         }
     }
-    LaunchedEffect(repository) { load(0, status) }
+    LaunchedEffect(repository) { load(0, "pending") }
     val term = query.trim().lowercase(Locale("id", "ID"))
     val visible = page?.items.orEmpty().filter { item ->
-        term.isBlank() || listOf(item.id, item.userId, item.username).any {
+        term.isBlank() || listOf(item.id, item.userId, item.username, item.amount.toString()).any {
             it.lowercase(Locale("id", "ID")).contains(term)
         }
     }
@@ -77,18 +77,25 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
             else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark) }
         }
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = Color(0xFFFFF7E8)),
-            border = BorderStroke(1.dp, Color(0xFFEAD7B5)),
-            shape = RoundedCornerShape(10.dp)
-        ) {
-            Text(
-                "Catatan server: saat daftar deposit dimuat, backend otomatis menandai deposit yang melewati masa berlaku sebagai expired. APK tidak menyetujui, menolak, atau mengubah saldo.",
-                modifier = Modifier.padding(10.dp),
-                color = Color(0xFF76531B),
-                fontSize = 10.sp
-            )
+        page?.summary?.let { summary ->
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFFE8F7F8)),
+                border = BorderStroke(1.dp, Color(0xFFB9E3E6)),
+                shape = RoundedCornerShape(13.dp)
+            ) {
+                Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        Text("Perlu diperiksa", color = TealDark, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                        Text(summary.pending.toString() + " deposit menunggu keputusan", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                        Text("Pastikan pembayaran sudah diterima sebelum menyetujui.", color = Muted, fontSize = 10.sp)
+                    }
+                    Button(onClick = { if (status != "pending") { status = "pending"; query = ""; load(0, "pending") } },
+                        enabled = !loading, colors = ButtonDefaults.buttonColors(containerColor = TealDark),
+                        contentPadding = PaddingValues(horizontal = 13.dp, vertical = 10.dp)) { Text("Periksa", fontSize = 11.sp) }
+                }
+            }
         }
         page?.summary?.let { s ->
             Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -105,7 +112,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("all" to "Semua", "pending" to "Menunggu", "approved" to "Disetujui",
+            listOf("pending" to "Menunggu", "all" to "Semua", "approved" to "Disetujui",
                 "rejected" to "Ditolak", "cancelled" to "Dibatalkan", "expired" to "Expired").forEach { pair ->
                 FilterChip(selected = status == pair.first,
                     onClick = { if (status != pair.first) { status = pair.first; query = ""; load(0, pair.first) } },
@@ -114,8 +121,8 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         }
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, label = { Text("Cari deposit pada halaman ini") },
-            placeholder = { Text("ID deposit, username, atau ID anggota") },
+            singleLine = true, label = { Text("Cari deposit") },
+            placeholder = { Text("Username, nominal, ID deposit, ID anggota") },
             shape = RoundedCornerShape(12.dp)
         )
         if (error != null) Text("Gagal memuat deposit: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
@@ -191,22 +198,30 @@ private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
         colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
         Column(Modifier.padding(13.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(item.username.ifBlank { "Anggota NcPulsa" }, modifier = Modifier.weight(1f),
-                    color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-                Text(item.status.uppercase(), color = statusColor, fontWeight = FontWeight.Bold, fontSize = 10.sp)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(item.username.ifBlank { "Anggota NcPulsa" }, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+                    Text("ID anggota: " + item.userId, color = Muted, fontSize = 9.sp)
+                }
+                Surface(color = statusColor.copy(alpha = 0.10f), shape = RoundedCornerShape(50)) {
+                    Text(item.status.replace("_", " ").uppercase(), modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                        color = statusColor, fontWeight = FontWeight.Bold, fontSize = 9.sp)
+                }
             }
             Text("Nominal: " + formatRupiah(item.amount), color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
-            Text("ID: " + item.id, color = Muted, fontSize = 9.sp)
-            Text("ID anggota: " + item.userId, color = Muted, fontSize = 9.sp)
-            Text("Dibuat: " + formatWib(item.createdAt), color = Muted, fontSize = 10.sp)
+            Text("Nomor deposit: " + item.id, color = Muted, fontSize = 9.sp)
+            Text("Dibuat " + formatWib(item.createdAt), color = Muted, fontSize = 10.sp)
             if (item.expiresAt.isNotBlank()) Text("Kedaluwarsa: " + formatWib(item.expiresAt), color = Muted, fontSize = 10.sp)
             Text(if (item.hasProof) "Bukti transfer tersedia" else "Belum ada bukti transfer",
                 color = if (item.hasProof) TealDark else Muted, fontSize = 10.sp)
             if (item.adminNote.isNotBlank()) Text("Catatan: " + item.adminNote, color = Muted, fontSize = 10.sp)
             if (item.status.equals("pending", ignoreCase = true)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { onDecision("approved") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.buttonColors(containerColor = TealDark)) { Text("Setujui", fontSize = 11.sp) }
-                    OutlinedButton(onClick = { onDecision("rejected") }, modifier = Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Tolak", fontSize = 11.sp) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(onClick = { onDecision("approved") }, modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = TealDark),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 11.dp)) { Text("✓  Setujui deposit", fontSize = 11.sp) }
+                    OutlinedButton(onClick = { onDecision("rejected") }, modifier = Modifier.weight(1f).heightIn(min = 46.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 11.dp)) { Text("Tolak", fontSize = 11.sp) }
                 }
             }
         }
