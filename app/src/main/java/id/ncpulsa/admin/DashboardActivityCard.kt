@@ -19,7 +19,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 @Composable
-fun DashboardActivityCard(
+internal fun DashboardActivityCard(
     activities: List<AdminDashboardActivity>,
     onNavigate: (String) -> Unit
 ) {
