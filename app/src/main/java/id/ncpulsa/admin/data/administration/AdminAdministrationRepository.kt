@@ -15,6 +15,10 @@ internal class AdminAdministrationRepository(context: Context) {
         api.updateGoogleDriveConfig(clientId,clientSecret).optString("message","Kredensial Google Drive berhasil disimpan.")
     }
 
+    suspend fun startDriveOAuth(): String = withContext(Dispatchers.IO) {
+        api.googleDriveOAuthStartUrl()
+    }
+
     suspend fun disconnectDrive():String = withContext(Dispatchers.IO) {
         api.disconnectGoogleDrive().optString("message","Google Drive berhasil dilepas.")
     }
