@@ -22,6 +22,14 @@ internal class AdminAdministrationRepository(context: Context) {
         )
     }
 
+    suspend fun createAdmin(username: String, displayName: String, email: String, password: String, roleId: String) = withContext(Dispatchers.IO) {
+        api.createManagedAdmin(username, displayName, email, password, roleId)
+    }
+
+    suspend fun updateAdmin(id: String, roleId: String, status: String) = withContext(Dispatchers.IO) {
+        api.updateManagedAdmin(id, roleId, status)
+    }
+
     suspend fun admins(): Pair<List<ManagedAdmin>, List<AdminRole>> = withContext(Dispatchers.IO) {
         val json = api.adminManagement()
         val admins = json.optJSONArray("admins")?.let { rows -> (0 until rows.length()).mapNotNull { i ->
