@@ -1,7 +1,7 @@
 package id.ncpulsa.admin.data.catalog
 
 internal data class AdminProduct(
-    val id: String, val name: String, val sku: String, val brand: String, val categoryId: String,
+    val id: String, val name: String, val sku: String, val brand: String, val categoryId: String, val categoryName: String,
     val costPrice: Long, val sellingPrice: Long, val effectivePrice: Long, val margin: Long,
     val pricingMode: String, val status: String, val productType: String,
     val providerActive: Boolean, val availability: String, val stock: String,
