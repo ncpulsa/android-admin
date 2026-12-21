@@ -242,7 +242,6 @@ private fun ChatConversation(
     onDraft: (String) -> Unit,
     onBack: () -> Unit,
     onContactDetails: () -> Unit,
-    onDismissContactDetails: () -> Unit,
     onSend: () -> Unit,
     loading: Boolean,
     sending: Boolean,
