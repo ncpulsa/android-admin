@@ -88,7 +88,8 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             shape = RoundedCornerShape(12.dp)
         )
 
-        message?.let { Text(it, color = TealDark, fontSize = 11.sp) }\n        if (error != null) Text("Gagal memuat pengguna: $error", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        message?.let { Text(it, color = TealDark, fontSize = 11.sp) }
+        if (error != null) Text("Gagal memuat pengguna: $error", color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
 
         if (page != null) {
             Text(
