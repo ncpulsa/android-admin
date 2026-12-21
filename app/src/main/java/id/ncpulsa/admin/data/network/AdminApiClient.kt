@@ -62,6 +62,18 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun reportSummary(from: String, to: String): JSONObject {
+        require(from.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) && to.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
+        val response = execute("/api/reports/summary?from=$from&to=$to", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun auditLogs(limit: Int = 50): JSONObject {
+        require(limit in 1..200)
+        val response = execute("/api/audit?limit=$limit", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun wallets(limit: Int = 50, offset: Int = 0, search: String = ""): JSONObject {
         require(limit in 1..100 && offset >= 0 && search.length <= 100)
         val encoded = java.net.URLEncoder.encode(search, "UTF-8")
