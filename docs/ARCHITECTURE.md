@@ -24,7 +24,7 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengel
 | `ui/theme/DesignColors.kt` | Token warna bersama aplikasi. |
 | `data/auth/AdminSessionStore.kt` | Penyimpanan cookie sesi terenkripsi melalui Android Keystore AES-GCM. |
 | `data/auth/AdminAuthRepository.kt` | Login, pemulihan sesi, logout, dan registrasi FCM. |
-| `data/network/AdminApiClient.kt` | HTTP client untuk API NcPulsa, cookie admin, dan token push. |
+| `data/network/AdminApiClient.kt` | HTTP client untuk API NcPulsa, cookie admin, dashboard, dan token push. |
 | `ui/login/AdminLoginScreen.kt` | Formulir login native ke endpoint autentikasi Admin. |
 | `ui/navigation/AdminShell.kt` | Scaffold, top bar, bottom navigation, dan menu sheet. |
 | `navigation/AdminMenuGroups.kt` | Definisi grup dan item menu navigasi. |
@@ -34,7 +34,7 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengel
 | `DashboardDigiflazzCard.kt` | Kartu saldo Digiflazz dan tombol refresh pratinjau. |
 | `DashboardQuickActions.kt` | Akses cepat ke modul Pengguna, Deposit, dan Chat. |
 | `DashboardActivityCard.kt` | Ringkasan aktivitas terbaru dan navigasi Audit Log. |
-| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
+| `data/dashboard/AdminDashboardRepository.kt` | Memuat ringkasan dashboard dan aktivitas admin melalui endpoint terautentikasi. |\n| `data/dashboard/AdminDashboardData.kt` | Model respons dashboard dan aktivitas admin. |\n| `features/modules/ModulePreviewScreen.kt` | Orkestrasi layar modul, pencarian/filter lokal, dan navigasi ke detail/formulir. |
 | `features/modules/content/ModuleSummaryStrip.kt` | Kartu ringkasan placeholder untuk tiap kelompok modul. |
 | `features/modules/content/ModuleSpecificContent.kt` | Dispatcher ringan ke konten domain. |
 | `features/modules/content/UserIdentityContent.kt` | Pratinjau Pengguna dan Verifikasi Identitas. |
@@ -108,3 +108,12 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - Channel Android dirutekan berdasarkan field `event` yang dikirim Worker: `deposit_pending`, `support_new_ticket`, `support_new_message`, `identity_verification_pending`, dan `admin_login_rate_limited`.
 - Implementasi APK sudah ditulis di branch source, tetapi belum diuji kompilasi/perangkat. Backend branch notifikasi belum merge/deploy sehingga registrasi token belum aktif pada Worker produksi.
 - Jangan menganggap push sudah aktif sampai backend branch direview, migration diterapkan, Worker dideploy, dan alur login/token diuji pada environment yang disetujui.
+
+
+## Integrasi dashboard
+- Dashboard menggunakan `GET /api/dashboard` melalui `AdminApiClient` dan `AdminDashboardRepository`.
+- Kartu ringkasan membaca jumlah pengguna, transaksi hari ini, deposit pending (API mengecualikan deposit expired), dan keuntungan bersih hari ini.
+- Aktivitas terbaru membaca `recent_activity` dan menampilkan waktu dalam zona `Asia/Jakarta`.
+- Tombol muat ulang memanggil endpoint dashboard kembali; data tidak diperbarui otomatis.
+- Kartu saldo Digiflazz tetap ditampilkan, tetapi tombol refresh dinonaktifkan sampai endpoint saldo provider diaudit dan diintegrasikan.
+- Modul selain dashboard masih berupa pratinjau dan belum boleh dianggap terhubung ke API.
