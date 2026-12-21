@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminAdministrationRepository
@@ -17,24 +18,34 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
     val repo = remember(context) { AdminAdministrationRepository(context) }
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<DriveAdminStatus?>(null) }
+    var isSuperAdmin by remember { mutableStateOf(false) }
+    var clientId by remember { mutableStateOf("") }
+    var clientSecret by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
+    var saving by remember { mutableStateOf(false) }
+    var disconnectConfirm by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
 
     fun load() {
         scope.launch {
-            loading = true
-            error = null
-            runCatching { repo.driveStatus() }
-                .onSuccess { status = it }
-                .onFailure { error = it.message ?: "Status Google Drive gagal dimuat." }
+            loading = true; error = null
+            runCatching { repo.driveStatus() }.onSuccess {
+                status = it
+                if (clientId.isBlank()) clientId = it.clientId
+            }.onFailure { error = it.message ?: "Status Google Drive gagal dimuat." }
             loading = false
         }
     }
-    LaunchedEffect(repo) { load() }
+    LaunchedEffect(repo) {
+        runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
+        load()
+    }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AdministrationHeader("Google Drive", "Status koneksi Drive • pemeriksaan menghubungi Google", loading, ::load)
+        AdministrationHeader("Google Drive", "Kredensial dan status koneksi Drive", loading, ::load)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+        message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
             AdministrationCard("Kredensial Google Drive", listOf(
                 "Konfigurasi" to if (data.configured) "Tersimpan" else "Belum diatur",
@@ -42,11 +53,48 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                 "Akun Google" to data.googleEmail,
                 "Koneksi Drive" to if (data.connected) "Terhubung" else "Tidak terhubung"
             ), data.message)
-            Text("Dokumen KTP dan selfie tetap disimpan di Google Drive. APK ini tidak memindahkan dokumen ke Cloudflare R2.", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
-        } ?: if (!loading && error == null) {
-            Text("Status belum tersedia.", fontSize = 11.sp)
-        } else {
-            Unit
+            Text("Dokumen KTP dan selfie tetap disimpan di Google Drive. APK tidak memindahkan dokumen ke Cloudflare R2.", color = MaterialTheme.colorScheme.primary, fontSize = 11.sp)
         }
+        if (isSuperAdmin) {
+            OutlinedTextField(clientId, { clientId = it }, modifier = Modifier.fillMaxWidth(),
+                label = { Text("Google OAuth Web Client ID") }, singleLine = true)
+            OutlinedTextField(clientSecret, { if (it.length <= 512) clientSecret = it },
+                modifier = Modifier.fillMaxWidth(), label = { Text("Client Secret baru (kosong = tetap)") },
+                visualTransformation = PasswordVisualTransformation(), singleLine = true)
+            Button(enabled = !saving && clientId.contains(".apps.googleusercontent.com") &&
+                (clientSecret.isBlank() || clientSecret.length >= 10),
+                onClick = {
+                    scope.launch {
+                        saving = true; error = null
+                        runCatching { repo.updateDriveConfig(clientId, clientSecret) }.onSuccess {
+                            clientSecret = ""; message = it; load()
+                        }.onFailure { error = it.message ?: "Kredensial Google Drive gagal disimpan." }
+                        saving = false
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial Drive") }
+            if (status?.connected == true) {
+                OutlinedButton(enabled = !saving, onClick = { disconnectConfirm = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Putuskan Akun Google")
+                }
+            }
+        } else Text("Pengaturan Google Drive hanya tersedia untuk Super Admin.", fontSize = 11.sp)
     }
+
+    if (disconnectConfirm) AlertDialog(
+        onDismissRequest = { if (!saving) disconnectConfirm = false },
+        title = { Text("Putuskan Google Drive?") },
+        text = { Text("Koneksi akun Google akan dilepas dari NcPulsa. File yang sudah ada di Google Drive tidak dihapus dan tidak dipindahkan.") },
+        confirmButton = {
+            Button(enabled = !saving, onClick = {
+                scope.launch {
+                    saving = true
+                    runCatching { repo.disconnectDrive() }.onSuccess {
+                        message = it; disconnectConfirm = false; load()
+                    }.onFailure { error = it.message ?: "Google Drive gagal diputuskan." }
+                    saving = false
+                }
+            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Putuskan") }
+        },
+        dismissButton = { TextButton(enabled = !saving, onClick = { disconnectConfirm = false }) { Text("Batal") } }
+    )
 }
