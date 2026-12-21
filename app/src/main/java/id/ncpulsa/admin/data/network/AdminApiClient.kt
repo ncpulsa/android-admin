@@ -231,6 +231,11 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun updateCustomerServiceNumber(number: String) {
+        require(number.matches(Regex("62[0-9]{8,13}")))
+        execute("/api/customer-service/number", "PUT", JSONObject().put("whatsapp_number", number).toString(), true).close()
+    }
+
     fun customerServiceNumber(): JSONObject {
         val response = execute("/api/customer-service/number", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
