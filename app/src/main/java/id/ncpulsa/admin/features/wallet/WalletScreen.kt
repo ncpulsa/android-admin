@@ -69,7 +69,8 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
         Button(onClick = { load(0, query.trim()) }, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
             Text("Cari Wallet")
         }
-        message?.let { Text(it, color = TealDark, fontSize = 11.sp) }\n        if (error != null) Text("Gagal memuat: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        message?.let { Text(it, color = TealDark, fontSize = 11.sp) }
+        if (error != null) Text("Gagal memuat: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
         page?.let { Text("Data: ${it.items.size} akun • halaman ${it.offset / it.limit + 1}", color = Muted, fontSize = 11.sp) }
         LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)) {
