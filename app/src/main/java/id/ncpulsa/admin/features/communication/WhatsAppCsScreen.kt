@@ -5,6 +5,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Muted
@@ -21,6 +22,9 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
     var gateway by remember { mutableStateOf<WhatsAppGatewayStatus?>(null) }
     var cs by remember { mutableStateOf<CustomerServiceStatus?>(null) }
     var number by remember { mutableStateOf("") }
+    var gatewayUrl by remember { mutableStateOf("") }
+    var gatewaySecret by remember { mutableStateOf("") }
+    var gatewayRuntime by remember { mutableStateOf("") }
     var isSuperAdmin by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
@@ -31,7 +35,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
         scope.launch {
             loading = true; error = null
             runCatching { repo.gatewayStatus() to repo.customerService() }.onSuccess {
-                gateway = it.first; cs = it.second; number = it.second.number
+                gateway = it.first; cs = it.second; number = it.second.number; gatewayUrl = it.first.gatewayUrl
             }.onFailure { error = it.message ?: "Status WhatsApp gagal dimuat." }
             loading = false
         }
@@ -42,7 +46,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
     }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        CommunicationScreenHeader("WhatsApp CS", "Gateway dan nomor Customer Service", loading, ::load)
+        CommunicationScreenHeader("WhatsApp CS", "Gateway, koneksi WhatsApp, dan nomor Customer Service", loading, ::load)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         gateway?.let { data ->
@@ -50,7 +54,49 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
                 "Konfigurasi" to if (data.configured) "Tersimpan" else "Belum dikonfigurasi",
                 "Gateway URL" to data.gatewayUrl,
                 "Secret" to if (data.secretSaved) "Tersimpan (rahasia)" else "Belum tersimpan"
-            ), "Secret Gateway tidak ditampilkan. Pengaturan Gateway belum memiliki endpoint perubahan yang terverifikasi.")
+            ), "Secret tidak ditampilkan kembali. Gunakan secret baru hanya bila memang ingin menggantinya.")
+            if (isSuperAdmin) {
+                OutlinedTextField(gatewayUrl, { gatewayUrl = it }, modifier = Modifier.fillMaxWidth(),
+                    label = { Text("URL Gateway HTTPS") }, singleLine = true)
+                OutlinedTextField(gatewaySecret, { gatewaySecret = it }, modifier = Modifier.fillMaxWidth(),
+                    label = { Text("Secret Gateway baru (minimal 32 karakter)") },
+                    visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                Button(enabled = !saving && gatewayUrl.startsWith("https://") && (gatewaySecret.isBlank() || gatewaySecret.length >= 32),
+                    onClick = {
+                        scope.launch {
+                            saving = true; error = null
+                            runCatching { repo.updateGateway(gatewayUrl, gatewaySecret) }.onSuccess {
+                                gatewaySecret = ""; message = "Konfigurasi Gateway tersimpan terenkripsi."; load()
+                            }.onFailure { error = it.message ?: "Konfigurasi Gateway gagal disimpan." }
+                            saving = false
+                        }
+                    }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Konfigurasi Gateway") }
+                OutlinedButton(enabled = !saving && data.configured, onClick = {
+                    scope.launch {
+                        saving = true
+                        runCatching { repo.testGateway() }.onSuccess { gatewayRuntime = it; message = it }
+                            .onFailure { error = it.message ?: "Tes Gateway gagal." }
+                        saving = false
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Tes Koneksi Gateway") }
+                OutlinedButton(enabled = !saving && data.configured, onClick = {
+                    scope.launch {
+                        saving = true
+                        runCatching { repo.connectGateway() }.onSuccess { gatewayRuntime = it; message = "Perintah koneksi: " + it }
+                            .onFailure { error = it.message ?: "Perintah koneksi gagal." }
+                        saving = false
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Hubungkan WhatsApp") }
+                OutlinedButton(enabled = !saving && data.configured, onClick = {
+                    scope.launch {
+                        saving = true
+                        runCatching { repo.disconnectGateway() }.onSuccess { gatewayRuntime = it; message = "Perintah putus koneksi: " + it }
+                            .onFailure { error = it.message ?: "Perintah putus koneksi gagal." }
+                        saving = false
+                    }
+                }, modifier = Modifier.fillMaxWidth()) { Text("Putuskan WhatsApp") }
+                if (gatewayRuntime.isNotBlank()) Text("Respons Gateway: " + gatewayRuntime, fontSize = 10.sp, color = Muted)
+            } else Text("Pengaturan Gateway hanya tersedia untuk Super Admin.", color = Muted, fontSize = 11.sp)
         }
         cs?.let { data ->
             CommunicationInfoCard("Nomor Customer Service", listOf(
@@ -69,9 +115,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
                             }.onFailure { error = it.message ?: "Nomor Customer Service gagal disimpan." }
                             saving = false
                         }
-                    }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Nomor CS") }
-            } else {
-                Text("Perubahan nomor Customer Service hanya tersedia untuk Super Admin.", color = Muted, fontSize = 11.sp)
+                    }, modifier = Modifier.fillMaxWidth()) { Text("Simpan Nomor CS") }
             }
         }
         if (gateway == null && cs == null && !loading && error == null) Text("Belum ada data WhatsApp.", color = Muted)
