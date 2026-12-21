@@ -92,24 +92,17 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                         Text(summary.pending.toString() + " deposit menunggu keputusan", color = Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                         Text("Pastikan pembayaran sudah diterima sebelum menyetujui.", color = Muted, fontSize = 10.sp)
                     }
-                    Button(onClick = { if (status != "pending") { status = "pending"; query = ""; load(0, "pending") } },
+                    Button(onClick = { status = "pending"; query = ""; load(0, "pending") },
                         enabled = !loading, colors = ButtonDefaults.buttonColors(containerColor = TealDark),
-                        contentPadding = PaddingValues(horizontal = 13.dp, vertical = 10.dp)) { Text("Periksa", fontSize = 11.sp) }
+                        contentPadding = PaddingValues(horizontal = 13.dp, vertical = 10.dp)) { Text("Periksa ulang", fontSize = 11.sp) }
                 }
             }
         }
         page?.summary?.let { s ->
-            Column(verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    SummaryTile("Menunggu", s.pending, Modifier.weight(1f))
-                    SummaryTile("Disetujui", s.approved, Modifier.weight(1f))
-                    SummaryTile("Ditolak", s.rejected, Modifier.weight(1f))
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    SummaryTile("Expired", s.expired, Modifier.weight(1f))
-                    SummaryTile("Dibatalkan", s.cancelled, Modifier.weight(1f))
-                    SummaryTile("Total", s.total, Modifier.weight(1f))
-                }
+            Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                SummaryTile("Disetujui", s.approved, Modifier.weight(1f))
+                SummaryTile("Ditolak", s.rejected, Modifier.weight(1f))
+                SummaryTile("Expired", s.expired, Modifier.weight(1f))
             }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
