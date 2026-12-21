@@ -379,7 +379,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
 
     /** Reads the balance through the existing server-side Digiflazz endpoint. */
     fun digiflazzBalance(): JSONObject {
-        val response = execute("/api/provider/digiflazz/balance", "POST", "{}", authenticated = true)
+        val response = execute("/api/provider/digiflazz/balance", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
