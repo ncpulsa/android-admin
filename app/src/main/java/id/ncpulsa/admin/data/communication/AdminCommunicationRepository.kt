@@ -46,6 +46,12 @@ internal class AdminCommunicationRepository(context: Context) {
             json.optBoolean("secret_saved"))
     }
 
+    suspend fun updateGateway(url:String,secret:String) = withContext(Dispatchers.IO) { api.updateWhatsAppGatewayConfig(url,secret) }
+    suspend fun testGateway():String = withContext(Dispatchers.IO) { api.testWhatsAppGateway().optString("message","Gateway berhasil diuji.") }
+    suspend fun gatewayRuntimeStatus():String = withContext(Dispatchers.IO) { api.whatsappGatewayRuntimeStatus().toString() }
+    suspend fun connectGateway():String = withContext(Dispatchers.IO) { api.connectWhatsAppGateway().toString() }
+    suspend fun disconnectGateway():String = withContext(Dispatchers.IO) { api.disconnectWhatsAppGateway().toString() }
+
     suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
 
     suspend fun updateCustomerService(number:String) = withContext(Dispatchers.IO) { api.updateCustomerServiceNumber(number) }
