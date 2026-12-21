@@ -1,3 +1,12 @@
+## 2026-12-22 — kontrol menu berdasarkan hak akses server
+
+- Memperluas model identitas admin agar menyimpan permission yang dikembalikan oleh GET /api/auth/me.
+- Setelah login, aplikasi mengambil profil autentikasi terbaru untuk mendapatkan permission aktual dari server.
+- Menu samping, navigasi bawah, dan pintasan dashboard hanya menampilkan tujuan yang diizinkan oleh role/permission.
+- Menu pengaturan sensitif yang belum memiliki pemetaan permission terverifikasi dibatasi ke Super Admin pada UI; otorisasi server tetap menjadi kontrol utama.
+- Mencatat keterbatasan sesi: endpoint logout saat ini hanya menghapus cookie di respons; belum ada pencabutan sesi admin individual di server.
+- Tidak mengubah backend, Worker, D1, APK Member, Admin Panel produksi, atau konfigurasi Cloudflare. Build APK dan workflow Actions tidak dijalankan.
+
 ## 2026-12-22 — Deposit read-only dan Live Chat teks
 
 - Menambahkan layar Deposit native yang mengambil data dari GET /api/deposits.
