@@ -248,6 +248,7 @@ private fun ChatConversation(
     sending: Boolean,
     error: String?,
     onRefresh: () -> Unit,
+    onDismissContactDetails: () -> Unit,
     showContactDetails: Boolean
 ) {
     val listState = rememberLazyListState()
