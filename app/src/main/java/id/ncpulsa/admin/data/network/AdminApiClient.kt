@@ -62,6 +62,13 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun deposits(limit: Int = 50, offset: Int = 0, status: String = "all"): JSONObject {
+        require(limit in 1..100 && offset >= 0)
+        require(status in setOf("all", "pending", "approved", "rejected", "cancelled", "expired"))
+        val response = execute("/api/deposits?limit=$limit&offset=$offset&status=$status", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun chatTickets(limit: Int = 50, status: String = ""): JSONObject {
         require(limit in 1..100)
         require(status.isBlank() || status in setOf("new", "processing", "resolved", "closed"))
