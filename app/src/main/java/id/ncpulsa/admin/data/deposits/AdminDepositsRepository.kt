@@ -14,7 +14,7 @@ internal class AdminDepositsRepository(context: Context) {
         api.decideDeposit(id, decision, note)
     }
 
-    suspend fun loadPage(limit: Int = 50, offset: Int = 0, status: String = "all"): AdminDepositsPage =
+    suspend fun loadPage(limit: Int = 10, offset: Int = 0, status: String = "all"): AdminDepositsPage =
         withContext(Dispatchers.IO) {
             require(limit in 1..100 && offset >= 0)
             require(status in setOf("all", "pending", "approved", "rejected", "cancelled", "expired"))
