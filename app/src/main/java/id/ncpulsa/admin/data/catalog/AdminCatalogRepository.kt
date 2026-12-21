@@ -58,6 +58,10 @@ internal class AdminCatalogRepository(context: Context) {
         AdminCatalogPage(items, json.optInt("limit", limit), json.optInt("offset", offset))
     }
 
+    suspend fun savePricingRule(scope:String,scopeId:String,level:String,markupType:String,markupValue:Long) = withContext(Dispatchers.IO) {
+        api.savePricingRule(scope,scopeId,level,markupType,markupValue)
+    }
+
     suspend fun pricingRules(): List<AdminPricingRule> = withContext(Dispatchers.IO) {
         val rows = api.pricingRules().optJSONArray("items")
         rows?.let { arr -> (0 until arr.length()).mapNotNull { i ->
