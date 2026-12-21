@@ -34,6 +34,8 @@ internal data class DemoAccountStatus(
 internal class AdminOperationsStatusRepository(context: Context) {
     private val api = AdminApiClient(AdminSessionStore(context.applicationContext))
 
+    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
     suspend fun chatAiStatus(): ChatAiStatus = withContext(Dispatchers.IO) {
         val json = api.supportAiSettings()
         ChatAiStatus(
