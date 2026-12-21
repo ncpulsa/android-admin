@@ -249,6 +249,20 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun adjustWallet(userId: String, amount: Long, direction: String, reason: String): JSONObject {
+        require(userId.matches(Regex("[A-Za-z0-9_-]{1,128}")))
+        require(amount in 1..1_000_000_000_000L && direction in setOf("credit", "debit"))
+        require(reason.trim().length in 5..180)
+        val response = execute(
+            "/api/wallet/adjust",
+            "POST",
+            JSONObject().put("user_id", userId).put("amount", amount)
+                .put("direction", direction).put("reason", reason.trim()).toString(),
+            true
+        )
+        return response.use { JSONObject(it.body?.string().orEmpty()) }
+    }
+
     fun commissions(limit: Int = 100): JSONObject {
         require(limit in 1..200)
         val response = execute("/api/commissions?limit=$limit", "GET", authenticated = true)
