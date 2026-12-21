@@ -62,6 +62,27 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun googleDriveConfig(): JSONObject {
+        val response = execute("/api/drive/config", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun googleDriveStatus(): JSONObject {
+        val response = execute("/api/drive/status", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun adminManagement(): JSONObject {
+        val response = execute("/api/admin-management", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
+    fun accountDeletionRequests(status: String = "all"): JSONObject {
+        require(status in setOf("all", "requested", "approved", "rejected", "completed"))
+        val response = execute("/api/account-deletion-requests/?status=$status", "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun whatsappGatewayConfig(): JSONObject {
         val response = execute("/api/whatsapp/config", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
