@@ -44,6 +44,15 @@ internal class AdminOperationsStatusRepository(context: Context) {
         )
     }
 
+    suspend fun updateChatAi(apiKey:String,enabled:Boolean):ChatAiStatus = withContext(Dispatchers.IO) {
+        val json=api.updateSupportAiSettings(apiKey,enabled)
+        ChatAiStatus(json.optBoolean("configured"),json.optBoolean("enabled"),"gemini-3.8-flash","gemini-3.5-flash-lite")
+    }
+
+    suspend fun testChatAi():String = withContext(Dispatchers.IO) {
+        api.testSupportAiConnection().optString("message","Koneksi AI berhasil diuji.")
+    }
+
     suspend fun identitySecurityStatus(): IdentitySecurityStatus = withContext(Dispatchers.IO) {
         val json = api.identitySecurityStatus()
         IdentitySecurityStatus(
