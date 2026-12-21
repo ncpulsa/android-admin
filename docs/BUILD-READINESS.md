@@ -22,15 +22,17 @@ Status: **belum siap dinyatakan build-ready**. Source dan konfigurasi aplikasi t
 
 ## Penghalang sebelum build standar
 
-1. Gradle Wrapper belum ada: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, dan `gradle-wrapper.jar` belum tersedia.
+1. Gradle Wrapper belum ada: `gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.properties`, dan `gradle-wrapper.jar` belum tersedia. Ini menghalangi build lokal standar melalui wrapper, tetapi bukan penghalang workflow manual karena workflow memasang Gradle 8.9 secara eksplisit.
 2. Belum ada hasil compile/debug APK maupun unit test. Pemeriksaan source statis tidak dapat membuktikan bahwa semua Kotlin/Compose source berhasil dikompilasi.
 3. Endpoint registrasi/pencabutan token FCM khusus admin belum tersedia/diaktifkan pada backend yang diaudit. Notifikasi push operasional belum dapat dianggap aktif end-to-end; login tetap dirancang tidak gagal karena hal ini.
 4. Sesi admin backend bersifat stateless dan logout server belum menyediakan pencabutan sesi individual. Penghapusan cookie lokal tidak membatalkan token yang sudah dicuri sebelum kedaluwarsa.
 
-## Checklist sebelum build pertama
+## Jalur build manual dan checklist
 
-- [ ] Lengkapi Gradle Wrapper resmi yang kompatibel dengan AGP 8.7.3 (Gradle 8.9 atau versi kompatibel yang telah diverifikasi).
-- [ ] Jalankan pemeriksaan Gradle sync dan `assembleDebug` setelah persetujuan build diberikan.
+- Workflow `.github/workflows/build-admin-apk.yml` hanya menggunakan `workflow_dispatch` (manual), tidak berjalan otomatis saat push atau update PR.
+- Workflow memasang JDK 17, Android SDK platform/build-tools 35, dan Gradle 8.9 secara eksplisit. Workflow belum dijalankan.
+- [ ] Lengkapi Gradle Wrapper resmi jika build lokal melalui Android Studio/Termux diperlukan.
+- [ ] Setelah persetujuan build diberikan, jalankan workflow manual atau build lokal yang sudah memiliki wrapper.
 - [ ] Perbaiki seluruh error compile tanpa menghapus atau menurunkan fitur.
 - [ ] Tambahkan dan jalankan unit test untuk formatter privasi, permission policy, session store/API error handling, serta model parser.
 - [ ] Uji login, restore sesi, logout, navigasi permission, pagination, chat teks, dan tampilan pada perangkat Android.
