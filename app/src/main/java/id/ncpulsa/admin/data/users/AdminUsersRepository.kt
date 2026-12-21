@@ -29,7 +29,7 @@ internal class AdminUsersRepository(context: Context) {
         api.resetUserTransactionPin(userId)
     }
 
-    suspend fun loadPage(limit: Int = 50, offset: Int = 0): AdminUsersPage = withContext(Dispatchers.IO) {
+    suspend fun loadPage(limit: Int = 10, offset: Int = 0): AdminUsersPage = withContext(Dispatchers.IO) {
         require(limit in 1..100 && offset >= 0)
         val payload = api.users(limit, offset)
         val items = payload.optJSONArray("items")?.let { rows ->
