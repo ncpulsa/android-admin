@@ -266,3 +266,13 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Semua layar hanya membaca API; tidak ada aksi tambah, edit, hapus, atau perubahan harga.
 - Tidak mengubah Worker, D1, Admin Panel produksi, APK Member, atau penyimpanan dokumen identitas.
 - Belum menjalankan build APK atau kompilasi Kotlin.
+
+
+## 2026-12-22 — Status Provider Digiflazz read-only
+
+- Menambahkan status koneksi Buyer API, pemeriksaan relay, gerbang Production, status webhook, dan riwayat permintaan.
+- Menambahkan status kredensial API Katalog (tanpa membuka API Key) dan riwayat sinkronisasi.
+- Tidak menampilkan response body mentah atau secret.
+- Tidak menjalankan ping, cek saldo live, sinkronisasi katalog, perubahan kredensial, maupun toggle Production.
+- Tidak mengubah Worker, D1, Admin Panel produksi, atau APK Member.
+- Build/compile belum dijalankan.
