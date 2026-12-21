@@ -1,3 +1,11 @@
+## [0.1.0-design] - 2026-12-22 — detail kontak Live Chat
+
+- Menambahkan tombol informasi pada header percakapan untuk membuka detail kontak member.
+- Dialog menampilkan nama, username, nomor HP, user ID, ID percakapan, subjek, dan status dari data tiket yang tersedia.
+- Lampiran belum ditambahkan karena endpoint upload dan aturan penyimpanan belum diaudit; tidak ada upload file yang dilakukan.
+- Pemeriksaan source statis dilakukan; build/kompilasi APK dan uji perangkat tetap belum dijalankan.
+- Tidak mengubah backend produksi, Admin Panel, APK Member, Worker, D1, atau Cloudflare.
+
 ## [0.1.0-design] - 2026-12-22 — desain dan integrasi Live Chat bergaya WhatsApp Messenger
 
 - Mengubah menu Chat dari pratinjau generik menjadi inbox percakapan native dengan avatar inisial, cuplikan pesan, waktu, status, pencarian, dan filter.
