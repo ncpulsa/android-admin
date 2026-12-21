@@ -276,3 +276,14 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Tidak menjalankan ping, cek saldo live, sinkronisasi katalog, perubahan kredensial, maupun toggle Production.
 - Tidak mengubah Worker, D1, Admin Panel produksi, atau APK Member.
 - Build/compile belum dijalankan.
+
+
+## 2026-12-22 — WhatsApp OTP, WhatsApp CS, dan Email SMTP read-only
+
+- Menambahkan daftar provider OTP multi-provider beserta prioritas failover dan indikator token tersimpan.
+- Menambahkan status konfigurasi WhatsApp Gateway dan nomor Customer Service.
+- Menambahkan status mail bridge serta informasi host, port, SSL, dan sumber konfigurasi SMTP.
+- Tidak menampilkan token, secret, atau password SMTP.
+- Tidak menjalankan tes kirim, scan QR, connect/disconnect, atau menyimpan perubahan konfigurasi.
+- Tidak mengubah backend Worker, D1, Admin Panel produksi, atau APK Member.
+- Build dan kompilasi belum dijalankan.
