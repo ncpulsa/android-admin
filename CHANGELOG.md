@@ -1,3 +1,10 @@
+## 2026-12-22 — pengujian unit dasar
+
+- Menambahkan JUnit 4.13.2 sebagai dependency pengujian lokal.
+- Menambahkan pengujian untuk masking email/nomor telepon serta aturan visibilitas menu berdasarkan permission dan role Super Admin.
+- Test source sudah ditambahkan, tetapi belum dijalankan karena build/test masih menunggu persetujuan eksplisit.
+- Tidak mengubah API, backend, Worker, database, atau aplikasi produksi.
+
 ## 2026-12-22 — validasi respons login sebelum simpan sesi
 
 - Memastikan body respons login berhasil diparse sebagai identitas admin sebelum cookie sesi disimpan ke Android Keystore.
