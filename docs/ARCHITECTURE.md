@@ -22,7 +22,7 @@ Semua file Kotlin tetap menggunakan package `id.ncpulsa.admin`; direktori mengel
 | `appstate/NcPulsaAdminApp.kt` | Root composable, tema aplikasi, dan pemilihan layar login/pratinjau. |
 | `appstate/AdminAppState.kt` | State UI sementara dan aksi navigasi lokal; tidak persisten. |
 | `ui/theme/DesignColors.kt` | Token warna bersama aplikasi. |
-| `ui/login/LoginPreviewScreen.kt` | Formulir login pratinjau yang belum terhubung autentikasi server. |
+| `ui/login/AdminLoginScreen.kt` | Formulir login pratinjau yang belum terhubung autentikasi server. |
 | `ui/navigation/AdminShell.kt` | Scaffold, top bar, bottom navigation, dan menu sheet. |
 | `navigation/AdminMenuGroups.kt` | Definisi grup dan item menu navigasi. |
 | `DashboardScreen.kt` | Orkestrasi susunan komponen dashboard. |
@@ -75,7 +75,7 @@ Refactor memisahkan entry point Android, root app, state, login preview, shell n
 - `notifications/NcPulsaMessagingService.kt` receives FCM messages and displays Android notifications.
 - `notifications/FcmTokenStore.kt` stores the current device registration token in private app storage only; it is not logged or uploaded.
 - `POST_NOTIFICATIONS` is declared; a user-facing runtime permission flow is still required for Android 13+.
-- FCM token upload is not implemented. API registration and server-side FCM sending require a separate read-only API audit and explicit approval.
+- FCM token registration is implemented in the native client through the dedicated Admin endpoint after login/session restore; logout attempts to revoke the token.
 - Never commit Firebase service-account private keys to this repository.
 
 
