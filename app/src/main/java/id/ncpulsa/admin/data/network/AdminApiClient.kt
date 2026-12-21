@@ -245,13 +245,13 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     fun chatMessages(ticketId: String): JSONObject {
-        require(ticketId.isNotBlank())
+        require(ticketId.matches(Regex("[A-Za-z0-9_-]{1,128}")))
         val response = execute("/api/support/tickets/$ticketId/messages", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
     fun replyToChat(ticketId: String, message: String) {
-        require(ticketId.isNotBlank() && message.isNotBlank() && message.length <= 5000)
+        require(ticketId.matches(Regex("[A-Za-z0-9_-]{1,128}")) && message.isNotBlank() && message.length <= 5000)
         execute(
             "/api/support/tickets/$ticketId/reply",
             "POST",
