@@ -230,3 +230,11 @@ Tambahkan entri baru di atas entri lama. Jangan mengubah atau menghapus riwayat 
 - Mempertahankan seluruh teks dan kontrol pratinjau yang ada; belum menambahkan koneksi API atau aksi server.
 - Menambahkan import `Composable` secara eksplisit pada file hasil pemisahan.
 - Tidak menjalankan kompilasi atau build APK.
+
+
+## 2026-12-22 — Verifikasi Identitas read-only
+
+- Menambahkan daftar pengajuan verifikasi identitas dengan filter status.
+- Membatasi tampilan ke data ringkas; NIK lengkap dan nama KTP hasil dekripsi tidak dimasukkan ke model UI.
+- Belum mengaktifkan akses dokumen atau keputusan persetujuan/penolakan.
+- Tidak mengubah backend, database, Google Drive, R2, Admin Panel produksi, atau APK Member.
