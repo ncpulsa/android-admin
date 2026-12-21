@@ -34,6 +34,14 @@ internal class AdminCommunicationRepository(context: Context) {
         CustomerServiceStatus(json.optString("whatsapp_number"))
     }
 
+    suspend fun currentAdminRole(): String = withContext(Dispatchers.IO) { api.currentAdmin().role }
+
+    suspend fun updateEmailBridge(secret:String) = withContext(Dispatchers.IO) { api.updateEmailBridgeConfig(secret) }
+
+    suspend fun testEmail(to:String):String = withContext(Dispatchers.IO) {
+        api.testEmailBridge(to).optString("message","Email percobaan berhasil dikirim.")
+    }
+
     suspend fun emailStatus(): EmailBridgeStatus = withContext(Dispatchers.IO) {
         val json = api.emailBridgeStatus()
         EmailBridgeStatus(json.optBoolean("configured"), json.optString("bridge_url"),
