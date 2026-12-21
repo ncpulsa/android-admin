@@ -11,6 +11,7 @@ internal object FcmTokenStore {
     private const val TOKEN_KEY = "registration_token"
 
     fun save(context: Context, token: String) {
+        require(token.length in 100..4096 && !token.any(Char::isWhitespace))
         context.applicationContext
             .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .edit()
