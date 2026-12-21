@@ -256,3 +256,12 @@ Live Chat APK Admin NcPulsa ditetapkan sebagai fitur percakapan teks saja: admin
 - Manajemen Admin membaca GET /api/admin-management yang hanya tersedia untuk Super Admin. APK menampilkan daftar admin dan role. Pembuatan admin serta perubahan role/status belum diaktifkan.
 - Permintaan Hapus Akun membaca GET /api/account-deletion-requests/?status=... yang hanya tersedia untuk Super Admin. APK menampilkan status, identitas akun, alasan, catatan, saldo wallet, dan saldo komisi. Tidak ada aksi persetujuan, penolakan, atau penyelesaian penghapusan.
 - Backend mengunci akun ketika permintaan disetujui dan menyelesaikan penghapusan dengan menghapus dokumen identitas Drive serta menganonimkan profil. Karena itu, aksi tersebut tetap dinonaktifkan di APK tahap ini.
+
+
+## Rekening Bank, Promo, dan Testing Live
+
+- Rekening Bank membaca GET /api/bank-accounts. APK hanya menampilkan rekening tujuan deposit dan status aktif/nonaktif; tidak menambah, mengubah, atau menghapus rekening.
+- Promo membaca GET /api/promotions. Endpoint ini adalah riwayat push broadcast dari notifications, bukan pengelolaan voucher/kode promo. APK hanya menampilkan judul, isi pesan, channel, status, dan waktu; tidak mengirim atau menghapus broadcast.
+- Testing Live membaca GET /api/admin/test-transactions/options untuk pilihan member/produk dan POST /api/admin/test-transactions/preview untuk menghitung harga serta saldo. Preview tidak memotong wallet dan tidak menghubungi Digiflazz.
+- Endpoint POST /api/admin/test-transactions/submit sengaja tidak diimplementasikan. Backend route tersebut dapat mendebit wallet member dan mengirim order ke Digiflazz Production ketika production gate aktif. Tidak ada tombol eksekusi transaksi Live.
+- Tidak ada perubahan pada Worker, D1, Admin Panel produksi, atau APK Member.
