@@ -42,6 +42,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
     var query by remember { mutableStateOf("") }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
+    var successMessage by remember { mutableStateOf<String?>(null) }
     var selectedDeposit by remember { mutableStateOf<AdminDepositData?>(null) }
     var selectedDecision by remember { mutableStateOf("") }
     var decisionNote by remember { mutableStateOf("") }
@@ -125,7 +126,16 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             placeholder = { Text("Username, nominal, ID deposit, ID anggota") },
             shape = RoundedCornerShape(12.dp)
         )
-        if (error != null) Text("Gagal memuat deposit: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        if (error != null) Text("Gagal memuat / memproses deposit: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+        successMessage?.let { message ->
+            Card(colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF7EF)),
+                border = BorderStroke(1.dp, Color(0xFFB8DEC5)), shape = RoundedCornerShape(10.dp)) {
+                Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(message, modifier = Modifier.weight(1f), color = Color(0xFF21643A), fontSize = 11.sp)
+                    TextButton(onClick = { successMessage = null }) { Text("Tutup", color = Color(0xFF21643A)) }
+                }
+            }
+        }
         page?.let { Text("Menampilkan " + it.items.size + " dari " + it.summary.total + " deposit", color = Muted, fontSize = 11.sp) }
         LazyColumn(
             modifier = Modifier.weight(1f), contentPadding = PaddingValues(bottom = 8.dp),
@@ -163,7 +173,12 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                         scope.launch {
                             decisionLoading = true
                             runCatching { repository.decide(deposit.id, selectedDecision, decisionNote) }
-                                .onSuccess { selectedDeposit = null; load(offset, status) }
+                                .onSuccess {
+                                    successMessage = if (selectedDecision == "approved") "Deposit berhasil disetujui. Saldo anggota telah diproses server."
+                                        else "Deposit berhasil ditolak."
+                                    selectedDeposit = null
+                                    load(offset, status)
+                                }
                                 .onFailure { error = it.message ?: "Keputusan deposit gagal disimpan." }
                             decisionLoading = false
                         }
