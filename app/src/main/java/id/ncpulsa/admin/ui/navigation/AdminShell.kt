@@ -15,6 +15,9 @@ import id.ncpulsa.admin.features.catalog.CategoriesScreen
 import id.ncpulsa.admin.features.catalog.PricingScreen
 import id.ncpulsa.admin.features.provider.ProviderScreen
 import id.ncpulsa.admin.features.provider.CatalogProviderScreen
+import id.ncpulsa.admin.features.communication.WhatsAppOtpScreen
+import id.ncpulsa.admin.features.communication.WhatsAppCsScreen
+import id.ncpulsa.admin.features.communication.EmailSmtpScreen
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -103,6 +106,9 @@ internal fun AdminShell(
             "Harga" -> PricingScreen(modifier = Modifier.padding(padding))
             "Provider" -> ProviderScreen(modifier = Modifier.padding(padding))
             "Katalog Provider" -> CatalogProviderScreen(modifier = Modifier.padding(padding))
+            "WhatsApp OTP" -> WhatsAppOtpScreen(modifier = Modifier.padding(padding))
+            "WhatsApp CS" -> WhatsAppCsScreen(modifier = Modifier.padding(padding))
+            "Email SMTP" -> EmailSmtpScreen(modifier = Modifier.padding(padding))
             else -> ModulePreviewScreen(activeMenu, Modifier.padding(padding))
         }
     }
