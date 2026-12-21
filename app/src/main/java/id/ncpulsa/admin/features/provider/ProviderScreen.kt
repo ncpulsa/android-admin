@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -25,33 +26,100 @@ import id.ncpulsa.admin.data.provider.ProviderCheck
 import id.ncpulsa.admin.data.provider.ProviderLog
 import kotlinx.coroutines.launch
 
-@Composable internal fun ProviderScreen(modifier: Modifier = Modifier) {
+@Composable
+internal fun ProviderScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminProviderRepository(context) }
     val scope = rememberCoroutineScope()
     var snapshot by remember { mutableStateOf<DigiflazzProviderSnapshot?>(null) }
     var loading by remember { mutableStateOf(false) }
+    var actionLoading by remember { mutableStateOf(false) }
+    var privileged by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
-    fun load() { scope.launch {
-        loading = true; error = null
-        runCatching { repo.digiflazzSnapshot() }.onSuccess { snapshot = it }
-            .onFailure { error = it.message ?: "Status provider gagal dimuat." }
-        loading = false
-    } }
-    LaunchedEffect(repo) { load() }
+    var message by remember { mutableStateOf<String?>(null) }
+    var webhookId by remember { mutableStateOf("") }
+    var webhookSecret by remember { mutableStateOf("") }
+    var confirmProduction by remember { mutableStateOf<Boolean?>(null) }
+
+    fun load() {
+        scope.launch {
+            loading = true; error = null
+            runCatching { repo.digiflazzSnapshot() }.onSuccess { snapshot = it }
+                .onFailure { error = it.message ?: "Status provider gagal dimuat." }
+            loading = false
+        }
+    }
+    LaunchedEffect(repo) {
+        runCatching { repo.currentAdminRole() }.onSuccess { privileged = it == "Super Admin" || it == "Developer" }
+        load()
+    }
+
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text("Provider Digiflazz", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Status koneksi dan webhook • hanya baca", color = Muted, fontSize = 10.sp)
+                Text("Status koneksi, webhook, dan kontrol Production", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
             else TextButton(onClick = ::load) { Text("Periksa", color = TealDark) }
         }
+        message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         snapshot?.let { data ->
             LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 item { ProviderOverview(data) }
+                if (privileged) item {
+                    Card {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Kontrol Mode Production", style = MaterialTheme.typography.titleMedium)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Switch(checked = data.productionEnabled, onCheckedChange = { confirmProduction = it }, enabled = !actionLoading)
+                                Spacer(Modifier.width(8.dp))
+                                Text(if (data.productionEnabled) "Production aktif" else "Production nonaktif")
+                            }
+                            Text("Mengaktifkan Production akan mengarahkan transaksi member ke Digiflazz. Server menolak aktivasi bila salah satu pemeriksaan koneksi gagal.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                    }
+                    Card {
+                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                            Text("Konfigurasi Webhook", style = MaterialTheme.typography.titleMedium)
+                            OutlinedTextField(webhookId, { webhookId = it }, modifier = Modifier.fillMaxWidth(),
+                                label = { Text("ID Webhook Digiflazz") }, singleLine = true)
+                            Button(enabled = !actionLoading && webhookId.length in 4..128,
+                                onClick = {
+                                    scope.launch {
+                                        actionLoading = true
+                                        runCatching { repo.saveWebhookId(webhookId) }.onSuccess {
+                                            message = "ID webhook berhasil disimpan."; webhookId = ""; load()
+                                        }.onFailure { error = it.message ?: "ID webhook gagal disimpan." }
+                                        actionLoading = false
+                                    }
+                                }, modifier = Modifier.fillMaxWidth()) { Text("Simpan ID Webhook") }
+                            OutlinedTextField(webhookSecret, { if (it.length <= 512) webhookSecret = it },
+                                modifier = Modifier.fillMaxWidth(), label = { Text("Secret HMAC baru (32–512 karakter)") },
+                                visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                            Button(enabled = !actionLoading && webhookSecret.length in 32..512,
+                                onClick = {
+                                    scope.launch {
+                                        actionLoading = true
+                                        runCatching { repo.saveWebhookSecret(webhookSecret) }.onSuccess {
+                                            message = "Secret webhook tersimpan terenkripsi."; webhookSecret = ""; load()
+                                        }.onFailure { error = it.message ?: "Secret webhook gagal disimpan." }
+                                        actionLoading = false
+                                    }
+                                }, modifier = Modifier.fillMaxWidth()) { Text("Simpan Secret Webhook") }
+                            OutlinedButton(enabled = !actionLoading && data.callback.webhookIdConfigured,
+                                onClick = {
+                                    scope.launch {
+                                        actionLoading = true
+                                        runCatching { repo.pingWebhook() }.onSuccess { message = it; load() }
+                                            .onFailure { error = it.message ?: "Ping webhook gagal." }
+                                        actionLoading = false
+                                    }
+                                }, modifier = Modifier.fillMaxWidth()) { Text("Tes Ping Webhook") }
+                        }
+                    }
+                }
                 item { SectionTitle("Pemeriksaan koneksi") }
                 items(data.status.checks, key = { it.name }) { ProviderCheckRow(it) }
                 item { SectionTitle("Webhook callback") }
@@ -65,10 +133,32 @@ import kotlinx.coroutines.launch
                 item { SectionTitle("Riwayat permintaan provider") }
                 if (data.logs.isEmpty()) item { Text("Belum ada riwayat permintaan.", color = Muted, fontSize = 11.sp) }
                 items(data.logs.take(15), key = { it.id }) { ProviderLogRow(it) }
-                item { Text("Pemeriksaan status dapat menguji kesehatan relay. APK tidak mengaktifkan mode Production, mengubah kredensial, mengirim ping webhook, atau menjalankan transaksi.", color = Muted, fontSize = 10.sp) }
+                if (!privileged) item { Text("Kontrol Production dan konfigurasi webhook hanya tersedia untuk Super Admin atau Developer.", color = Muted, fontSize = 10.sp) }
             }
         }
         if (snapshot == null && !loading && error == null) Text("Belum ada data provider.", color = Muted)
+    }
+
+    confirmProduction?.let { enable ->
+        AlertDialog(
+            onDismissRequest = { if (!actionLoading) confirmProduction = null },
+            title = { Text(if (enable) "Aktifkan Mode Production?" else "Nonaktifkan Mode Production?") },
+            text = { Text(if (enable) "Transaksi member akan diarahkan ke Digiflazz Production jika semua pemeriksaan backend lolos. Pastikan API Buyer, relay, dan webhook benar-benar siap." else "Transaksi member tidak lagi menggunakan rute Digiflazz Production setelah perubahan ini.") },
+            confirmButton = {
+                Button(enabled = !actionLoading, onClick = {
+                    scope.launch {
+                        actionLoading = true; error = null
+                        runCatching { repo.setProduction(enable) }.onSuccess {
+                            message = it; confirmProduction = null; load()
+                        }.onFailure { error = it.message ?: "Mode Production gagal diubah." }
+                        actionLoading = false
+                    }
+                }, colors = ButtonDefaults.buttonColors(containerColor = if (enable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)) {
+                    Text(if (actionLoading) "Memproses..." else if (enable) "Ya, Aktifkan" else "Ya, Nonaktifkan")
+                }
+            },
+            dismissButton = { TextButton(enabled = !actionLoading, onClick = { confirmProduction = null }) { Text("Batal") } }
+        )
     }
 }
 
@@ -89,7 +179,6 @@ import kotlinx.coroutines.launch
         }
     }
 }
-
 @Composable private fun ProviderCheckRow(check: ProviderCheck) {
     val label = when (check.name) {
         "workerProductionGate" -> "Gerbang Production Worker"
@@ -107,7 +196,6 @@ import kotlinx.coroutines.launch
     }
     HorizontalDivider(color = Line)
 }
-
 @Composable private fun InfoCard(label: String, value: String) {
     Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
         Column(Modifier.padding(12.dp)) { Text(label, color = Muted, fontSize = 10.sp); Text(value, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold) }
@@ -115,17 +203,15 @@ import kotlinx.coroutines.launch
 }
 @Composable private fun InfoLine(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-        Text(label, color = Muted, fontSize = 10.sp)
-        Text(value, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.Medium)
+        Text(label, color = Muted, fontSize = 10.sp); Text(value, color = Ink, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 @Composable private fun SectionTitle(value: String) { Text(value, color = Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
-
 @Composable private fun ProviderLogRow(item: ProviderLog) {
-    Card(Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+    Card(Modifier.fillMaxWidth(), shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
         Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(item.reference.ifBlank { item.status.ifBlank { "Aktivitas provider" } }, color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-            Text(listOfNotNull(item.httpStatus.takeIf { it > 0 }?.let { "HTTP $it" }, item.durationMs.takeIf { it > 0 }?.let { "$it ms" }, item.createdAt.takeIf { it.isNotBlank() }).joinToString(" • "), color = Muted, fontSize = 9.sp)
+            Text(item.reference.ifBlank { item.status }, color = Ink, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            Text("HTTP " + item.httpStatus + " • " + item.createdAt, color = Muted, fontSize = 9.sp)
         }
     }
 }
