@@ -23,6 +23,8 @@ internal class AdminTransactionsRepository(context: Context) {
                 val row = rows.optJSONObject(index) ?: return@mapNotNull null
                 AdminTransactionData(
                     id = row.optString("id"),
+                    providerRef = row.optString("provider_ref"),
+                    costPrice = row.optLong("cost_price"),
                     username = row.optString("username"),
                     productName = row.optString("product_name"),
                     destination = row.optString("destination"),
@@ -31,7 +33,8 @@ internal class AdminTransactionsRepository(context: Context) {
                     status = row.optString("status"),
                     serialNumber = row.optString("serial_number"),
                     providerMessage = row.optString("provider_message"),
-                    createdAt = row.optString("created_at")
+                    createdAt = row.optString("created_at"),
+                    updatedAt = row.optString("updated_at")
                 )
             }
         }.orEmpty()
