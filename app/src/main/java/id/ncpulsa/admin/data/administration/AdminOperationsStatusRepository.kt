@@ -55,6 +55,10 @@ internal class AdminOperationsStatusRepository(context: Context) {
         api.testSupportAiConnection().optString("message","Koneksi AI berhasil diuji.")
     }
 
+    suspend fun setIdentitySecuritySecret(secret:String):String = withContext(Dispatchers.IO) {
+        api.setIdentitySecuritySecret(secret).optString("message","Secret keamanan berhasil disimpan.")
+    }
+
     suspend fun identitySecurityStatus(): IdentitySecurityStatus = withContext(Dispatchers.IO) {
         val json = api.identitySecurityStatus()
         IdentitySecurityStatus(
