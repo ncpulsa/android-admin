@@ -110,7 +110,7 @@ internal fun AdminShell(
                     if (safeMenu != "Chat") AdminTopBar(
                         safeMenu,
                         showBack = safeMenu != "Ringkasan",
-                        onBack = { safeSelect("Ringkasan") },
+                        onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") },
                         onMenu = { scope.launch { drawerState.open() } },
                         onReload = { reloadSignal++ },
                         onNotifications = { notificationSettingsOpen = true },
