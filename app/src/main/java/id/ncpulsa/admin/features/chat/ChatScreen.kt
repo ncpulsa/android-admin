@@ -229,11 +229,11 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             text = { Text("Percakapan akan dipindahkan ke status Ditutup. Riwayat pesan tetap tersimpan dan hanya Super Admin yang dapat menghapusnya permanen.") },
             confirmButton = {
                 Button(onClick = ::closeSelectedTicket, modifier = Modifier.heightIn(min = 48.dp), enabled = !chatActionLoading) {
-                    Text(if (chatActionLoading) "Menutup..." else "Ya, Tutup")
+                    Text(if (chatActionLoading) "Menutup..." else "Ya, Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showCloseConfirmation = false }, enabled = !chatActionLoading) { Text("Batal") }
+                TextButton(onClick = { showCloseConfirmation = false }, enabled = !chatActionLoading) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -247,10 +247,10 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
                     onClick = ::deleteSelectedTicket,
                     enabled = !chatActionLoading,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text(if (chatActionLoading) "Menghapus..." else "Hapus permanen") }
+                ) { Text(if (chatActionLoading) "Menghapus..." else "Hapus permanen", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }, enabled = !chatActionLoading) { Text("Batal") }
+                TextButton(onClick = { showDeleteConfirmation = false }, enabled = !chatActionLoading) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -401,17 +401,17 @@ private fun ChatConversation(
             ) {
                 if (ticket.status == "new") {
                     TextButton(onClick = onProcess, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
-                        Text(if (actionLoading) "Memproses..." else "Tandai Diproses", color = TealDark)
+                        Text(if (actionLoading) "Memproses..." else "Tandai Diproses", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 if (ticket.status == "processing") {
                     TextButton(onClick = onResolve, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
-                        Text("Tandai Selesai", color = TealDark)
+                        Text("Selesai", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 if (ticket.status == "resolved") {
                     TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
-                        Text(if (actionLoading) "Menutup..." else "Tutup Percakapan", color = TealDark)
+                        Text(if (actionLoading) "Menutup..." else "Tutup", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -421,7 +421,7 @@ private fun ChatConversation(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
-                    Text("Hapus permanen", color = MaterialTheme.colorScheme.error)
+                    Text("Hapus permanen", color = MaterialTheme.colorScheme.error, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }
@@ -494,7 +494,7 @@ private fun ChatConversation(
                 }
             },
             confirmButton = {
-                TextButton(onClick = onDismissContactDetails) { Text("Tutup", color = TealDark) }
+                TextButton(onClick = onDismissContactDetails) { Text("Tutup", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             containerColor = Color.White
         )
