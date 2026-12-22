@@ -70,7 +70,7 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
                 Text("Data transaksi langsung dari server • hanya baca", fontSize = 11.sp, color = Muted)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-            else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
 
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -110,7 +110,7 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp), enabled = !loading && offset > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             Text("Halaman ${offset / (page?.limit ?: 10) + 1}", fontSize = 10.sp, color = Muted)
-            Button(
+            Button(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load(offset + (page?.limit ?: 10), status) },
                 enabled = !loading && page != null && offset + page!!.items.size < page!!.total
             ) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
