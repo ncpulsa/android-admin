@@ -67,9 +67,15 @@ internal fun AdminShell(
             if (allowed.isEmpty()) null else group.copy(items = allowed)
         }
     }
-    val safeMenu = if (canOpen(activeMenu)) activeMenu
+    val settingsItems = visibleGroups.firstOrNull { it.title == "Pengaturan" }?.items.orEmpty()
+    val canOpenSettingsHub = settingsItems.isNotEmpty()
+    val safeMenu = if (activeMenu == "Pengaturan" && canOpenSettingsHub) "Pengaturan"
+        else if (canOpen(activeMenu)) activeMenu
         else AdminPermissionPolicy.firstAllowedMenu(admin, AdminMenuGroups.all.flatMap { it.items }) ?: "Akses Ditolak"
-    val safeSelect: (String) -> Unit = { menu -> if (canOpen(menu)) onMenuSelected(menu) }
+    val safeSelect: (String) -> Unit = { menu ->
+        if (menu == "Pengaturan" && canOpenSettingsHub) onMenuSelected(menu)
+        else if (canOpen(menu)) onMenuSelected(menu)
+    }
     val compact = LocalConfiguration.current.screenWidthDp < 600
 
     val drawerContent: @Composable () -> Unit = {
@@ -143,7 +149,7 @@ internal fun AdminShell(
                 containerColor = PageBg,
                 topBar = { AdminTopBar(safeMenu, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
             ) { padding ->
-                AdminScreenContent(safeMenu, safeSelect, Modifier.padding(padding))
+                AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
             }
         }
     }
@@ -285,6 +291,7 @@ private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuI
             )
         }
         "Ringkasan" -> DashboardScreen(onNavigate = onNavigate, menuItems = menuItems, modifier = modifier)
+        "Pengaturan" -> AdminSettingsHubScreen(menuItems = menuItems, onNavigate = onNavigate, modifier = modifier)
         "Pengguna" -> UsersScreen(modifier = modifier)
         "Verifikasi Identitas" -> VerificationScreen(modifier = modifier)
         "Transaksi" -> TransactionsScreen(modifier = modifier)
