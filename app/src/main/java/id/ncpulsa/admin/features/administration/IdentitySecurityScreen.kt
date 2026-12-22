@@ -9,6 +9,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminOperationsStatusRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.IdentitySecurityStatus
 import kotlinx.coroutines.launch
 
@@ -16,6 +17,7 @@ import kotlinx.coroutines.launch
 internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminOperationsStatusRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<IdentitySecurityStatus?>(null) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -35,13 +37,13 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repository) {
+    LaunchedEffect(repository, reloadSignal) {
         runCatching { repository.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
         load()
     }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AdministrationHeader("Keamanan Identitas", "Status kunci perlindungan NIK", loading, ::load)
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
