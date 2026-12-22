@@ -77,7 +77,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                 Text("Kelola dan periksa pembayaran anggota", fontSize = 10.sp, color = Muted)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-            else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         // Keep the provider balance visible on the Deposit screen as well as Dashboard.
         DashboardDigiflazzCard()
@@ -111,7 +111,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                 border = BorderStroke(1.dp, Color(0xFFB8DEC5)), shape = RoundedCornerShape(10.dp)) {
                 Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(message, modifier = Modifier.weight(1f), color = Color(0xFF21643A), fontSize = 11.sp)
-                    TextButton(onClick = { successMessage = null }) { Text("Tutup", color = Color(0xFF21643A), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                    TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { successMessage = null }) { Text("Tutup", color = Color(0xFF21643A), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             }
         }
@@ -169,7 +169,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                         }
                     }, colors = ButtonDefaults.buttonColors(containerColor = if (approving) TealDark else MaterialTheme.colorScheme.error)) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 },
-                dismissButton = { TextButton(enabled = !decisionLoading, onClick = { selectedDeposit = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+                dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !decisionLoading, onClick = { selectedDeposit = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
             )
         }
     }
