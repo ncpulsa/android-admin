@@ -35,13 +35,16 @@ fun DashboardScreen(
 
     val refreshDashboard: () -> Unit = {
         // Ignore rapid repeated taps while the current dashboard request is active.
-        if (!loading) scope.launch {
+        if (!loading) {
+            // Set the guard before launching so rapid taps cannot queue duplicate calls.
             loading = true
-            error = null
-            runCatching { repository.load() }
-                .onSuccess { dashboard = it }
-                .onFailure { error = it.message ?: "Data dashboard gagal dimuat." }
-            loading = false
+            scope.launch {
+                error = null
+                runCatching { repository.load() }
+                    .onSuccess { dashboard = it }
+                    .onFailure { error = it.message ?: "Data dashboard gagal dimuat." }
+                loading = false
+            }
         }
     }
 
