@@ -75,9 +75,9 @@ internal fun AdminLoginScreen(
             if (isLoading) {
                 CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
                 Spacer(Modifier.width(10.dp))
-                Text("Menghubungkan...")
+                Text("Menghubungkan...", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             } else {
-                Text("Masuk", fontWeight = FontWeight.SemiBold)
+                Text("Masuk", fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         Spacer(Modifier.height(14.dp))
