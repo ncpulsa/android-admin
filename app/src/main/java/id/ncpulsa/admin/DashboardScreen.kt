@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 @Composable
-fun DashboardScreen(
+internal fun DashboardScreen(
     admin: AdminIdentity,
     onNavigate: (String) -> Unit,
     menuItems: List<String>,
