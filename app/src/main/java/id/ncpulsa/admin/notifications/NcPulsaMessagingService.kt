@@ -76,7 +76,7 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = builder
-            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setSmallIcon(id.ncpulsa.admin.R.drawable.ic_stat_ncpulsa)
             .setContentIntent(contentIntent)
             .setContentTitle(title)
             .setContentText(safeBody)
