@@ -48,7 +48,7 @@ private val IncomingBubble = Color.White
 private val OutgoingBubble = Color(0xFFDDF5E8)
 
 @Composable
-internal fun ChatScreen(modifier: Modifier = Modifier) {
+internal fun ChatScreen(modifier: Modifier = Modifier, onBackToDashboard: () -> Unit = {}) {
     val context = LocalContext.current
     val repository = remember(context) { AdminChatRepository(context) }
     val scope = rememberCoroutineScope()
@@ -196,6 +196,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             loading = loading,
             error = error,
             onRefresh = ::refreshTickets,
+            onBackToDashboard = onBackToDashboard,
             onOpen = ::openTicket
         )
     } else {
@@ -267,18 +268,19 @@ private fun ChatInbox(
     loading: Boolean,
     error: String?,
     onRefresh: () -> Unit,
+    onBackToDashboard: () -> Unit,
     onOpen: (AdminChatTicket) -> Unit
 ) {
     Column(modifier.fillMaxSize().background(Color.White)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.weight(1f)) {
-                Text("Pesan", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Percakapan member NcPulsa", fontSize = 11.sp, color = Muted)
+            IconButton(modifier = Modifier.size(48.dp), onClick = onBackToDashboard) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke dashboard", tint = Ink)
             }
-            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onRefresh, enabled = !loading) {
+            Text("Chat", modifier = Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1)
+            IconButton(modifier = Modifier.size(48.dp), onClick = onRefresh, enabled = !loading) {
                 if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
                 else Icon(Icons.Default.Refresh, contentDescription = "Muat ulang", tint = TealDark)
             }
