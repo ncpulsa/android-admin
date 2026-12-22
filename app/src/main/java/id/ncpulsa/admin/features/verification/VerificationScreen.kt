@@ -54,9 +54,8 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
     var photoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var photoLoading by remember { mutableStateOf(false) }
     var photoError by remember { mutableStateOf<String?>(null) }
-    DisposableEffect(photoBitmap) {
-        onDispose { photoBitmap?.takeUnless { it.isRecycled }?.recycle() }
-    }
+    // Compose may retain a Painter reference for a frame after state changes.
+    // Do not manually recycle UI-owned bitmaps; allow Android/GC to release them safely.
     val load: (String) -> Unit = { target ->
         scope.launch {
             loading = true
@@ -112,7 +111,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                             runCatching { repository.loadPhoto(item.id, kind) }
                                 .onSuccess { loaded ->
                                     if (photoRecord?.id == item.id && photoKind == kind) photoBitmap = loaded
-                                    else loaded.recycle()
+                                    // Stale result is not attached to Compose state; let GC reclaim it.
                                 }
                                 .onFailure { failure ->
                                     if (photoRecord?.id == item.id && photoKind == kind) {
