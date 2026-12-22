@@ -20,17 +20,17 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     fun login(usernameOrEmail: String, password: String): AdminIdentity {
         val response = execute("/api/auth/login", "POST",
             JSONObject().put("username", usernameOrEmail.trim()).put("password", password).toString(), false)
-        response.use { result ->
+        return response.use { result ->
             val cookie = result.headers("Set-Cookie").firstOrNull { it.startsWith("np_session=") }
                 ?.substringBefore(';')?.substringAfter("np_session=")
                 ?.takeIf { it.length in 40..4096 && it.matches(Regex("[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+")) }
                 ?: throw IOException("Server tidak mengirim sesi admin yang valid.")
-            // Validate the login response before persisting the session cookie.
-            // A malformed/partial response must not leave an unusable local session.
-            parseAdmin(result.body?.string().orEmpty())
+            // The login response already contains the authenticated admin identity.
+            // Validate it before saving the session and avoid a duplicate /auth/me call.
+            val identity = parseAdmin(result.body?.string().orEmpty())
             sessionStore.save(cookie)
+            identity
         }
-        return currentAdmin()
     }
 
     fun currentAdmin(): AdminIdentity {
