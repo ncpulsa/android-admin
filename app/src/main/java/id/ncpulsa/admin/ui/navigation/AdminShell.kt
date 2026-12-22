@@ -59,7 +59,6 @@ internal fun AdminShell(
     onLogout: () -> Unit
 ) {
     var loginLogsOpen by remember { mutableStateOf(false) }
-    var profileDialogOpen by remember { mutableStateOf(false) }
     var reloadSignal by remember { mutableIntStateOf(0) }
     var exitConfirmationOpen by remember { mutableStateOf(false) }
     val activity = LocalContext.current as? Activity
@@ -72,18 +71,23 @@ internal fun AdminShell(
     }
     val settingsItems = visibleGroups.firstOrNull { it.title == "Pengaturan" }?.items.orEmpty()
     val canOpenSettingsHub = settingsItems.isNotEmpty()
-    val safeMenu = if (activeMenu == "Pengaturan" && canOpenSettingsHub) "Pengaturan"
-        else if (canOpen(activeMenu)) activeMenu
-        else AdminPermissionPolicy.firstAllowedMenu(admin, AdminMenuGroups.all.flatMap { it.items }) ?: "Akses Ditolak"
+    val safeMenu = when {
+        activeMenu == "Profil" -> "Profil"
+        activeMenu == "Pengaturan" && canOpenSettingsHub -> "Pengaturan"
+        canOpen(activeMenu) -> activeMenu
+        else -> AdminPermissionPolicy.firstAllowedMenu(admin, AdminMenuGroups.all.flatMap { it.items }) ?: "Akses Ditolak"
+    }
     val safeSelect: (String) -> Unit = { menu ->
-        if (menu == "Pengaturan" && canOpenSettingsHub) onMenuSelected(menu)
-        else if (canOpen(menu)) onMenuSelected(menu)
+        when {
+            menu == "Profil" -> onMenuSelected(menu)
+            menu == "Pengaturan" && canOpenSettingsHub -> onMenuSelected(menu)
+            canOpen(menu) -> onMenuSelected(menu)
+        }
     }
 
     BackHandler {
         when {
             loginLogsOpen -> loginLogsOpen = false
-            profileDialogOpen -> profileDialogOpen = false
             exitConfirmationOpen -> exitConfirmationOpen = false
             safeMenu != "Ringkasan" -> safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan")
             else -> exitConfirmationOpen = true
@@ -118,8 +122,8 @@ internal fun AdminShell(
                         label = { Text("Notifikasi") }
                     )
                     NavigationBarItem(
-                        selected = false,
-                        onClick = { profileDialogOpen = true },
+                        selected = safeMenu == "Profil",
+                        onClick = { safeSelect("Profil") },
                         icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Profil") },
                         label = { Text("Profil") }
                     )
@@ -132,7 +136,9 @@ internal fun AdminShell(
                 safeMenu,
                 safeSelect,
                 visibleGroups.flatMap { it.items },
-                Modifier.padding(padding)
+                Modifier.padding(padding),
+                admin,
+                onLogout
             )
         }
     }
@@ -156,27 +162,42 @@ internal fun AdminShell(
             }
         )
     }
-    if (profileDialogOpen) {
-        AlertDialog(
-            onDismissRequest = { profileDialogOpen = false },
-            title = { Text("Profil Admin") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(admin.displayName, fontWeight = FontWeight.SemiBold, color = Ink)
-                    Text("Peran: ${admin.role}", color = Muted)
-                    Text("Akun NcPulsa Admin", fontSize = 12.sp, color = Muted)
+}
+
+@Composable
+private fun AdminProfileScreen(admin: AdminIdentity, onLogout: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier.fillMaxSize().padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = Color.White)
+        ) {
+            Column(
+                modifier = Modifier.fillMaxWidth().padding(22.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Icon(Icons.Default.AccountCircle, contentDescription = null, tint = Teal, modifier = Modifier.size(72.dp))
+                Text(admin.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = Ink)
+                Text("Administrator NcPulsa", style = MaterialTheme.typography.bodyMedium, color = Muted)
+                HorizontalDivider(color = Color(0xFFE7EEF0))
+                Column(modifier = Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text("Informasi Akun", style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold, color = Ink)
+                    Text("Nama: ${admin.displayName}", style = MaterialTheme.typography.bodyMedium, color = Ink)
+                    Text("Peran: ${admin.role}", style = MaterialTheme.typography.bodyMedium, color = Ink)
+                    Text("Status: Sesi aktif", style = MaterialTheme.typography.bodyMedium, color = Color(0xFF16804A))
                 }
-            },
-            confirmButton = {
-                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = {
-                    profileDialogOpen = false
-                    onLogout()
-                }) { Text("Keluar Akun", color = Color(0xFFB42318), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-            },
-            dismissButton = {
-                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { profileDialogOpen = false }) { Text("Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
-        )
+        }
+        Button(
+            onClick = onLogout,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB42318))
+        ) {
+            Text("Keluar Akun", maxLines = 1)
+        }
     }
 }
 
@@ -221,10 +242,10 @@ private fun AdminTopBar(
     )
 }
 
-private fun shouldShowBottomNavigation(menu: String): Boolean = menu == "Ringkasan"
+private fun shouldShowBottomNavigation(menu: String): Boolean = menu == "Ringkasan" || menu == "Profil"
 
 @Composable
-private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuItems: List<String>, modifier: Modifier) {
+private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuItems: List<String>, modifier: Modifier, admin: AdminIdentity, onLogout: () -> Unit) {
     when (menu) {
         "Akses Ditolak" -> Column(
             modifier = modifier.fillMaxSize().padding(24.dp),
@@ -240,6 +261,7 @@ private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuI
             )
         }
         "Ringkasan" -> DashboardScreen(onNavigate = onNavigate, menuItems = menuItems, modifier = modifier)
+        "Profil" -> AdminProfileScreen(admin = admin, onLogout = onLogout, modifier = modifier)
         "Pengaturan" -> AdminSettingsHubScreen(menuItems = menuItems, onNavigate = onNavigate, modifier = modifier)
         "Pengguna" -> UsersScreen(modifier = modifier)
         "Verifikasi Identitas" -> VerificationScreen(modifier = modifier)
