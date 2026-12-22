@@ -26,21 +26,16 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * Dashboard balance card backed by the existing Digiflazz balance API.
- * It refreshes on dashboard entry and every 60 seconds while this card is active.
- * Administrators can also request an immediate manual refresh.
+ * It fetches the balance only when the administrator taps the refresh button.
  */
 @Composable
 fun DashboardDigiflazzCard() {
     val context = LocalContext.current
     val repository = remember(context) { AdminProviderRepository(context) }
     val scope = rememberCoroutineScope()
-    val refreshMutex = remember { Mutex() }
     var amount by remember { mutableStateOf<Double?>(null) }
     var mode by remember { mutableStateOf("development") }
     var loading by remember { mutableStateOf(false) }
@@ -49,29 +44,20 @@ fun DashboardDigiflazzCard() {
     val refreshBalance: () -> Unit = {
         if (!loading) {
             scope.launch {
-                refreshMutex.withLock {
-                    loading = true
-                    error = null
-                    try {
-                        val result = repository.digiflazzBalance()
-                        amount = result.amount
-                        mode = result.mode
-                    } catch (cancelled: CancellationException) {
-                        throw cancelled
-                    } catch (failure: Exception) {
-                        error = failure.message ?: "Saldo Digiflazz gagal dimuat."
-                    } finally {
-                        loading = false
-                    }
+                loading = true
+                error = null
+                try {
+                    val result = repository.digiflazzBalance()
+                    amount = result.amount
+                    mode = result.mode
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    error = failure.message ?: "Saldo Digiflazz gagal dimuat."
+                } finally {
+                    loading = false
                 }
             }
-        }
-    }
-
-    LaunchedEffect(repository) {
-        while (true) {
-            refreshBalance()
-            delay(60_000)
         }
     }
 
