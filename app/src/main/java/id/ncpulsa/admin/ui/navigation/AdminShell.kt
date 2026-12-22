@@ -107,7 +107,7 @@ internal fun AdminShell(
             Scaffold(
                 containerColor = PageBg,
                 topBar = {
-                    AdminTopBar(
+                    if (safeMenu != "Chat") AdminTopBar(
                         safeMenu,
                         showBack = safeMenu != "Ringkasan",
                         onBack = { safeSelect("Ringkasan") },
@@ -158,7 +158,7 @@ internal fun AdminShell(
         ) {
             Scaffold(
                 containerColor = PageBg,
-                topBar = { AdminTopBar(safeMenu, showBack = safeMenu != "Ringkasan", onBack = { safeSelect("Ringkasan") }, onReload = { reloadSignal++ }, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
+                topBar = { if (safeMenu != "Chat") AdminTopBar(safeMenu, showBack = safeMenu != "Ringkasan", onBack = { safeSelect("Ringkasan") }, onReload = { reloadSignal++ }, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
             ) { padding ->
                 AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
             }
@@ -315,7 +315,7 @@ private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuI
         "Pengguna" -> UsersScreen(modifier = modifier)
         "Verifikasi Identitas" -> VerificationScreen(modifier = modifier)
         "Transaksi" -> TransactionsScreen(modifier = modifier)
-        "Chat" -> ChatScreen(modifier = modifier)
+        "Chat" -> ChatScreen(modifier = modifier, onBackToDashboard = { onNavigate("Ringkasan") })
         "Setelan Chat" -> ChatSettingsScreen(modifier = modifier)
         "Keamanan Identitas" -> IdentitySecurityScreen(modifier = modifier)
         "Akun Demo Play Store" -> DemoAccountScreen(modifier = modifier)
