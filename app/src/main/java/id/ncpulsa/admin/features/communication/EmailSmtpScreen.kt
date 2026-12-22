@@ -73,7 +73,7 @@ internal fun EmailSmtpScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Konfigurasi email gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Secret Bridge") }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (saving) "Menyimpan..." else "Simpan Secret Bridge") }
             Divider()
             OutlinedTextField(testTo, { testTo = it.trim() }, modifier = Modifier.fillMaxWidth(),
                 label = { Text("Email tujuan tes") }, singleLine = true)
@@ -85,7 +85,7 @@ internal fun EmailSmtpScreen(modifier: Modifier = Modifier) {
                             .onFailure { error = it.message ?: "Tes email gagal." }
                         testing = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (testing) "Mengirim..." else "Kirim Email Tes") }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (testing) "Mengirim..." else "Kirim Email Tes") }
         } else {
             Text("Perubahan konfigurasi dan tes email hanya tersedia untuk Super Admin.", color = Muted, fontSize = 11.sp)
         }
