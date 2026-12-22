@@ -65,7 +65,7 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxWidth(), label = { Text("Ulangi secret HMAC") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
                 Button(enabled = !saving && secret.length in 32..512 && secret == confirmSecret,
-                    onClick = { confirmInstall = true }, modifier = Modifier.fillMaxWidth()) { Text("Pasang Kunci Sekali Saja", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                    onClick = { confirmInstall = true }, modifier = Modifier.fillMaxWidth()) { Text("Pasang Kunci Sekali Saja".heightIn(min = 48.dp), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             } else if (!isSuperAdmin) {
                 Text("Pengelolaan kunci hanya tersedia untuk Super Admin.", fontSize = 11.sp)
             }
@@ -79,7 +79,7 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
         title = { Text("Konfirmasi pemasangan kunci") },
         text = { Text("Pemasangan ini bersifat satu kali. Backend hanya mengizinkan jika belum ada kunci dan belum ada data verifikasi identitas. Kunci tidak dapat diganti melalui panel setelah tersimpan. Lanjutkan hanya jika secret telah disimpan dengan aman di tempat pengelolaan rahasia.") },
         confirmButton = {
-            Button(enabled = !saving, onClick = {
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = {
                 scope.launch {
                     saving = true; error = null
                     runCatching { repository.setIdentitySecuritySecret(secret) }.onSuccess {
@@ -89,6 +89,6 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
                 }
             }) { Text(if (saving) "Memasang..." else "Konfirmasi Pasang", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { confirmInstall = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { confirmInstall = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
