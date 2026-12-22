@@ -164,7 +164,6 @@ private fun AdminTopBar(
                     Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke halaman sebelumnya", tint = Color.White)
                 }
             }
-            }
         },
         title = {
             Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
@@ -188,67 +187,6 @@ private fun AdminTopBar(
 }
 
 private fun shouldShowBottomNavigation(menu: String): Boolean = menu == "Ringkasan"
-
-@Composable
-private fun AdminDrawerContent(
-    admin: AdminIdentity,
-    groups: List<AdminMenuGroup>,
-    activeMenu: String,
-    onMenuSelected: (String) -> Unit,
-    onClose: () -> Unit,
-    showClose: Boolean,
-) {
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 16.dp, bottom = 16.dp),
-            verticalAlignment = Alignment.Top
-        ) {
-            Column(Modifier.weight(1f)) {
-                Text("NcPulsa", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = TealDark)
-                Text("ADMIN CONSOLE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Muted)
-                Spacer(Modifier.height(10.dp))
-                Text(admin.displayName, fontSize = 13.sp, color = Ink, maxLines = 1)
-                Text(admin.role, fontSize = 11.sp, color = Muted, maxLines = 1)
-            }
-            if (showClose) {
-                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Close, contentDescription = "Tutup menu", tint = Ink)
-                }
-            }
-        }
-        HorizontalDivider(color = PageBg)
-        LazyColumn(
-            modifier = Modifier.weight(1f).fillMaxWidth(),
-            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
-        ) {
-            groups.forEach { group ->
-                item(key = "heading-${group.title}") {
-                    Text(
-                        group.title.uppercase(),
-                        modifier = Modifier.padding(start = 12.dp, top = 14.dp, bottom = 6.dp),
-                        fontSize = 10.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Muted
-                    )
-                }
-                items(group.items, key = { it }) { menuItem ->
-                    NavigationDrawerItem(
-                        label = { Text(menuItem, fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-                        selected = activeMenu == menuItem,
-                        onClick = { onMenuSelected(menuItem) },
-                        modifier = Modifier.padding(vertical = 2.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        colors = NavigationDrawerItemDefaults.colors(
-                            selectedContainerColor = Teal.copy(alpha = 0.12f),
-                            selectedTextColor = TealDark,
-                            unselectedTextColor = Ink
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
 
 @Composable
 private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuItems: List<String>, modifier: Modifier) {
