@@ -59,7 +59,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
                 Text("Ringkasan, riwayat, penukaran, jaringan, dan pengaturan nominal", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark) }
+            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         data?.let { d ->
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -102,7 +102,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
                         Metric("User", money(d.settings.user), Modifier.fillMaxWidth())
                         Metric("Agen", money(d.settings.agen), Modifier.fillMaxWidth())
                         Metric("Reseller", money(d.settings.reseller), Modifier.fillMaxWidth())
-                        Button(onClick = { userAmount = d.settings.user.toString(); agentAmount = d.settings.agen.toString(); resellerAmount = d.settings.reseller.toString(); editSettings = true }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Nominal Komisi") }
+                        Button(onClick = { userAmount = d.settings.user.toString(); agentAmount = d.settings.agen.toString(); resellerAmount = d.settings.reseller.toString(); editSettings = true }, modifier = Modifier.fillMaxWidth()) { Text("Atur Komisi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         Text("Perubahan berlaku untuk perhitungan komisi berikutnya sesuai aturan backend.", color = Muted, fontSize = 10.sp)
                     }
                 }
@@ -127,9 +127,9 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
                         .onFailure { error = it.message ?: "Nominal komisi gagal disimpan." }
                     saving = false
                 }
-            }) { Text(if (saving) "Menyimpan..." else "Simpan") }
+            }) { Text(if (saving) "Menyimpan..." else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { editSettings = false }) { Text("Batal") } }
+        dismissButton = { TextButton(enabled = !saving, onClick = { editSettings = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
 @Composable
