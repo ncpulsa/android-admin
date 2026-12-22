@@ -161,7 +161,7 @@ internal fun AdminShell(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         @Composable
-                        fun AdminNavEntry(
+                        fun androidx.compose.foundation.layout.RowScope.AdminNavEntry(
                             icon: androidx.compose.ui.graphics.vector.ImageVector,
                             label: String,
                             selected: Boolean,
