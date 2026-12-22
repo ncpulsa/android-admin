@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -27,9 +28,6 @@ internal fun DashboardMenuGrid(
     menuItems: List<String>,
     onNavigate: (String) -> Unit
 ) {
-    // Keep the Home grid aligned with the 12-tile reference. Promo is surfaced
-    // here instead of the redundant Dashboard shortcut; Home remains available
-    // through the existing Home navigation and all modules remain in the drawer.
     val preferredOrder = listOf(
         "Promo", "Chat", "Deposit", "Transaksi",
         "Pengguna", "Verifikasi Identitas", "Produk", "Kategori",
@@ -71,27 +69,40 @@ private fun DashboardMenuTile(
 ) {
     val (label, icon) = menuPresentation(menu)
     Card(
-        modifier = modifier.height(92.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(13.dp),
+        modifier = modifier.height(100.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(0.7.dp, Color(0xFFE7EEF0))
+        border = BorderStroke(1.dp, Color(0xFFE2EEF5))
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 10.dp),
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.linearGradient(
+                        listOf(Color.White, Color(0xFFF2FAFB))
+                    )
+                )
+                .padding(horizontal = 4.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically)
         ) {
             Box(
-                modifier = Modifier.size(36.dp).background(Teal.copy(alpha = 0.12f), CircleShape),
+                modifier = Modifier
+                    .size(46.dp)
+                    .background(Color(0xFFE4F7F9), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(icon, contentDescription = null, tint = TealDark, modifier = Modifier.size(20.dp))
+                Icon(
+                    icon,
+                    contentDescription = null,
+                    tint = Color(0xFF17A2B8),
+                    modifier = Modifier.size(25.dp)
+                )
             }
-            Spacer(Modifier.height(7.dp))
             Text(
                 text = label,
-                color = Ink,
+                color = Color(0xFF17445A),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
