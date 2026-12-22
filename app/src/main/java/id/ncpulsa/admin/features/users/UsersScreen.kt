@@ -45,7 +45,6 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
     var editEmail by remember { mutableStateOf("") }
     var editPhone by remember { mutableStateOf("") }
     var editLevel by remember { mutableStateOf("user") }
-    var editStatus by remember { mutableStateOf("active") }
     var newPassword by remember { mutableStateOf("") }
     var actionLoading by remember { mutableStateOf(false) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -119,7 +118,6 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                     editEmail = user.email
                     editPhone = user.phone
                     editLevel = user.level.ifBlank { "user" }
-                    editStatus = user.status.ifBlank { "active" }
                     newPassword = ""
                 }
             }
@@ -164,7 +162,6 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                             OutlinedTextField(editEmail, { editEmail = it }, label = { Text("Email") }, singleLine = true)
                             OutlinedTextField(editPhone, { editPhone = it }, label = { Text("Nomor HP") }, singleLine = true)
                             OutlinedTextField(editLevel, { editLevel = it }, label = { Text("Level: user / reseller / agen") }, singleLine = true)
-                            OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status: active / inactive / blocked") }, singleLine = true)
                         }
                         "password" -> OutlinedTextField(
                             newPassword, { newPassword = it }, label = { Text("Password baru (8–128 karakter)") },
@@ -179,7 +176,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             confirmButton = {
                 Button(
                     enabled = !actionLoading && when (action) {
-                        "edit" -> editName.isNotBlank() && editLevel in setOf("user", "reseller", "agen") && editStatus in setOf("active", "inactive", "blocked")
+                        "edit" -> editName.isNotBlank() && editLevel in setOf("user", "reseller", "agen")
                         "password" -> newPassword.length in 8..128
                         else -> true
                     },
@@ -188,7 +185,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                             actionLoading = true
                             runCatching {
                                 when (action) {
-                                    "edit" -> repository.updateUser(target, editName, editEmail, editPhone, editLevel, editStatus)
+                                    "edit" -> repository.updateUser(target, editName, editEmail, editPhone, editLevel, target.status)
                                     "password" -> repository.resetPassword(target.id, newPassword)
                                     "unlock_pin" -> repository.unlockTransactionPin(target.id)
                                     "reset_pin" -> repository.resetTransactionPin(target.id)
