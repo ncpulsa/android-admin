@@ -113,8 +113,7 @@ internal fun AdminShell(
                         onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") },
                         onMenu = { scope.launch { drawerState.open() } },
                         onReload = { reloadSignal++ },
-                        onNotifications = { notificationSettingsOpen = true },
-                        onProfile = { profileDialogOpen = true }
+                        onNotifications = { notificationSettingsOpen = true }
                     )
                 },
                 bottomBar = {
@@ -158,7 +157,7 @@ internal fun AdminShell(
         ) {
             Scaffold(
                 containerColor = PageBg,
-                topBar = { if (safeMenu != "Chat") AdminTopBar(safeMenu, showBack = safeMenu != "Ringkasan", onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") }, onReload = { reloadSignal++ }, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
+                topBar = { if (safeMenu != "Chat") AdminTopBar(safeMenu, showBack = safeMenu != "Ringkasan", onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") }, onReload = { reloadSignal++ }, onNotifications = { notificationSettingsOpen = true }) }
             ) { padding ->
                 CompositionLocalProvider(LocalAdminReloadSignal provides reloadSignal) {
                     AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
@@ -185,7 +184,7 @@ internal fun AdminShell(
                 TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = {
                     profileDialogOpen = false
                     onLogout()
-                }) { Text("Keluar", color = Color(0xFFB42318), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                }) { Text("Keluar Akun", color = Color(0xFFB42318), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
                 TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { profileDialogOpen = false }) { Text("Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
@@ -202,8 +201,7 @@ private fun AdminTopBar(
     onBack: () -> Unit = {},
     onMenu: (() -> Unit)? = null,
     onReload: () -> Unit,
-    onNotifications: () -> Unit,
-    onProfile: () -> Unit
+    onNotifications: () -> Unit
 ) {
     TopAppBar(
         navigationIcon = {
@@ -226,9 +224,6 @@ private fun AdminTopBar(
             }
             IconButton(onClick = onNotifications, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Color.White)
-            }
-            IconButton(onClick = onProfile, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Color.White)
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
