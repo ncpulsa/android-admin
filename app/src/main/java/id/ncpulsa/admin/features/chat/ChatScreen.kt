@@ -228,7 +228,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             title = { Text("Tutup percakapan?") },
             text = { Text("Percakapan akan dipindahkan ke status Ditutup. Riwayat pesan tetap tersimpan dan hanya Super Admin yang dapat menghapusnya permanen.") },
             confirmButton = {
-                Button(onClick = ::closeSelectedTicket, enabled = !chatActionLoading) {
+                Button(onClick = ::closeSelectedTicket, modifier = Modifier.heightIn(min = 48.dp), enabled = !chatActionLoading) {
                     Text(if (chatActionLoading) "Menutup..." else "Ya, Tutup")
                 }
             },
@@ -400,17 +400,17 @@ private fun ChatConversation(
                 horizontalArrangement = Arrangement.End
             ) {
                 if (ticket.status == "new") {
-                    TextButton(onClick = onProcess, enabled = !actionLoading) {
+                    TextButton(onClick = onProcess, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
                         Text(if (actionLoading) "Memproses..." else "Tandai Diproses", color = TealDark)
                     }
                 }
                 if (ticket.status == "processing") {
-                    TextButton(onClick = onResolve, enabled = !actionLoading) {
+                    TextButton(onClick = onResolve, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
                         Text("Tandai Selesai", color = TealDark)
                     }
                 }
                 if (ticket.status == "resolved") {
-                    TextButton(onClick = onClose, enabled = !actionLoading) {
+                    TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
                         Text(if (actionLoading) "Menutup..." else "Tutup Percakapan", color = TealDark)
                     }
                 }
@@ -420,7 +420,7 @@ private fun ChatConversation(
                 Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDelete, enabled = !actionLoading) {
+                TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
                     Text("Hapus permanen", color = MaterialTheme.colorScheme.error)
                 }
             }
