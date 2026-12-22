@@ -34,7 +34,8 @@ fun DashboardScreen(
     var error by remember { mutableStateOf<String?>(null) }
 
     val refreshDashboard: () -> Unit = {
-        scope.launch {
+        // Ignore rapid repeated taps while the current dashboard request is active.
+        if (!loading) scope.launch {
             loading = true
             error = null
             runCatching { repository.load() }
