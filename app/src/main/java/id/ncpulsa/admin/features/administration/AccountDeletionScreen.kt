@@ -17,13 +17,13 @@ import id.ncpulsa.admin.data.administration.AccountDeletionRequest
 import kotlinx.coroutines.launch
 
 @Composable internal fun AccountDeletionScreen(modifier:Modifier=Modifier){
- val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val scope=rememberCoroutineScope()
+ val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val reloadSignal=LocalAdminReloadSignal.current;val scope=rememberCoroutineScope()
  var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")};var page by remember{mutableStateOf(0)}
  var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
  var isSuperAdmin by remember{mutableStateOf(false)}
  var selected by remember{mutableStateOf<AccountDeletionRequest?>(null)};var decision by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var actionLoading by remember{mutableStateOf(false)};var message by remember{mutableStateOf<String?>(null)}
  fun load(){scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}}
- LaunchedEffect(status){page=0;load()}
+ LaunchedEffect(status,reloadSignal){page=0;load()}
  LaunchedEffect(repo, reloadSignal){runCatching{repo.currentAdminRole()}.onSuccess{isSuperAdmin=it=="Super Admin"}.onFailure{error=it.message?:"Peran admin gagal diverifikasi."}}
  val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
  val pageCount=((rows.size+9)/10).coerceAtLeast(1)
