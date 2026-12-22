@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.finance.AdminFinanceRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.finance.PromoBroadcast
 import kotlinx.coroutines.launch
 
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 internal fun PromotionsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminFinanceRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var rows by remember { mutableStateOf<List<PromoBroadcast>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -38,10 +40,10 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) { load() }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        FinanceHeader("Broadcast Promo", "Kirim notifikasi push ke member dan kelola riwayat", loading, ::load)
+        
         Button(onClick = { title = ""; body = ""; imageUrl = ""; composeOpen = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Buat Broadcast", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         Text("Modul ini mengirim notifikasi push umum, bukan membuat kode voucher. Pengiriman dapat menjangkau banyak member.", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
