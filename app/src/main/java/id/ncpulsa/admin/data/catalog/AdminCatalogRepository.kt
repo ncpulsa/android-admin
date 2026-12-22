@@ -4,6 +4,7 @@ import android.content.Context
 import id.ncpulsa.admin.data.auth.AdminSessionStore
 import id.ncpulsa.admin.data.network.AdminApiClient
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 
 internal class AdminCatalogRepository(context: Context) {
@@ -21,8 +22,13 @@ internal class AdminCatalogRepository(context: Context) {
         api.updateCategory(item.id,name,slug,icon,sortOrder,status)
     }
     suspend fun products(limit: Int = 10, offset: Int = 0): AdminCatalogPage<AdminProduct> = withContext(Dispatchers.IO) {
-        val json = api.products(limit, offset)
-        val categories = api.categories(100, 0).optJSONArray("items")
+        // Product rows and their category labels are independent GETs.
+        // Fetch them concurrently; category metadata still uses its existing
+        // short-lived, session-scoped memory cache.
+        val productsRequest = async { api.products(limit, offset) }
+        val categoriesRequest = async { api.categories(100, 0) }
+        val json = productsRequest.await()
+        val categories = categoriesRequest.await().optJSONArray("items")
         val categoryNames = buildMap {
             if (categories != null) for (i in 0 until categories.length()) {
                 val row = categories.optJSONObject(i) ?: continue
