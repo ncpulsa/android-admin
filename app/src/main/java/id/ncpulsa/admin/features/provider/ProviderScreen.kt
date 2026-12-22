@@ -51,10 +51,10 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo, reloadSignal) {
+    LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { privileged = it == "Super Admin" || it == "Developer" }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
