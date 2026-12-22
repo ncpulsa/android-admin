@@ -7,6 +7,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.*
@@ -107,7 +108,7 @@ internal fun AdminShell(
                             NavigationBarItem(
                                 selected = true,
                                 onClick = { safeSelect("Ringkasan") },
-                                icon = { Icon(Icons.Default.Menu, contentDescription = "Home") },
+                                icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
                                 label = { Text("Home") }
                             )
                             NavigationBarItem(
