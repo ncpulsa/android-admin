@@ -75,7 +75,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                 Text("Data pengajuan • data sensitif disamarkan • keputusan admin", fontSize = 11.sp, color = Muted)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = { load(status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("pending" to "Menunggu", "approved" to "Disetujui", "rejected" to "Ditolak", "all" to "Semua").forEach { item ->
@@ -165,7 +165,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
+                    TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = {
                         photoRecord = null
                         photoBitmap = null
                         photoError = null
@@ -198,7 +198,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 confirmButton = {
-                    Button(
+                    Button(modifier = Modifier.heightIn(min = 48.dp), 
                         enabled = !decisionLoading && (approving || decisionNote.trim().length >= 3),
                         onClick = {
                             scope.launch {
@@ -220,7 +220,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                     ) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 },
                 dismissButton = {
-                    TextButton(enabled = !decisionLoading, onClick = { selectedRecord = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                    TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !decisionLoading, onClick = { selectedRecord = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             )
         }
@@ -256,23 +256,23 @@ private fun VerificationCard(item: AdminIdentityVerification, onDecision: (Strin
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = { onViewPhoto("ktp") },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) { Text("KTP", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 OutlinedButton(
                     onClick = { onViewPhoto("selfie") },
-                    modifier = Modifier.weight(1f)
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                 ) { Text("Selfie", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
             if (item.status == "pending") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { onDecision("approved") },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = TealDark)
                     ) { Text("Setujui", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     OutlinedButton(
                         onClick = { onDecision("rejected") },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
                     ) { Text("Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
