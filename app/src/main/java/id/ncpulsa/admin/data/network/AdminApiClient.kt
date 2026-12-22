@@ -13,9 +13,10 @@ internal data class AdminIdentity(val id: String, val username: String, val disp
 internal class AdminApiException(val statusCode: Int, override val message: String) : IOException(message)
 
 internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
-    private val http = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS)
-        .writeTimeout(20, TimeUnit.SECONDS).build()
+    // Reuse one thread pool and connection pool across all repositories/screens.
+    // OkHttpClient is immutable and thread-safe; each request still reads the
+    // session from its own AdminSessionStore before sending authenticated calls.
+    private val http = sharedHttpClient
 
     fun login(usernameOrEmail: String, password: String): AdminIdentity {
         val response = execute("/api/auth/login", "POST",
@@ -689,6 +690,12 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     private companion object {
+        val sharedHttpClient: OkHttpClient = OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
+            .build()
+
         const val API_BASE = "https://ncpulsa-api.ncpulsa.workers.dev"
         const val APP_ORIGIN = "https://ncpulsa-admin-panel.pages.dev"
         val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
