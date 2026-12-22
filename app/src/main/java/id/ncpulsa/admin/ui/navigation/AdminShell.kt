@@ -235,7 +235,7 @@ private fun AdminDrawerContent(
                 Text(admin.role, fontSize = 11.sp, color = Muted, maxLines = 1)
             }
             if (showClose) {
-                IconButton(onClick = onClose, modifier = Modifier.size(38.dp).heightIn(min = 48.dp)) {
+                IconButton(onClick = onClose, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.Close, contentDescription = "Tutup menu", tint = Ink)
                 }
             }
@@ -257,7 +257,7 @@ private fun AdminDrawerContent(
                 }
                 items(group.items, key = { it }) { menuItem ->
                     NavigationDrawerItem(
-                        label = { Text(menuItem, fontSize = 13.sp, maxLines = 2) },
+                        label = { Text(menuItem, fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                         selected = activeMenu == menuItem,
                         onClick = { onMenuSelected(menuItem) },
                         modifier = Modifier.padding(vertical = 2.dp),
