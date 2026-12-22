@@ -48,11 +48,11 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo, reloadSignal) {
+    LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
             .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         
