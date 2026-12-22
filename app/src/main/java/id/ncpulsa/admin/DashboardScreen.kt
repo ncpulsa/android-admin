@@ -20,7 +20,11 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 
 @Composable
-fun DashboardScreen(onNavigate: (String) -> Unit, modifier: Modifier = Modifier) {
+fun DashboardScreen(
+    onNavigate: (String) -> Unit,
+    menuItems: List<String>,
+    modifier: Modifier = Modifier
+) {
     val context = LocalContext.current
     val repository = remember(context) { AdminDashboardRepository(context) }
     val scope = rememberCoroutineScope()
@@ -43,10 +47,12 @@ fun DashboardScreen(onNavigate: (String) -> Unit, modifier: Modifier = Modifier)
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
-        contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item { DashboardHeader() }
+        // The Digiflazz balance card replaces the old welcome banner.
+        item { DashboardDigiflazzCard() }
+        item { DashboardMenuGrid(menuItems = menuItems, onNavigate = onNavigate) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -79,8 +85,6 @@ fun DashboardScreen(onNavigate: (String) -> Unit, modifier: Modifier = Modifier)
             }
         }
         item { DashboardSummaryCards(dashboard) }
-        item { DashboardDigiflazzCard() }
-        item { DashboardQuickActions(onNavigate) }
         item { DashboardActivityCard(dashboard?.recentActivity.orEmpty(), onNavigate) }
         if (dashboard != null) {
             item {
