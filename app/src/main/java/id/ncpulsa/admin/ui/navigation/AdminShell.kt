@@ -118,7 +118,7 @@ internal fun AdminShell(
                     )
                 },
                 bottomBar = {
-                    if (safeMenu == "Ringkasan") {
+                    if (shouldShowBottomNavigation(safeMenu)) {
                         NavigationBar(containerColor = Color.White) {
                             NavigationBarItem(
                                 selected = true,
@@ -234,6 +234,8 @@ private fun AdminTopBar(
         colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
     )
 }
+
+private fun shouldShowBottomNavigation(menu: String): Boolean = menu == "Ringkasan"
 
 @Composable
 private fun AdminDrawerContent(
