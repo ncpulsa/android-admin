@@ -1,5 +1,7 @@
 package id.ncpulsa.admin
 
+import android.app.Activity
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
@@ -10,6 +12,7 @@ import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.*
 import id.ncpulsa.admin.ui.components.NcPulsaAlertDialog as AlertDialog
 import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +61,8 @@ internal fun AdminShell(
     var notificationSettingsOpen by remember { mutableStateOf(false) }
     var profileDialogOpen by remember { mutableStateOf(false) }
     var reloadSignal by remember { mutableIntStateOf(0) }
+    var exitConfirmationOpen by remember { mutableStateOf(false) }
+    val activity = LocalContext.current as? Activity
     val canOpen: (String) -> Boolean = { menu -> AdminPermissionPolicy.canOpen(admin, menu) }
     val visibleGroups = remember(admin) {
         AdminMenuGroups.all.mapNotNull { group ->
@@ -73,6 +78,16 @@ internal fun AdminShell(
     val safeSelect: (String) -> Unit = { menu ->
         if (menu == "Pengaturan" && canOpenSettingsHub) onMenuSelected(menu)
         else if (canOpen(menu)) onMenuSelected(menu)
+    }
+
+    BackHandler {
+        when {
+            notificationSettingsOpen -> notificationSettingsOpen = false
+            profileDialogOpen -> profileDialogOpen = false
+            exitConfirmationOpen -> exitConfirmationOpen = false
+            safeMenu != "Ringkasan" -> safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan")
+            else -> exitConfirmationOpen = true
+        }
     }
 
     Scaffold(
@@ -123,6 +138,22 @@ internal fun AdminShell(
 
     if (notificationSettingsOpen) {
         NotificationSettingsDialog(onDismiss = { notificationSettingsOpen = false })
+    }
+    if (exitConfirmationOpen) {
+        AlertDialog(
+            onDismissRequest = { exitConfirmationOpen = false },
+            title = { Text("Keluar dari NcPulsa Admin?") },
+            text = { Text("Apakah Anda yakin ingin keluar dari aplikasi?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    exitConfirmationOpen = false
+                    activity?.finish()
+                }) { Text("Keluar", color = Color(0xFFB42318)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { exitConfirmationOpen = false }) { Text("Batal") }
+            }
+        )
     }
     if (profileDialogOpen) {
         AlertDialog(
