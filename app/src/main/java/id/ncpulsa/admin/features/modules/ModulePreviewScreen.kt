@@ -114,7 +114,7 @@ fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
         item { ModuleSpecificContent(title) }
         if (title in listOf("Setelan Chat", "Provider", "WhatsApp OTP", "WhatsApp CS", "Email SMTP", "Google Drive", "Rekening Bank", "Wallet", "Keamanan Identitas", "Akun Demo Play Store")) {
             item {
-                OutlinedButton(onClick = { showConfigForm = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = { showConfigForm = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Buka formulir pratinjau")
@@ -123,7 +123,7 @@ fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
         }
         if (title in listOf("Pengguna", "Verifikasi Identitas", "Chat", "Transaksi", "Deposit", "Produk", "Kategori", "Harga", "Promo", "Manajemen Admin", "Permintaan Hapus Akun")) {
             item {
-                OutlinedButton(onClick = { showDetail = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = { showDetail = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
                     Text("Lihat contoh detail")
