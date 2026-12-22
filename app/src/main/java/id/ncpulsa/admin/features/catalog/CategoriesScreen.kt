@@ -77,9 +77,9 @@ internal fun CategoriesScreen(modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(((page?.offset ?: 0) - 10).coerceAtLeast(0)) }, enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(((page?.offset ?: 0) - 10).coerceAtLeast(0)) }, enabled = !loading && (page?.offset ?: 0) > 0) { Text("<", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             Text("10 kategori per halaman", color = Muted, fontSize = 10.sp)
-            Button(modifier = Modifier.heightIn(min = 48.dp), onClick = { load((page?.offset ?: 0) + 10) }, enabled = !loading && (page?.items?.size ?: 0) == 10) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            Button(modifier = Modifier.heightIn(min = 48.dp), onClick = { load((page?.offset ?: 0) + 10) }, enabled = !loading && (page?.items?.size ?: 0) == 10) { Text(">", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
     }
     selected?.let { target ->
