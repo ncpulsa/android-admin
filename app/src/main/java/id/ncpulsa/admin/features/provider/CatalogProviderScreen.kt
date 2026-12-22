@@ -60,7 +60,7 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
                 Text("Kredensial aman dan sinkronisasi daftar harga", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark) }
+            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
@@ -94,7 +94,7 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
                                         }.onFailure { error = it.message ?: "Kredensial gagal disimpan." }
                                         saving = false
                                     }
-                                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial") }
+                                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -104,7 +104,7 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
                             Text("Sinkronisasi katalog", style = MaterialTheme.typography.titleMedium)
                             Text("Mengambil daftar harga Digiflazz dan memperbarui katalog produk, kategori, harga, serta status provider. Backend membatasi sinkronisasi seluruh katalog maksimal sekali per 5 menit.", color = Muted, fontSize = 10.sp)
                             Button(enabled = !syncing && data.configured, onClick = { confirmSync = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text(if (syncing) "Sinkronisasi..." else "Sinkronkan Katalog Sekarang")
+                                Text(if (syncing) "Sinkronisasi..." else "Sinkronkan Katalog Sekarang", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -130,9 +130,9 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
                     }.onFailure { error = it.message ?: "Sinkronisasi katalog gagal." }
                     syncing = false
                 }
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(if (syncing) "Memproses..." else "Ya, Sinkronkan") }
+            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(if (syncing) "Memproses..." else "Ya, Sinkronkan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !syncing, onClick = { confirmSync = false }) { Text("Batal") } }
+        dismissButton = { TextButton(enabled = !syncing, onClick = { confirmSync = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
 
