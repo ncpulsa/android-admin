@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminAdministrationRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.ManagedAdmin
 import id.ncpulsa.admin.data.administration.AdminRole
 import kotlinx.coroutines.launch
@@ -53,7 +54,7 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
     }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        AdministrationHeader("Manajemen Admin", "Kelola akun, role, dan status admin", loading, ::load)
+        
         if (isSuperAdmin) Button(onClick = {
             creating = true; selected = null; username = ""; displayName = ""; email = ""; password = ""; roleId = roles.firstOrNull()?.id.orEmpty(); status = "active"
         }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Tambah Admin", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
