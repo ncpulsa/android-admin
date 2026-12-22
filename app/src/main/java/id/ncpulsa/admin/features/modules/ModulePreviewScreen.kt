@@ -73,13 +73,6 @@ fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            Column {
-                Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Spacer(Modifier.height(4.dp))
-                Text(helper, fontSize = 13.sp, color = Muted)
-            }
-        }
         if (title in listOf("Pengguna", "Verifikasi Identitas", "Komisi", "Chat", "Produk", "Kategori", "Harga", "Transaksi", "Deposit", "Promo", "Audit Log", "Provider", "Katalog Provider", "Manajemen Admin", "Permintaan Hapus Akun")) {
             item { ModuleSummaryStrip(title) }
         }
