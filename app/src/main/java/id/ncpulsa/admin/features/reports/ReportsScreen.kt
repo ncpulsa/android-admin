@@ -58,13 +58,13 @@ internal fun ReportsScreen(modifier: Modifier = Modifier) {
                 Text("Ringkasan transaksi, deposit, komisi, dan produk", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark) }
+            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(from, { from = it }, Modifier.weight(1f), label = { Text("Dari") }, singleLine = true, placeholder = { Text("YYYY-MM-DD") })
             OutlinedTextField(to, { to = it }, Modifier.weight(1f), label = { Text("Sampai") }, singleLine = true, placeholder = { Text("YYYY-MM-DD") })
         }
-        Button(onClick = ::load, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text("Tampilkan Laporan") }
+        Button(onClick = ::load, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text("Tampilkan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         OutlinedButton(onClick = {
             if (!from.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) || !to.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) || from > to) {
                 error = "Tanggal ekspor tidak valid."
@@ -77,7 +77,7 @@ internal fun ReportsScreen(modifier: Modifier = Modifier) {
                 exportLoading = false
             }
         }, enabled = !exportLoading, modifier = Modifier.fillMaxWidth()) {
-            Text(if (exportLoading) "Menyiapkan CSV..." else "Salin Ekspor CSV Transaksi")
+            Text(if (exportLoading) "Menyiapkan CSV..." else "Salin Ekspor CSV Transaksi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
