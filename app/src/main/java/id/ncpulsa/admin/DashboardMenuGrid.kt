@@ -26,11 +26,14 @@ internal fun DashboardMenuGrid(
     menuItems: List<String>,
     onNavigate: (String) -> Unit
 ) {
-    val preferredOrder = listOf("Ringkasan", "Chat", "Deposit", "Transaksi")
-    val orderedItems = buildList {
-        preferredOrder.forEach { menu -> if (menu in menuItems) add(menu) }
-        menuItems.forEach { menu -> if (menu !in preferredOrder) add(menu) }
-    }
+    // Keep the Home grid aligned with the 12-tile reference. All remaining
+    // modules stay available from the existing navigation drawer.
+    val preferredOrder = listOf(
+        "Ringkasan", "Chat", "Deposit", "Transaksi",
+        "Pengguna", "Verifikasi Identitas", "Produk", "Kategori",
+        "Wallet", "Komisi", "Laporan", "Provider"
+    )
+    val orderedItems = preferredOrder.filter { it in menuItems }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
