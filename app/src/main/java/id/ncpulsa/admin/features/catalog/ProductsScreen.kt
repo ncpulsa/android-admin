@@ -1,11 +1,17 @@
 package id.ncpulsa.admin.features.catalog
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -107,67 +113,194 @@ internal fun ProductsScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    if (dialogOpen) AlertDialog(
-        onDismissRequest = { if (!saving) dialogOpen = false },
-        title = { Text(if (selected == null) "Tambah Produk" else "Ubah Produk") },
-        text = {
-            Column(Modifier.heightIn(max = 520.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-                OutlinedTextField(name, { name = it }, label = { Text("Nama produk") }, singleLine = true)
-                Text("Kategori", style = MaterialTheme.typography.labelMedium)
-                categories.forEach { category ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = categoryId == category.id, onClick = { categoryId = category.id })
-                        Text(category.name)
-                    }
-                }
-                OutlinedTextField(cost, { cost = it.filter(Char::isDigit) }, label = { Text("Harga modal (angka)") }, singleLine = true)
-                OutlinedTextField(selling, { selling = it.filter(Char::isDigit) }, label = { Text("Harga jual (angka)") }, singleLine = true)
-                if (selected == null) OutlinedTextField(sku, { sku = it }, label = { Text("SKU provider (opsional)") }, singleLine = true)
-                OutlinedTextField(brand, { brand = it }, label = { Text("Merek") }, singleLine = true)
-                Text("Mode harga")
-                listOf("automatic", "manual").forEach { value ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = pricingMode == value, onClick = { pricingMode = value }); Text(value)
-                    }
-                }
-                Text("Status")
-                listOf("active", "inactive").forEach { value ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = status == value, onClick = { status = value }); Text(value)
-                    }
-                }
-                if (selected == null) {
-                    Text("Jenis produk")
-                    listOf("prepaid", "postpaid").forEach { value ->
+    if (dialogOpen) {
+        Dialog(
+            onDismissRequest = { if (!saving) dialogOpen = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false)
+        ) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(0.94f).heightIn(max = 680.dp),
+                shape = RoundedCornerShape(24.dp),
+                color = Color.White,
+                tonalElevation = 8.dp
+            ) {
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    Text(
+                        if (selected == null) "Tambah Produk" else "Ubah Produk",
+                        color = Ink,
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    HorizontalDivider(color = Teal.copy(alpha = 0.22f))
+                    Column(
+                        modifier = Modifier.weight(1f, fill = false)
+                            .verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        OutlinedTextField(
+                            value = name, onValueChange = { name = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Nama produk") }, singleLine = true
+                        )
+                        Text("Kategori", color = Ink, fontWeight = FontWeight.SemiBold)
+                        var categoryMenuOpen by remember { mutableStateOf(false) }
+                        Box(Modifier.fillMaxWidth()) {
+                            OutlinedButton(
+                                onClick = { categoryMenuOpen = true },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                            ) {
+                                Text(
+                                    categories.firstOrNull { it.id == categoryId }?.name ?: "Pilih kategori",
+                                    modifier = Modifier.weight(1f),
+                                    color = Ink
+                                )
+                                Text("⌄", color = TealDark)
+                            }
+                            DropdownMenu(
+                                expanded = categoryMenuOpen,
+                                onDismissRequest = { categoryMenuOpen = false },
+                                modifier = Modifier.heightIn(max = 300.dp)
+                            ) {
+                                categories.forEach { category ->
+                                    DropdownMenuItem(
+                                        text = { Text(category.name) },
+                                        onClick = {
+                                            categoryId = category.id
+                                            categoryMenuOpen = false
+                                        }
+                                    )
+                                }
+                            }
+                        }
+                        OutlinedTextField(
+                            value = cost, onValueChange = { cost = it.filter(Char::isDigit) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Harga modal (Rp)") }, singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = selling, onValueChange = { selling = it.filter(Char::isDigit) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Harga jual (Rp)") }, singleLine = true
+                        )
+                        if (selected == null) OutlinedTextField(
+                            value = sku, onValueChange = { sku = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("SKU provider (opsional)") }, singleLine = true
+                        )
+                        OutlinedTextField(
+                            value = brand, onValueChange = { brand = it },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Merek") }, singleLine = true
+                        )
+                        Text("Mode harga", color = Ink, fontWeight = FontWeight.SemiBold)
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = productType == value, onClick = { productType = value }); Text(value)
+                            listOf("automatic" to "Otomatis", "manual" to "Manual").forEach { (value, label) ->
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = pricingMode == value,
+                                        onClick = { pricingMode = value },
+                                        colors = RadioButtonDefaults.colors(selectedColor = Teal)
+                                    )
+                                    Text(label, color = Ink)
+                                }
+                            }
+                        }
+                        Text("Status produk", color = Ink, fontWeight = FontWeight.SemiBold)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            listOf("active" to "Aktif", "inactive" to "Nonaktif").forEach { (value, label) ->
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    RadioButton(
+                                        selected = status == value,
+                                        onClick = { status = value },
+                                        colors = RadioButtonDefaults.colors(selectedColor = Teal)
+                                    )
+                                    Text(label, color = Ink)
+                                }
+                            }
+                        }
+                        if (selected == null) {
+                            Text("Jenis produk", color = Ink, fontWeight = FontWeight.SemiBold)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                listOf("prepaid" to "Prabayar", "postpaid" to "Pascabayar").forEach { (value, label) ->
+                                    Row(
+                                        modifier = Modifier.weight(1f),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        RadioButton(
+                                            selected = productType == value,
+                                            onClick = { productType = value },
+                                            colors = RadioButtonDefaults.colors(selectedColor = Teal)
+                                        )
+                                        Text(label, color = Ink)
+                                    }
+                                }
+                            }
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Checkbox(
+                                checked = identityRequired,
+                                onCheckedChange = { identityRequired = it },
+                                colors = CheckboxDefaults.colors(checkedColor = Teal)
+                            )
+                            Text("Wajib verifikasi identitas", color = Ink)
+                        }
+                    }
+                    val costValue = cost.toLongOrNull()
+                    val sellingValue = selling.toLongOrNull()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        TextButton(
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            enabled = !saving,
+                            onClick = { dialogOpen = false }
+                        ) { Text("Batal", color = TealDark) }
+                        Button(
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
+                            enabled = !saving && name.isNotBlank() && categoryId.isNotBlank() &&
+                                costValue != null && sellingValue != null &&
+                                costValue >= 0 && sellingValue >= costValue,
+                            colors = ButtonDefaults.buttonColors(containerColor = Teal),
+                            onClick = {
+                                scope.launch {
+                                    saving = true
+                                    runCatching {
+                                        if (selected == null) repo.createProduct(
+                                            name, categoryId, costValue!!, sellingValue!!,
+                                            sku, brand, pricingMode, status, productType, identityRequired
+                                        ) else repo.updateProduct(
+                                            selected!!, name, categoryId, costValue!!,
+                                            sellingValue!!, brand, pricingMode, status, identityRequired
+                                        )
+                                    }.onSuccess {
+                                        message = "Produk berhasil disimpan."
+                                        dialogOpen = false
+                                        load(page?.offset ?: 0)
+                                    }.onFailure {
+                                        error = it.message ?: "Produk gagal disimpan."
+                                    }
+                                    saving = false
+                                }
+                            }
+                        ) {
+                            Text(if (saving) "Menyimpan..." else "Simpan", maxLines = 1)
                         }
                     }
                 }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(identityRequired, { identityRequired = it }); Text("Wajib verifikasi identitas")
-                }
             }
-        },
-        confirmButton = {
-            val costValue = cost.toLongOrNull()
-            val sellingValue = selling.toLongOrNull()
-            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && name.isNotBlank() && categoryId.isNotBlank() && costValue != null && sellingValue != null && costValue >= 0 && sellingValue >= costValue,
-                onClick = {
-                    scope.launch {
-                        saving = true
-                        runCatching {
-                            if (selected == null) repo.createProduct(name, categoryId, costValue!!, sellingValue!!, sku, brand, pricingMode, status, productType, identityRequired)
-                            else repo.updateProduct(selected!!, name, categoryId, costValue!!, sellingValue!!, brand, pricingMode, status, identityRequired)
-                        }.onSuccess {
-                            message = "Produk berhasil disimpan."; dialogOpen = false; load(page?.offset ?: 0)
-                        }.onFailure { error = it.message ?: "Produk gagal disimpan." }
-                        saving = false
-                    }
-                }) { Text(if (saving) "Menyimpan..." else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-        },
-        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { dialogOpen = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
-    )
+        }
+    }
 }
 
 private fun rupiah(value: Long) = "Rp " + NumberFormat.getIntegerInstance(Locale("id", "ID")).format(value)
