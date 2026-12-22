@@ -1,5 +1,10 @@
 package id.ncpulsa.admin
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.CircularProgressIndicator
@@ -35,6 +40,28 @@ internal fun NcPulsaAdminApp() {
     var restoreError by remember { mutableStateOf<String?>(null) }
     var loginLoading by remember { mutableStateOf(false) }
     var loginError by remember { mutableStateOf<String?>(null) }
+    val notificationPermissionPrefs = remember(context) {
+        context.getSharedPreferences("ncpulsa_admin_notification_permission", android.content.Context.MODE_PRIVATE)
+    }
+    val notificationPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+        onResult = { notificationPermissionPrefs.edit().putBoolean("requested", true).apply() }
+    )
+
+    // Android 13+ blocks all app notifications until the user grants this runtime permission.
+    // Ask once after the admin session is authenticated; the bell/settings screen remains
+    // available if the user declines and wants to enable notifications later. The callback
+    // records the result so a failed launcher invocation can be retried on the next session.
+    LaunchedEffect(admin?.id) {
+        if (
+            admin != null &&
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+            !notificationPermissionPrefs.getBoolean("requested", false)
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     suspend fun restore() {
         restoringSession = true
