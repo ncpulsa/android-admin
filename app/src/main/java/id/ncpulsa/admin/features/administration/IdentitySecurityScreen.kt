@@ -65,7 +65,7 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
                     modifier = Modifier.fillMaxWidth(), label = { Text("Ulangi secret HMAC") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
                 Button(enabled = !saving && secret.length in 32..512 && secret == confirmSecret,
-                    onClick = { confirmInstall = true }, modifier = Modifier.fillMaxWidth()) { Text("Pasang Kunci Sekali Saja") }
+                    onClick = { confirmInstall = true }, modifier = Modifier.fillMaxWidth()) { Text("Pasang Kunci Sekali Saja", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             } else if (!isSuperAdmin) {
                 Text("Pengelolaan kunci hanya tersedia untuk Super Admin.", fontSize = 11.sp)
             }
@@ -87,8 +87,8 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
                     }.onFailure { error = it.message ?: "Kunci gagal dipasang." }
                     saving = false
                 }
-            }) { Text(if (saving) "Memasang..." else "Konfirmasi Pasang") }
+            }) { Text(if (saving) "Memasang..." else "Konfirmasi Pasang", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { confirmInstall = false }) { Text("Batal") } }
+        dismissButton = { TextButton(enabled = !saving, onClick = { confirmInstall = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
