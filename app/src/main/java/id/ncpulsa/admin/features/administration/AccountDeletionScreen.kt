@@ -56,9 +56,9 @@ import kotlinx.coroutines.launch
    if(rows.isEmpty()&&!loading&&error==null)item{Text("Tidak ada permintaan pada filter ini.",fontSize=11.sp)}
   }
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-   OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick={page=(page-1).coerceAtLeast(0)},enabled=page>0&&!loading){Text("<", fontSize = 20.sp}
+   OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick={page=(page-1).coerceAtLeast(0)},enabled=page>0&&!loading){Text("<", fontSize = 20.sp)}
    Text("${page+1}/$pageCount",fontSize=10.sp)
-   Button(modifier = Modifier.heightIn(min = 48.dp), onClick={page=(page+1).coerceAtMost(pageCount-1)},enabled=page<pageCount-1&&!loading){Text(">", fontSize = 20.sp}
+   Button(modifier = Modifier.heightIn(min = 48.dp), onClick={page=(page+1).coerceAtMost(pageCount-1)},enabled=page<pageCount-1&&!loading){Text(">", fontSize = 20.sp)}
   }
  }
  if(selected!=null){
