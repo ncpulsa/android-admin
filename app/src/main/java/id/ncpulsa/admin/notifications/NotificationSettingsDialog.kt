@@ -70,7 +70,7 @@ internal fun NotificationSettingsDialog(onDismiss: () -> Unit) {
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Izinkan notifikasi")
+                        Text("Izinkan notifikasi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 OutlinedButton(
@@ -90,12 +90,12 @@ internal fun NotificationSettingsDialog(onDismiss: () -> Unit) {
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Buka pengaturan notifikasi Android")
+                    Text("Buka pengaturan notifikasi Android", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Tutup") }
+            TextButton(onClick = onDismiss) { Text("Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
     )
 }
