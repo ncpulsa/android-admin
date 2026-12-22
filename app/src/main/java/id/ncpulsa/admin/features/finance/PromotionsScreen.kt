@@ -42,7 +42,7 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         FinanceHeader("Broadcast Promo", "Kirim notifikasi push ke member dan kelola riwayat", loading, ::load)
-        Button(onClick = { title = ""; body = ""; imageUrl = ""; composeOpen = true }, modifier = Modifier.fillMaxWidth()) { Text("Buat Broadcast") }
+        Button(onClick = { title = ""; body = ""; imageUrl = ""; composeOpen = true }, modifier = Modifier.fillMaxWidth()) { Text("Buat Broadcast", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         Text("Modul ini mengirim notifikasi push umum, bukan membuat kode voucher. Pengiriman dapat menjangkau banyak member.", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
@@ -61,7 +61,7 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
                         Text(item.message, style = MaterialTheme.typography.bodyMedium)
                         Text("Status: " + item.status + " • " + item.channel, style = MaterialTheme.typography.bodySmall)
                         Text(item.createdAt, style = MaterialTheme.typography.labelSmall)
-                        TextButton(onClick = { deleteTarget = item }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Riwayat") }
+                        TextButton(onClick = { deleteTarget = item }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Riwayat", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     }
                 }
             }
@@ -82,9 +82,9 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
         },
         confirmButton = {
             Button(enabled = !saving && title.isNotBlank() && body.isNotBlank() && (imageUrl.isBlank() || imageUrl.startsWith("https://")),
-                onClick = { confirmSend = true }) { Text("Lanjutkan") }
+                onClick = { confirmSend = true }) { Text("Lanjutkan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { composeOpen = false }) { Text("Batal") } }
+        dismissButton = { TextButton(enabled = !saving, onClick = { composeOpen = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 
     if (confirmSend) AlertDialog(
@@ -102,9 +102,9 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
                     }.onFailure { error = it.message ?: "Broadcast gagal dikirim." }
                     saving = false
                 }
-            }) { Text(if (saving) "Mengirim..." else "Ya, Kirim") }
+            }) { Text(if (saving) "Mengirim..." else "Ya, Kirim", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { confirmSend = false }) { Text("Kembali") } }
+        dismissButton = { TextButton(enabled = !saving, onClick = { confirmSend = false }) { Text("Kembali", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 
     deleteTarget?.let { item ->
@@ -119,9 +119,9 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
                             message = "Riwayat broadcast dihapus."; deleteTarget = null; load()
                         }.onFailure { error = it.message ?: "Riwayat gagal dihapus." }
                     }
-                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Hapus") }
+                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Hapus", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
+            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         )
     }
 }
