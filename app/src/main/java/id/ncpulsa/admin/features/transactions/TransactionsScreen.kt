@@ -156,10 +156,10 @@ private fun TransactionCard(item: AdminTransactionData) {
                     }
                     val complaint = """
                         KOMPLAIN TRANSAKSI NCPULSA
-                        ID Transaksi: \${item.id.ifBlank { "Belum tersedia" }}
-                        Nomor Tujuan: \${item.destination.ifBlank { "Belum tersedia" }}
-                        Tanggal/Jam: \${item.createdAt.takeIf { it.isNotBlank() }?.let(::formatWib) ?: "Belum tersedia"}
-                        Serial Number (SN): \${item.serialNumber.ifBlank { "Belum tersedia" }}
+                        ID Transaksi: ${item.id.ifBlank { "Belum tersedia" }}
+                        Nomor Tujuan: ${item.destination.ifBlank { "Belum tersedia" }}
+                        Tanggal/Jam: ${item.createdAt.takeIf { it.isNotBlank() }?.let(::formatWib) ?: "Belum tersedia"}
+                        Serial Number (SN): ${item.serialNumber.ifBlank { "Belum tersedia" }}
                         Status: $statusLabel
                     """.trimIndent()
                     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
