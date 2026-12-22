@@ -69,23 +69,27 @@ jobs:
             exit 1
           fi
 
-      - name: Reserve unique app version before toolchain setup or tests
+      - name: Reserve three-digit app version before toolchain setup or tests
         id: app-version
         shell: bash
         run: |
-          # Reserve 999 attempt slots per run so every new run is strictly higher.
-          if (( GITHUB_RUN_ATTEMPT < 1 || GITHUB_RUN_ATTEMPT >= 1000 )); then
-            echo "::error::Nomor percobaan tidak valid; versi tidak boleh digunakan ulang."
+          # One monotonically increasing code per workflow run (101-999).
+          # Retry failed builds by dispatching a NEW workflow run.
+          if (( GITHUB_RUN_ATTEMPT != 1 )); then
+            echo "::error::Percobaan ulang ditolak. Jalankan workflow baru agar versionCode tetap unik."
             exit 1
           fi
-          VERSION_CODE=$((1000000 + GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))
-          VERSION_NAME="0.1.${GITHUB_RUN_NUMBER}-build${GITHUB_RUN_ATTEMPT}"
+          VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
+          if (( VERSION_CODE > 999 )); then
+            echo "::error::Rentang versionCode tiga angka habis. Perlu migrasi versi terencana sebelum build berikutnya."
+            exit 1
+          fi
+          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
           echo "NCPULSA_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "NCPULSA_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "Building NcPulsa Admin $VERSION_NAME (code $VERSION_CODE)"
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
