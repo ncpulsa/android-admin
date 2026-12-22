@@ -172,10 +172,10 @@ internal fun AdminShell(
                 TextButton(onClick = {
                     profileDialogOpen = false
                     onLogout()
-                }) { Text("Keluar", color = Color(0xFFB42318)) }
+                }) { Text("Keluar", color = Color(0xFFB42318), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(onClick = { profileDialogOpen = false }) { Text("Tutup") }
+                TextButton(onClick = { profileDialogOpen = false }) { Text("Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
