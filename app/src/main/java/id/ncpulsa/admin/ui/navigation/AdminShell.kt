@@ -70,6 +70,7 @@ internal fun AdminShell(
     var loginLogsOpen by remember { mutableStateOf(false) }
     var reloadSignal by remember { mutableIntStateOf(0) }
     var exitConfirmationOpen by remember { mutableStateOf(false) }
+    var logoutConfirmationOpen by remember { mutableStateOf(false) }
     var digiflazzAmount by remember(admin) { mutableStateOf<Double?>(null) }
     var digiflazzMode by remember(admin) { mutableStateOf("development") }
     var digiflazzLoading by remember(admin) { mutableStateOf(false) }
@@ -226,7 +227,7 @@ internal fun AdminShell(
                 visibleGroups.flatMap { it.items },
                 Modifier.padding(padding),
                 admin,
-                logoutAdmin,
+                { logoutConfirmationOpen = true },
                 digiflazzAmount,
                 digiflazzMode,
                 digiflazzLoading,
@@ -238,6 +239,22 @@ internal fun AdminShell(
 
     if (loginLogsOpen) {
         AdminLoginLogDialog(onDismiss = { loginLogsOpen = false })
+    }
+    if (logoutConfirmationOpen) {
+        AlertDialog(
+            onDismissRequest = { logoutConfirmationOpen = false },
+            title = { Text("Keluar Akun?") },
+            text = { Text("Apakah Anda yakin ingin mengakhiri sesi admin NcPulsa pada perangkat ini?") },
+            confirmButton = {
+                TextButton(onClick = {
+                    logoutConfirmationOpen = false
+                    logoutAdmin()
+                }) { Text("Keluar", color = Color(0xFFB42318)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { logoutConfirmationOpen = false }) { Text("Batal") }
+            }
+        )
     }
     if (exitConfirmationOpen) {
         AlertDialog(
