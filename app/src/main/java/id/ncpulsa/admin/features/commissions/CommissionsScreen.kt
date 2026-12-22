@@ -59,7 +59,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
                 Text("Ringkasan, riwayat, penukaran, jaringan, dan pengaturan nominal", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = ::load) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         data?.let { d ->
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -102,7 +102,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
                         Metric("User", money(d.settings.user), Modifier.fillMaxWidth())
                         Metric("Agen", money(d.settings.agen), Modifier.fillMaxWidth())
                         Metric("Reseller", money(d.settings.reseller), Modifier.fillMaxWidth())
-                        Button(onClick = { userAmount = d.settings.user.toString(); agentAmount = d.settings.agen.toString(); resellerAmount = d.settings.reseller.toString(); editSettings = true }, modifier = Modifier.fillMaxWidth()) { Text("Atur Komisi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                        Button(onClick = { userAmount = d.settings.user.toString(); agentAmount = d.settings.agen.toString(); resellerAmount = d.settings.reseller.toString(); editSettings = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Atur Komisi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         Text("Perubahan berlaku untuk perhitungan komisi berikutnya sesuai aturan backend.", color = Muted, fontSize = 10.sp)
                     }
                 }
@@ -120,7 +120,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
         } },
         confirmButton = {
             val u = userAmount.toLongOrNull(); val a = agentAmount.toLongOrNull(); val r = resellerAmount.toLongOrNull()
-            Button(enabled = !saving && u != null && a != null && r != null && u in 0..1_000_000_000L && a in 0..1_000_000_000L && r in 0..1_000_000_000L, onClick = {
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && u != null && a != null && r != null && u in 0..1_000_000_000L && a in 0..1_000_000_000L && r in 0..1_000_000_000L, onClick = {
                 scope.launch {
                     saving = true; error = null
                     runCatching { repository.saveSettings(u!!, a!!, r!!) }.onSuccess { message = "Nominal komisi berhasil diperbarui."; editSettings = false; load() }
@@ -129,7 +129,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
                 }
             }) { Text(if (saving) "Menyimpan..." else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { editSettings = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { editSettings = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
 @Composable
