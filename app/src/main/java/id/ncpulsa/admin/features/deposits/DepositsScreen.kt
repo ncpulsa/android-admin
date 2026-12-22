@@ -1,5 +1,8 @@
 package id.ncpulsa.admin.features.deposits
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -180,6 +183,7 @@ private fun SummaryTile(label: String, value: Int, modifier: Modifier = Modifier
 
 @Composable
 private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
+    val context = LocalContext.current
     val statusColor = when (item.status.lowercase()) {
         "approved" -> TealDark
         "rejected" -> MaterialTheme.colorScheme.error
@@ -207,6 +211,35 @@ private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
                 Text("Bukti transfer tersedia", color = TealDark, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
             }
             if (item.adminNote.isNotBlank()) Text("Catatan: " + item.adminNote, color = Muted, fontSize = 10.sp)
+            OutlinedButton(
+                onClick = {
+                    val statusLabel = when (item.status.lowercase()) {
+                        "approved" -> "Disetujui"
+                        "rejected" -> "Ditolak"
+                        "cancelled" -> "Dibatalkan"
+                        "expired" -> "Kedaluwarsa"
+                        "pending" -> "Menunggu"
+                        else -> item.status.ifBlank { "Tidak diketahui" }
+                    }
+                    val complaint = """
+                        KOMPLAIN DEPOSIT NCPULSA
+                        ID Deposit: ${item.id.ifBlank { "Belum tersedia" }}
+                        ID Anggota: ${item.userId.ifBlank { "Belum tersedia" }}
+                        Username: ${item.username.ifBlank { "Belum tersedia" }}
+                        Nominal: ${formatRupiah(item.amount)}
+                        Tanggal/Jam: ${item.createdAt.takeIf { it.isNotBlank() }?.let(::formatWib) ?: "Belum tersedia"}
+                        Status: $statusLabel
+                        Masa Berlaku: ${item.expiresAt.takeIf { it.isNotBlank() }?.let(::formatWib) ?: "Tidak tersedia"}
+                        Bukti Transfer: ${if (item.hasProof) "Tersedia" else "Tidak tersedia"}
+                    """.trimIndent()
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Detail Komplain Deposit NcPulsa", complaint))
+                    Toast.makeText(context, "Detail deposit berhasil disalin", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+            ) {
+                Text("Salin Detail untuk Komplain", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
             if (item.status.equals("pending", ignoreCase = true)) {
                 // Full-width stacked actions are easier to tap on narrow Android screens.
                 Button(
