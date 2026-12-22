@@ -219,7 +219,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                             actionLoading = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = if (action == "delete") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                    modifier = Modifier.heightIn(min = 48.dp),\n                    colors = ButtonDefaults.buttonColors(containerColor = if (action == "delete") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
                 ) { Text(if (actionLoading) "Memproses..." else if (action == "delete") "Hapus Permanen" else "Simpan") }
             },
             dismissButton = {
@@ -257,13 +257,13 @@ private fun UserCard(user: AdminUserData, isSuperAdmin: Boolean, onAction: (Stri
             }
             if (user.isDemo) Text("AKUN DEMO", color = TealDark, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { onAction("edit") }, modifier = Modifier.weight(1f)) { Text("Edit") }
-                OutlinedButton(onClick = { onAction("password") }, modifier = Modifier.weight(1f)) { Text("Reset sandi") }
+                OutlinedButton(onClick = { onAction("edit") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Edit") }
+                OutlinedButton(onClick = { onAction("password") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Reset sandi") }
             }
             if (isSuperAdmin) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f)) { Text("Buka PIN") }
-                    OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f)) { Text("Reset PIN") }
+                    OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Buka PIN") }
+                    OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Reset PIN") }
                 }
                 if (!user.isDemo && user.balance == 0L) OutlinedButton(onClick = { onAction("delete") }, modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Akun Permanen") }
