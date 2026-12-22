@@ -67,7 +67,7 @@ internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
             OutlinedTextField(confirmPassword, { if (it.length <= 128) confirmPassword = it },
                 modifier = Modifier.fillMaxWidth(), label = { Text("Ulangi kata sandi") },
                 visualTransformation = PasswordVisualTransformation(), singleLine = true)
-            Button(enabled = !saving && password.length in 8..128 && password == confirmPassword,
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && password.length in 8..128 && password == confirmPassword,
                 onClick = {
                     scope.launch {
                         saving = true; error = null
