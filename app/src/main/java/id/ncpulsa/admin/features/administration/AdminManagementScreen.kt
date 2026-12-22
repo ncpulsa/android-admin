@@ -56,7 +56,7 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
         AdministrationHeader("Manajemen Admin", "Kelola akun, role, dan status admin", loading, ::load)
         if (isSuperAdmin) Button(onClick = {
             creating = true; selected = null; username = ""; displayName = ""; email = ""; password = ""; roleId = roles.firstOrNull()?.id.orEmpty(); status = "active"
-        }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Admin") }
+        }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Admin", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -77,7 +77,7 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
                         if (isSuperAdmin) OutlinedButton(onClick = {
                             selected = a; creating = false; username = a.username; displayName = a.displayName
                             email = a.email; password = ""; roleId = a.roleId; status = a.status
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Role / Status") }
+                        }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Role / Status", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     }
                 }
             }
@@ -136,9 +136,9 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
                             }.onFailure { error = it.message ?: "Perubahan admin gagal disimpan." }
                             saving = false
                         }
-                    }) { Text(if (saving) "Menyimpan..." else if (isCreate) "Buat Admin" else "Simpan") }
+                    }) { Text(if (saving) "Menyimpan..." else if (isCreate) "Buat Admin" else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
-            dismissButton = { TextButton(enabled = !saving, onClick = { creating = false; selected = null }) { Text("Batal") } }
+            dismissButton = { TextButton(enabled = !saving, onClick = { creating = false; selected = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         )
     }
 }
