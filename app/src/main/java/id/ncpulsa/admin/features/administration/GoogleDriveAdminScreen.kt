@@ -74,7 +74,7 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Kredensial Google Drive gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial Drive", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial Drive", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
 
             Button(enabled = !saving && !connecting && status?.configured == true,
                 onClick = {
@@ -90,14 +90,14 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                         }
                         connecting = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) {
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text(if (connecting) "Menyiapkan Google..." else if (status?.connected == true) "Hubungkan Ulang Akun Google" else "Hubungkan Akun Google", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
-            OutlinedButton(enabled = !loading && !connecting, onClick = ::load, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(enabled = !loading && !connecting, onClick = ::load, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                 Text("Cek Drive", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             if (status?.connected == true) {
-                OutlinedButton(enabled = !saving, onClick = { disconnectConfirm = true }, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(enabled = !saving, onClick = { disconnectConfirm = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                     Text("Putuskan Akun Google", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
@@ -109,7 +109,7 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
         title = { Text("Putuskan Google Drive?") },
         text = { Text("Koneksi akun Google akan dilepas dari NcPulsa. File yang sudah ada di Google Drive tidak dihapus dan tidak dipindahkan.") },
         confirmButton = {
-            Button(enabled = !saving, onClick = {
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = {
                 scope.launch {
                     saving = true
                     runCatching { repo.disconnectDrive() }.onSuccess {
@@ -119,6 +119,6 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                 }
             }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Putuskan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { disconnectConfirm = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { disconnectConfirm = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
