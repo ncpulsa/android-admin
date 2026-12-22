@@ -61,12 +61,12 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(repository, reloadSignal) {
-        load(0)
+    LaunchedEffect(repository) {
         runCatching { repository.currentAdminRole() }
             .onSuccess { isSuperAdmin = it == "Super Admin" }
             .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
     }
+    LaunchedEffect(repository, reloadSignal) { load(offset) }
 
     val term = query.trim().lowercase(Locale("id", "ID"))
     val visibleUsers = page?.items.orEmpty().filter { user ->
