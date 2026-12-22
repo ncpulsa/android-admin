@@ -74,7 +74,7 @@ internal fun ChatSettingsScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Pengaturan AI gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Pengaturan AI", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (saving) "Menyimpan..." else "Simpan Pengaturan AI", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             OutlinedButton(enabled = !saving && !testing && (status?.configured == true),
                 onClick = {
                     scope.launch {
@@ -83,7 +83,7 @@ internal fun ChatSettingsScreen(modifier: Modifier = Modifier) {
                             .onFailure { error = it.message ?: "Tes koneksi AI gagal." }
                         testing = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (testing) "Menguji..." else "Tes Koneksi AI", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (testing) "Menguji..." else "Tes Koneksi AI", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         } else {
             Text("Pengubahan dan tes koneksi hanya tersedia untuk Super Admin.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }
