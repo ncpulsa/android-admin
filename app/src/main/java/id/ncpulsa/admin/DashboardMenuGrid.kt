@@ -1,5 +1,6 @@
 package id.ncpulsa.admin
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -35,12 +36,12 @@ internal fun DashboardMenuGrid(
     )
     val orderedItems = preferredOrder.filter { it in menuItems }
 
-    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
         orderedItems.chunked(4).forEach { rowItems ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 rowItems.forEach { menu ->
                     DashboardMenuTile(
@@ -63,10 +64,11 @@ private fun DashboardMenuTile(
 ) {
     val (label, icon) = menuPresentation(menu)
     Card(
-        modifier = modifier.height(88.dp).clickable(onClick = onClick),
+        modifier = modifier.height(92.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(13.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
+        border = BorderStroke(0.7.dp, Color(0xFFE7EEF0))
     ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 10.dp),
@@ -74,7 +76,7 @@ private fun DashboardMenuTile(
             verticalArrangement = Arrangement.Center
         ) {
             Box(
-                modifier = Modifier.size(34.dp).background(Teal.copy(alpha = 0.12f), CircleShape),
+                modifier = Modifier.size(36.dp).background(Teal.copy(alpha = 0.12f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(icon, contentDescription = null, tint = TealDark, modifier = Modifier.size(20.dp))
