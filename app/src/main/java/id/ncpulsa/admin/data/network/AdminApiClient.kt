@@ -718,7 +718,12 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         if (body != null) builder.header("Content-Type", JSON_MEDIA_TYPE.toString())
             .method(method, body.toRequestBody(JSON_MEDIA_TYPE))
         else builder.method(method, null)
-        val response = http.newCall(builder.build()).execute()
+        // Keep network internals and endpoint details out of the admin UI while offline.
+        val response = try {
+            http.newCall(builder.build()).execute()
+        } catch (failure: IOException) {
+            throw AdminApiException(0, "Anda sedang offline")
+        }
         if (!response.isSuccessful) {
             val status = response.code
             response.close()
