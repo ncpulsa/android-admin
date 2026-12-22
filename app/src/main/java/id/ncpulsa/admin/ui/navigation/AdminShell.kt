@@ -9,9 +9,12 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.NotificationsNone
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -48,6 +51,8 @@ import id.ncpulsa.admin.features.finance.PromotionsScreen
 import id.ncpulsa.admin.features.finance.LiveTestingScreen
 import kotlinx.coroutines.launch
 
+internal val LocalAdminReloadSignal = staticCompositionLocalOf { 0 }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AdminShell(
@@ -58,6 +63,7 @@ internal fun AdminShell(
 ) {
     var notificationSettingsOpen by remember { mutableStateOf(false) }
     var profileDialogOpen by remember { mutableStateOf(false) }
+    var reloadSignal by remember { mutableIntStateOf(0) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val canOpen: (String) -> Boolean = { menu -> AdminPermissionPolicy.canOpen(admin, menu) }
@@ -103,7 +109,10 @@ internal fun AdminShell(
                 topBar = {
                     AdminTopBar(
                         safeMenu,
+                        showBack = safeMenu != "Ringkasan",
+                        onBack = { safeSelect("Ringkasan") },
                         onMenu = { scope.launch { drawerState.open() } },
+                        onReload = { reloadSignal++ },
                         onNotifications = { notificationSettingsOpen = true },
                         onProfile = { profileDialogOpen = true }
                     )
@@ -133,7 +142,9 @@ internal fun AdminShell(
                     }
                 }
             ) { padding ->
-                AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
+                CompositionLocalProvider(LocalAdminReloadSignal provides reloadSignal) {
+                    AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
+                }
             }
         }
     } else {
@@ -147,7 +158,7 @@ internal fun AdminShell(
         ) {
             Scaffold(
                 containerColor = PageBg,
-                topBar = { AdminTopBar(safeMenu, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
+                topBar = { AdminTopBar(safeMenu, showBack = safeMenu != "Ringkasan", onBack = { safeSelect("Ringkasan") }, onReload = { reloadSignal++ }, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
             ) { padding ->
                 AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
             }
@@ -185,27 +196,36 @@ internal fun AdminShell(
 @Composable
 private fun AdminTopBar(
     title: String,
+    showBack: Boolean = false,
+    onBack: () -> Unit = {},
     onMenu: (() -> Unit)? = null,
+    onReload: () -> Unit,
     onNotifications: () -> Unit,
     onProfile: () -> Unit
 ) {
     TopAppBar(
         navigationIcon = {
-            if (onMenu != null) IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onMenu) {
-                Icon(Icons.Default.Menu, contentDescription = "Buka menu navigasi", tint = Ink)
+            if (showBack) {
+                IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke dashboard", tint = Ink)
+                }
+            } else if (onMenu != null) {
+                IconButton(onClick = onMenu, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.Menu, contentDescription = "Buka menu navigasi", tint = Ink)
+                }
             }
         },
         title = {
-            Column {
-                Text(title, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = Ink)
-                Text("NcPulsa Admin Console", fontSize = 11.sp, color = Muted)
-            }
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink, maxLines = 1)
         },
         actions = {
-            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onNotifications) {
+            IconButton(onClick = onReload, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang halaman", tint = Teal)
+            }
+            IconButton(onClick = onNotifications, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Ink)
             }
-            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onProfile) {
+            IconButton(onClick = onProfile, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Teal)
             }
         },
