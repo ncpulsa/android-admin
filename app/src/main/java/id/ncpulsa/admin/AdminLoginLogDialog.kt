@@ -84,7 +84,7 @@ internal fun AdminLoginLogDialog(onDismiss: () -> Unit) {
                         ) {
                             Column(Modifier.padding(11.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                 Text(
-                                    entry.admin.ifBlank { "Admin tidak diketahui" },
+                                    "Username: ${entry.admin.ifBlank { "Tidak tersedia" }}",
                                     color = Ink,
                                     fontWeight = FontWeight.SemiBold,
                                     fontSize = 13.sp
