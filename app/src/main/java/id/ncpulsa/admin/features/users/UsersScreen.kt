@@ -28,6 +28,7 @@ import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import java.util.Locale
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun UsersScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
