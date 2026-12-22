@@ -42,12 +42,6 @@ internal fun ConfigurationFormPreview(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text("Kembali ke $title", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            }
-            Text("Formulir $title", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
             Text("Contoh tata letak input. Isian hanya berada di memori layar dan tidak disimpan.", fontSize = 12.sp, color = Muted)
         }
         item {
