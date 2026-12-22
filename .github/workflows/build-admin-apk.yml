@@ -1,26 +1,17 @@
 name: Build NcPulsa Admin APK
 
 on:
-  # Manual release builds remain available; Android code PRs also get compile/test validation.
+  # APK builds are manual only. No push or pull_request trigger may build an APK.
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - '.github/workflows/build-admin-apk.yml'
-  pull_request:
-    branches:
-      - main
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - '.github/workflows/build-admin-apk.yml'
+    inputs:
+      owner_approval:
+        description: "Ketik persis SAYA SETUJUI BUILD APK ADMIN hanya jika pemilik memberi izin."
+        required: true
+        type: choice
+        options:
+          - "TIDAK"
+          - "SAYA SETUJUI BUILD APK ADMIN"
+        default: "TIDAK"
 
 permissions:
   contents: read
@@ -28,7 +19,13 @@ permissions:
 
 jobs:
   build:
+    # A workflow_dispatch alone is not enough: require the explicit approval phrase.
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.owner_approval == 'SAYA SETUJUI BUILD APK ADMIN' }}
     runs-on: ubuntu-latest
+    # Configure this GitHub Environment with the repository owner as a required reviewer.
+    # The job remains paused until the environment reviewer approves it.
+    environment:
+      name: admin-apk-build-approval
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,7 +41,7 @@ jobs:
             exit 1
           fi
           if (( GITHUB_RUN_NUMBER < LATEST_RUN_NUMBER )); then
-            echo "This is an old workflow run. Start a new Run workflow instead of rerunning an older build."
+            echo "This is an old workflow run. Start a new approved Run workflow instead of rerunning an older build."
             exit 1
           fi
 
