@@ -400,17 +400,17 @@ private fun ChatConversation(
                 horizontalArrangement = Arrangement.End
             ) {
                 if (ticket.status == "new") {
-                    TextButton(onClick = onProcess, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
+                    TextButton(onClick = onProcess, modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading) {
                         Text(if (actionLoading) "Memproses..." else "Proses", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 if (ticket.status == "processing") {
-                    TextButton(onClick = onResolve, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
+                    TextButton(onClick = onResolve, modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading) {
                         Text("Selesai", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 if (ticket.status == "resolved") {
-                    TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
+                    TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading) {
                         Text(if (actionLoading) "Menutup..." else "Tutup", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
@@ -420,7 +420,7 @@ private fun ChatConversation(
                 Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
+                TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading) {
                     Text("Hapus permanen", color = MaterialTheme.colorScheme.error, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
