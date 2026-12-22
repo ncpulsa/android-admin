@@ -71,7 +71,7 @@ internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
             OutlinedTextField(confirmPassword, { if (it.length <= 128) confirmPassword = it },
                 modifier = Modifier.fillMaxWidth(), label = { Text("Ulangi kata sandi") },
                 visualTransformation = PasswordVisualTransformation(), singleLine = true)
-            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && password.length in 8..128 && password == confirmPassword,
+            Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !saving && password.length in 8..128 && password == confirmPassword,
                 onClick = {
                     scope.launch {
                         saving = true; error = null
@@ -80,7 +80,7 @@ internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Akun demo gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Buat / Perbarui Akun Demo".heightIn(min = 48.dp), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                }) { Text(if (saving) "Menyimpan..." else "Buat / Perbarui Akun Demo", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         } else {
             Text("Pengelolaan akun demo hanya tersedia untuk Super Admin.", fontSize = 11.sp)
         }
