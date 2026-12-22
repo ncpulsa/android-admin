@@ -233,7 +233,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showCloseConfirmation = false }, enabled = !chatActionLoading) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { showCloseConfirmation = false }, enabled = !chatActionLoading) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -243,14 +243,14 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             title = { Text("Hapus percakapan permanen?") },
             text = { Text("Seluruh riwayat pesan percakapan ini akan dihapus dan tidak dapat dipulihkan.") },
             confirmButton = {
-                Button(
+                Button(modifier = Modifier.heightIn(min = 48.dp), 
                     onClick = ::deleteSelectedTicket,
                     enabled = !chatActionLoading,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
                 ) { Text(if (chatActionLoading) "Menghapus..." else "Hapus permanen", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }, enabled = !chatActionLoading) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { showDeleteConfirmation = false }, enabled = !chatActionLoading) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -278,7 +278,7 @@ private fun ChatInbox(
                 Text("Pesan", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
                 Text("Percakapan member NcPulsa", fontSize = 11.sp, color = Muted)
             }
-            IconButton(onClick = onRefresh, enabled = !loading) {
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onRefresh, enabled = !loading) {
                 if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
                 else Icon(Icons.Default.Refresh, contentDescription = "Muat ulang", tint = TealDark)
             }
@@ -378,7 +378,7 @@ private fun ChatConversation(
             Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Ink) }
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Ink) }
             Box(Modifier.size(39.dp).clip(CircleShape).background(Color(0xFFE4F2EE)), contentAlignment = Alignment.Center) {
                 Text(ticket.name.ifBlank { ticket.username }.take(1).uppercase(), color = TealDark, fontWeight = FontWeight.Bold)
             }
@@ -386,10 +386,10 @@ private fun ChatConversation(
                 Text(ticket.name.ifBlank { ticket.username.ifBlank { "Member NcPulsa" } }, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
                 Text("@${ticket.username} • ${ticket.status}", color = Muted, fontSize = 10.sp)
             }
-            IconButton(onClick = onContactDetails) {
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onContactDetails) {
                 Icon(Icons.Default.Info, contentDescription = "Detail kontak", tint = TealDark)
             }
-            IconButton(onClick = onRefresh, enabled = !loading) {
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onRefresh, enabled = !loading) {
                 Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = TealDark)
             }
         }
@@ -401,7 +401,7 @@ private fun ChatConversation(
             ) {
                 if (ticket.status == "new") {
                     TextButton(onClick = onProcess, modifier = Modifier.heightIn(min = 40.dp), enabled = !actionLoading) {
-                        Text(if (actionLoading) "Memproses..." else "Tandai Diproses", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(if (actionLoading) "Memproses..." else "Proses", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 if (ticket.status == "processing") {
@@ -470,7 +470,7 @@ private fun ChatConversation(
                 IconButton(
                     onClick = onSend,
                     enabled = draft.isNotBlank() && !sending,
-                    modifier = Modifier.size(46.dp).clip(CircleShape).background(if (draft.isNotBlank() && !sending) Teal else Color(0xFFD4DDDA))
+                    modifier = Modifier.size(46.dp).clip(CircleShape).background(if (draft.isNotBlank() && !sending) Teal else Color(0xFFD4DDDA)).heightIn(min = 48.dp)
                 ) {
                     if (sending) CircularProgressIndicator(Modifier.size(19.dp), color = Color.White, strokeWidth = 2.dp)
                     else Icon(Icons.Default.Send, contentDescription = "Kirim pesan", tint = Color.White)
@@ -494,7 +494,7 @@ private fun ChatConversation(
                 }
             },
             confirmButton = {
-                TextButton(onClick = onDismissContactDetails) { Text("Tutup", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onDismissContactDetails) { Text("Tutup", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             containerColor = Color.White
         )
