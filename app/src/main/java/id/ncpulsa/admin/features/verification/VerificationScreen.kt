@@ -75,7 +75,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                 Text("Data pengajuan • data sensitif disamarkan • keputusan admin", fontSize = 11.sp, color = Muted)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = { load(status) }) { Text("Muat ulang", color = TealDark) }
+            else TextButton(onClick = { load(status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("pending" to "Menunggu", "approved" to "Disetujui", "rejected" to "Ditolak", "all" to "Semua").forEach { item ->
@@ -169,7 +169,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                         photoRecord = null
                         photoBitmap = null
                         photoError = null
-                    }) { Text("Tutup") }
+                    }) { Text("Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             )
         }
@@ -217,10 +217,10 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (approving) TealDark else MaterialTheme.colorScheme.error
                         )
-                    ) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak") }
+                    ) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 },
                 dismissButton = {
-                    TextButton(enabled = !decisionLoading, onClick = { selectedRecord = null }) { Text("Batal") }
+                    TextButton(enabled = !decisionLoading, onClick = { selectedRecord = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             )
         }
@@ -257,11 +257,11 @@ private fun VerificationCard(item: AdminIdentityVerification, onDecision: (Strin
                 OutlinedButton(
                     onClick = { onViewPhoto("ktp") },
                     modifier = Modifier.weight(1f)
-                ) { Text("Lihat Foto KTP", fontSize = 11.sp) }
+                ) { Text("KTP", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 OutlinedButton(
                     onClick = { onViewPhoto("selfie") },
                     modifier = Modifier.weight(1f)
-                ) { Text("Lihat Selfie", fontSize = 11.sp) }
+                ) { Text("Selfie", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
             if (item.status == "pending") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -269,12 +269,12 @@ private fun VerificationCard(item: AdminIdentityVerification, onDecision: (Strin
                         onClick = { onDecision("approved") },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.buttonColors(containerColor = TealDark)
-                    ) { Text("Setujui") }
+                    ) { Text("Setujui", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     OutlinedButton(
                         onClick = { onDecision("rejected") },
                         modifier = Modifier.weight(1f),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    ) { Text("Tolak") }
+                    ) { Text("Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             }
         }
