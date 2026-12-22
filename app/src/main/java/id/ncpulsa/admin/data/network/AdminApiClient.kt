@@ -737,7 +737,12 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
             }
             throw AdminApiException(status, safeMessage)
         }
-        if (!method.equals("GET", ignoreCase = true)) AdminApiMemoryCache.clear()
+        // Category metadata is the only response currently cached. Keep it warm
+        // across unrelated admin writes (for example chat replies or deposit
+        // decisions), and invalidate it only when category data itself changes.
+        if (!method.equals("GET", ignoreCase = true) && path.startsWith("/api/categories")) {
+            AdminApiMemoryCache.clear()
+        }
         return response
     }
 
