@@ -12,55 +12,29 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import id.ncpulsa.admin.data.provider.AdminProviderRepository
 import java.text.NumberFormat
 import java.util.Locale
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 
 /**
- * Dashboard balance card backed by the existing Digiflazz balance API.
- * It fetches the balance only when the administrator taps the refresh button.
+ * Dashboard balance card. Its transient state is owned by AdminShell so it
+ * survives menu navigation without persisting provider balance on disk.
  */
 @Composable
-fun DashboardDigiflazzCard() {
-    val context = LocalContext.current
-    val repository = remember(context) { AdminProviderRepository(context) }
-    val scope = rememberCoroutineScope()
-    var amount by remember { mutableStateOf<Double?>(null) }
-    var mode by remember { mutableStateOf("development") }
-    var loading by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    val refreshBalance: () -> Unit = {
-        if (!loading) {
-            scope.launch {
-                loading = true
-                error = null
-                try {
-                    val result = repository.digiflazzBalance()
-                    amount = result.amount
-                    mode = result.mode
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (failure: Exception) {
-                    error = failure.message ?: "Saldo Digiflazz gagal dimuat."
-                } finally {
-                    loading = false
-                }
-            }
-        }
-    }
-
+fun DashboardDigiflazzCard(
+    amount: Double?,
+    mode: String,
+    loading: Boolean,
+    error: String?,
+    onRefresh: () -> Unit
+) {
     val formattedAmount = amount?.let {
         NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
             maximumFractionDigits = 0
@@ -78,9 +52,7 @@ fun DashboardDigiflazzCard() {
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.horizontalGradient(
-                        listOf(TealDark, Teal, Color(0xFF16B8C3))
-                    )
+                    Brush.horizontalGradient(listOf(TealDark, Teal, Color(0xFF16B8C3)))
                 )
                 .padding(horizontal = 18.dp, vertical = 17.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -109,11 +81,7 @@ fun DashboardDigiflazzCard() {
                     fontSize = 10.sp
                 )
                 if (error != null) {
-                    Text(
-                        error.orEmpty(),
-                        color = Color(0xFFFFE1DE),
-                        fontSize = 11.sp
-                    )
+                    Text(error, color = Color(0xFFFFE1DE), fontSize = 11.sp)
                 }
             }
             Box(
@@ -129,7 +97,7 @@ fun DashboardDigiflazzCard() {
                         strokeWidth = 2.dp
                     )
                 } else {
-                    IconButton(onClick = refreshBalance) {
+                    IconButton(onClick = onRefresh) {
                         Icon(
                             Icons.Default.Refresh,
                             contentDescription = "Refresh saldo Digiflazz",
