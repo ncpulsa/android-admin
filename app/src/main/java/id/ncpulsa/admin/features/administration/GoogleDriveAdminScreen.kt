@@ -11,6 +11,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminAdministrationRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.DriveAdminStatus
 import kotlinx.coroutines.launch
 
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminAdministrationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<DriveAdminStatus?>(null) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -40,13 +42,13 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) {
+    LaunchedEffect(repo, reloadSignal) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
         load()
     }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AdministrationHeader("Google Drive", "Kredensial dan status koneksi Drive", loading, ::load)
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
