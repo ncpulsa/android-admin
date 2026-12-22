@@ -32,9 +32,15 @@ internal fun DashboardMenuGrid(
     val preferredOrder = listOf(
         "Ringkasan", "Chat", "Deposit", "Transaksi",
         "Pengguna", "Verifikasi Identitas", "Produk", "Kategori",
-        "Wallet", "Komisi", "Laporan", "Provider"
+        "Wallet", "Komisi", "Laporan", "Pengaturan"
     )
-    val orderedItems = preferredOrder.filter { it in menuItems }
+    val settingsMenus = setOf(
+        "Provider", "Katalog Provider", "Keamanan Identitas", "Email SMTP",
+        "WhatsApp OTP", "WhatsApp CS", "Google Drive", "Manajemen Admin",
+        "Permintaan Hapus Akun", "Akun Demo Play Store"
+    )
+    val orderedItems = preferredOrder.filter { it != "Pengaturan" && it in menuItems } +
+        if (menuItems.any { it in settingsMenus }) listOf("Pengaturan") else emptyList()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
@@ -112,6 +118,7 @@ private fun menuPresentation(menu: String): Pair<String, ImageVector> = when (me
     "Promo" -> "Promo" to Icons.Filled.LocalOffer
     "Audit Log" -> "Audit Log" to Icons.Filled.History
     "Provider" -> "Provider" to Icons.Filled.Settings
+    "Pengaturan" -> "Pengaturan" to Icons.Filled.Settings
     "Katalog Provider" -> "Katalog" to Icons.Filled.Store
     "Keamanan Identitas" -> "Keamanan" to Icons.Filled.Security
     "Email SMTP" -> "Email SMTP" to Icons.Filled.Email
