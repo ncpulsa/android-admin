@@ -22,17 +22,27 @@ internal class AdminApiException(val statusCode: Int, override val message: Stri
 private object AdminApiMemoryCache {
     private data class Entry(val expiresAtNanos: Long, val json: String)
     private val entries = ConcurrentHashMap<String, Entry>()
+    private const val MAX_ENTRIES = 32
 
     fun getOrLoad(key: String, ttlMillis: Long, loader: () -> JSONObject): JSONObject {
         val now = System.nanoTime()
-        entries[key]?.takeIf { it.expiresAtNanos > now }?.let { return JSONObject(it.json) }
-        val fresh = loader()
-        entries[key] = Entry(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ttlMillis), fresh.toString())
-        if (entries.size > 100) {
-            val current = System.nanoTime()
-            entries.entries.removeIf { it.value.expiresAtNanos <= current }
+        val entry = entries.compute(key) { _, current ->
+            if (current != null && current.expiresAtNanos > now) {
+                current
+            } else {
+                val fresh = loader()
+                Entry(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ttlMillis), fresh.toString())
+            }
+        } ?: throw IOException("Cache kategori tidak tersedia.")
+        if (entries.size > MAX_ENTRIES) {
+            val currentTime = System.nanoTime()
+            entries.entries.removeIf { it.value.expiresAtNanos <= currentTime }
+            while (entries.size > MAX_ENTRIES) {
+                val keyToEvict = entries.keys.firstOrNull() ?: break
+                entries.remove(keyToEvict)
+            }
         }
-        return JSONObject(fresh.toString())
+        return JSONObject(entry.json)
     }
 
     fun clear() = entries.clear()
@@ -68,18 +78,16 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         }
     }
 
-    fun dashboard(): JSONObject = cachedJson("/api/dashboard", 20_000) {
+    fun dashboard(): JSONObject {
         val response = execute("/api/dashboard", "GET", authenticated = true)
-        response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
     fun users(limit: Int, offset: Int): JSONObject {
         require(limit in 1..100 && offset >= 0)
         val path = "/api/users?limit=$limit&offset=$offset"
-        return cachedJson(path, 45_000) {
-            val response = execute(path, "GET", authenticated = true)
-            response.use { result -> JSONObject(result.body?.string().orEmpty()) }
-        }
+        val response = execute(path, "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
     fun permanentlyDeleteMember(id: String) {
@@ -122,10 +130,8 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
             append("/api/transactions?limit=$limit&offset=$offset")
             if (status.isNotBlank()) append("&status=$status")
         }
-        return cachedJson(query, 10_000) {
-            val response = execute(query, "GET", authenticated = true)
-            response.use { result -> JSONObject(result.body?.string().orEmpty()) }
-        }
+        val response = execute(query, "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
     fun createBankAccount(bankName: String, accountName: String, accountNumber: String, active: Boolean) {
@@ -467,16 +473,14 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     fun products(limit: Int = 10, offset: Int = 0): JSONObject {
         require(limit in 1..100 && offset >= 0)
         val path = "/api/products?limit=$limit&offset=$offset"
-        return cachedJson(path, 60_000) {
-            val response = execute(path, "GET", authenticated = true)
-            response.use { result -> JSONObject(result.body?.string().orEmpty()) }
-        }
+        val response = execute(path, "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
     fun categories(limit: Int = 10, offset: Int = 0): JSONObject {
         require(limit in 1..100 && offset >= 0)
         val path = "/api/categories?limit=$limit&offset=$offset"
-        return cachedJson(path, 60_000) {
+        return cachedJson(path, 30_000) {
             val response = execute(path, "GET", authenticated = true)
             response.use { result -> JSONObject(result.body?.string().orEmpty()) }
         }
