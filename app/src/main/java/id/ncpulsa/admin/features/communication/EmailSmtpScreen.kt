@@ -9,6 +9,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.communication.AdminCommunicationRepository
 import id.ncpulsa.admin.data.communication.EmailBridgeStatus
 import kotlinx.coroutines.launch
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 internal fun EmailSmtpScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminCommunicationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<EmailBridgeStatus?>(null) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -36,13 +38,13 @@ internal fun EmailSmtpScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) {
+    LaunchedEffect(repo, reloadSignal) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
         load()
     }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        CommunicationScreenHeader("Email SMTP", "Konfigurasi mail bridge hosting dan tes pengiriman", loading, ::load)
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
