@@ -98,6 +98,7 @@ internal fun AdminShell(
                 showBack = safeMenu != "Ringkasan",
                 onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") },
                 onReload = { reloadSignal++ },
+                showNotifications = safeMenu == "Ringkasan",
                 onNotifications = { loginLogsOpen = true }
             )
         },
@@ -186,6 +187,7 @@ private fun AdminTopBar(
     showBack: Boolean = false,
     onBack: () -> Unit = {},
     onReload: () -> Unit,
+    showNotifications: Boolean,
     onNotifications: () -> Unit
 ) {
     TopAppBar(
@@ -203,8 +205,10 @@ private fun AdminTopBar(
             IconButton(onClick = onReload, modifier = Modifier.size(48.dp)) {
                 Icon(Icons.Default.Refresh, contentDescription = "Muat ulang halaman", tint = Color.White)
             }
-            IconButton(onClick = onNotifications, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Default.NotificationsNone, contentDescription = "Riwayat login admin", tint = Color.White)
+            if (showNotifications) {
+                IconButton(onClick = onNotifications, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Default.NotificationsNone, contentDescription = "Riwayat login admin", tint = Color.White)
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
