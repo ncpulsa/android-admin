@@ -82,7 +82,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                 Text("Daftar akun dari server NcPulsa", fontSize = 12.sp, color = Muted)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-            else TextButton(onClick = { load(offset) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(offset) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
 
         OutlinedTextField(
@@ -137,12 +137,12 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            OutlinedButton(
+            OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0)) },
                 enabled = !loading && offset > 0
             ) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             Text("${page?.limit ?: 10} akun per halaman", fontSize = 10.sp, color = Muted)
-            Button(
+            Button(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load(offset + (page?.limit ?: 10)) },
                 enabled = !loading && page != null && page!!.items.size == page!!.limit
             ) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
@@ -223,7 +223,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                 ) { Text(if (actionLoading) "Memproses..." else if (action == "delete") "Hapus Permanen" else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(enabled = !actionLoading, onClick = { selectedUser = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading, onClick = { selectedUser = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -265,7 +265,7 @@ private fun UserCard(user: AdminUserData, isSuperAdmin: Boolean, onAction: (Stri
                     OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Buka PIN", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Reset PIN", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
-                if (!user.isDemo && user.balance == 0L) OutlinedButton(onClick = { onAction("delete") }, modifier = Modifier.fillMaxWidth(),
+                if (!user.isDemo && user.balance == 0L) OutlinedButton(onClick = { onAction("delete") }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Akun Permanen", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         }
