@@ -152,13 +152,13 @@ internal fun AdminShell(
         bottomBar = {
             if (shouldShowBottomNavigation(safeMenu)) {
                 Surface(
-                    modifier = Modifier.fillMaxWidth().height(70.dp),
+                    modifier = Modifier.fillMaxWidth().height(78.dp),
                     shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
                     color = Color(0xFF17A2B8),
                     shadowElevation = 0.dp
                 ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(70.dp).padding(horizontal = 7.dp),
+                        modifier = Modifier.fillMaxWidth().height(78.dp).padding(horizontal = 7.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         @Composable
@@ -206,8 +206,32 @@ internal fun AdminShell(
                         AdminNavEntry(Icons.Default.ReceiptLong, "Transaksi", safeMenu == "Transaksi") {
                             safeSelect("Transaksi")
                         }
-                        AdminNavEntry(Icons.Default.AccountBalanceWallet, "Deposit", safeMenu == "Deposit") {
-                            safeSelect("Deposit")
+                        Column(
+                            modifier = Modifier.weight(1f).fillMaxHeight()
+                                .clickable { safeSelect("Deposit") },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Box(
+                                modifier = Modifier.size(54.dp)
+                                    .background(Color.White, RoundedCornerShape(50)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    Icons.Default.AccountBalanceWallet,
+                                    contentDescription = "Deposit",
+                                    tint = Color(0xFF17A2B8),
+                                    modifier = Modifier.size(29.dp)
+                                )
+                            }
+                            Spacer(Modifier.height(3.dp))
+                            Text(
+                                "Deposit",
+                                fontSize = 9.sp,
+                                fontWeight = if (safeMenu == "Deposit") FontWeight.Bold else FontWeight.SemiBold,
+                                color = Color.White,
+                                maxLines = 1
+                            )
                         }
                         AdminNavEntry(Icons.Default.ChatBubbleOutline, "Live Chat", safeMenu == "Chat") {
                             safeSelect("Chat")
@@ -352,7 +376,9 @@ private fun AdminTopBar(
     )
 }
 
-private fun shouldShowBottomNavigation(menu: String): Boolean = menu in setOf("Ringkasan", "Transaksi", "Deposit", "Chat", "Profil")
+// Full-screen workspaces such as Live Chat keep the entire vertical area.
+private fun shouldShowBottomNavigation(menu: String): Boolean =
+    menu in setOf("Ringkasan", "Transaksi", "Deposit", "Profil")
 
 @Composable
 private fun AdminScreenContent(
