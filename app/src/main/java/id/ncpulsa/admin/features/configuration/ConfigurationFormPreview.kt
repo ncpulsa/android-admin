@@ -42,7 +42,7 @@ internal fun ConfigurationFormPreview(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            TextButton(onClick = onBack) {
+            TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("Kembali ke $title", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -67,7 +67,7 @@ internal fun ConfigurationFormPreview(
                 }
                 Button(
                     onClick = { showInfo = true },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(11.dp)
                 ) {
                     Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -87,7 +87,7 @@ internal fun ConfigurationFormPreview(
             title = { Text("Penyimpanan belum tersedia") },
             text = { Text("Formulir $title masih dalam mode desain. Nilai tidak dikirim ke API NcPulsa dan akan hilang saat layar ditutup.") },
             confirmButton = {
-                TextButton(onClick = { showInfo = false }) { Text("Mengerti", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { showInfo = false }) { Text("Mengerti", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
