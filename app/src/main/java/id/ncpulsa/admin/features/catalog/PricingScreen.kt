@@ -57,9 +57,9 @@ internal fun PricingScreen(modifier: Modifier = Modifier) {
                 Text("Kelola markup dan prioritas harga", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = Teal, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = ::load) { Text("Muat ulang", color = Teal, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
-        Button(onClick = { scopeType = "default"; target = ""; level = "agen"; markupType = "fixed"; value = "0"; dialog = true }, modifier = Modifier.fillMaxWidth()) { Text("Atur Harga", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+        Button(onClick = { scopeType = "default"; target = ""; level = "agen"; markupType = "fixed"; value = "0"; dialog = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Atur Harga", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         Text("Prioritas backend: harga khusus member, level, produk, kategori, merek, lalu default. Aturan dengan cakupan dan target sama akan diganti saat disimpan.", color = Muted, fontSize = 10.sp)
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
@@ -106,7 +106,7 @@ internal fun PricingScreen(modifier: Modifier = Modifier) {
         },
         confirmButton = {
             val amount = value.toLongOrNull()
-            Button(enabled = !saving && amount != null && amount in 0..1_000_000_000L &&
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && amount != null && amount in 0..1_000_000_000L &&
                 (scopeType == "default" || (scopeType == "level" && level.isNotBlank()) || (scopeType !in setOf("default", "level") && target.isNotBlank())),
                 onClick = {
                     scope.launch {
@@ -118,7 +118,7 @@ internal fun PricingScreen(modifier: Modifier = Modifier) {
                     }
                 }) { Text(if (saving) "Menyimpan..." else "Simpan Aturan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { dialog = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { dialog = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
 
