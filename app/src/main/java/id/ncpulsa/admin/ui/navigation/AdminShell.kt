@@ -209,29 +209,35 @@ private fun AdminTopBar(
         navigationIcon = {
             if (showBack) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke halaman sebelumnya", tint = Ink)
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke halaman sebelumnya", tint = Color.White)
                 }
             } else if (onMenu != null) {
                 IconButton(onClick = onMenu, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Menu, contentDescription = "Buka menu navigasi", tint = Ink)
+                    Icon(Icons.Default.Menu, contentDescription = "Buka menu navigasi", tint = Color.White)
                 }
             }
         },
         title = {
-            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Ink, maxLines = 1)
+            Text(title, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = Color.White, maxLines = 1)
         },
         actions = {
             IconButton(onClick = onReload, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang halaman", tint = Teal)
+                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang halaman", tint = Color.White)
             }
             IconButton(onClick = onNotifications, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Ink)
+                Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Color.White)
             }
             IconButton(onClick = onProfile, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Teal)
+                Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Color.White)
             }
         },
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.White)
+        colors = TopAppBarDefaults.topAppBarColors(
+            containerColor = Teal,
+            scrolledContainerColor = Teal,
+            navigationIconContentColor = Color.White,
+            titleContentColor = Color.White,
+            actionIconContentColor = Color.White
+        )
     )
 }
 
