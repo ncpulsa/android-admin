@@ -2,13 +2,10 @@ package id.ncpulsa.admin
 
 import id.ncpulsa.admin.data.dashboard.AdminDashboardData
 import id.ncpulsa.admin.data.dashboard.AdminDashboardRepository
+import id.ncpulsa.admin.data.network.AdminIdentity
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -21,6 +18,7 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun DashboardScreen(
+    admin: AdminIdentity,
     onNavigate: (String) -> Unit,
     menuItems: List<String>,
     modifier: Modifier = Modifier
@@ -34,13 +32,11 @@ fun DashboardScreen(
     var error by remember { mutableStateOf<String?>(null) }
 
     val refreshDashboard: () -> Unit = {
-        // Ignore rapid repeated taps while the current dashboard request is active.
         if (!loading) {
-            // Set the guard before launching so rapid taps cannot queue duplicate calls.
             loading = true
             scope.launch {
                 error = null
-                runCatching { repository.load() }
+                runCatching { repository.load(admin) }
                     .onSuccess { dashboard = it }
                     .onFailure { error = it.message ?: "Data dashboard gagal dimuat." }
                 loading = false
@@ -48,24 +44,18 @@ fun DashboardScreen(
         }
     }
 
-    LaunchedEffect(repository, reloadSignal) { refreshDashboard() }
+    LaunchedEffect(repository, reloadSignal, admin.id, admin.username) { refreshDashboard() }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
         contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        // The Digiflazz balance card replaces the old welcome banner.
         item { DashboardDigiflazzCard() }
         item { DashboardMenuGrid(menuItems = menuItems, onNavigate = onNavigate) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    "Ringkasan Bisnis",
-                    fontSize = 17.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Ink
-                )
+                Text("Ringkasan Bisnis", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
                 Spacer(Modifier.weight(1f))
                 if (loading) {
                     CircularProgressIndicator(
