@@ -18,6 +18,22 @@ android {
         versionName = providers.environmentVariable("NCPULSA_VERSION_NAME").orElse("0.1.1-design").get()
     }
     buildFeatures { compose = true }
+
+    // Keep the delivered APK lean: R8 removes unused bytecode and resource
+    // shrinking removes resources no longer referenced after code shrinking.
+    // Apply to debug too because the manual APK workflow currently builds debug.
+    buildTypes {
+        debug {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

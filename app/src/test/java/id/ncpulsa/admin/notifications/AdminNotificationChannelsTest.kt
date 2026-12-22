@@ -30,6 +30,10 @@ class AdminNotificationChannelsTest {
             "ncpulsa_security",
             AdminNotificationChannels.channelFor("admin_login_rate_limited")
         )
+        assertEquals(
+            "ncpulsa_security",
+            AdminNotificationChannels.channelFor("login_alert")
+        )
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import id.ncpulsa.admin.ui.components.NcPulsaAlertDialog as AlertDialog
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -82,10 +83,10 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(((page?.offset ?: 0) - (page?.limit ?: 10)).coerceAtLeast(0), appliedQuery) },
-                enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                enabled = !loading && (page?.offset ?: 0) > 0) { Text("<", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             Text("${page?.limit ?: 10} akun per halaman", color = Muted, fontSize = 10.sp)
             Button(modifier = Modifier.heightIn(min = 48.dp), onClick = { load((page?.offset ?: 0) + (page?.limit ?: 10), appliedQuery) },
-                enabled = !loading && (page?.items?.size ?: 0) == (page?.limit ?: 10)) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                enabled = !loading && (page?.items?.size ?: 0) == (page?.limit ?: 10)) { Text(">", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
     }
 

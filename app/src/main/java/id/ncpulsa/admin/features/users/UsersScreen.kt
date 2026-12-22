@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import id.ncpulsa.admin.ui.components.NcPulsaAlertDialog as AlertDialog
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
     var editPhone by remember { mutableStateOf("") }
     var editLevel by remember { mutableStateOf("user") }
     var editStatus by remember { mutableStateOf("active") }
+    var statusMenuExpanded by remember { mutableStateOf(false) }
     var newPassword by remember { mutableStateOf("") }
     var actionLoading by remember { mutableStateOf(false) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -133,12 +135,12 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0)) },
                 enabled = !loading && offset > 0
-            ) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            ) { Text("<", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             Text("${page?.limit ?: 10} akun per halaman", fontSize = 10.sp, color = Muted)
             Button(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load(offset + (page?.limit ?: 10)) },
                 enabled = !loading && page != null && page!!.items.size == page!!.limit
-            ) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            ) { Text(">", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
     }
 
@@ -164,7 +166,44 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                             OutlinedTextField(editEmail, { editEmail = it }, label = { Text("Email") }, singleLine = true)
                             OutlinedTextField(editPhone, { editPhone = it }, label = { Text("Nomor HP") }, singleLine = true)
                             OutlinedTextField(editLevel, { editLevel = it }, label = { Text("Level: user / reseller / agen") }, singleLine = true)
-                            OutlinedTextField(editStatus, { editStatus = it }, label = { Text("Status: active / inactive / blocked") }, singleLine = true)
+                            ExposedDropdownMenuBox(
+                                expanded = statusMenuExpanded,
+                                onExpandedChange = { statusMenuExpanded = it }
+                            ) {
+                                OutlinedTextField(
+                                    value = when (editStatus) {
+                                        "active" -> "Aktif"
+                                        "inactive" -> "Nonaktif"
+                                        "blocked" -> "Diblokir"
+                                        else -> editStatus
+                                    },
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("Status member") },
+                                    trailingIcon = {
+                                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = statusMenuExpanded)
+                                    },
+                                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                                )
+                                ExposedDropdownMenu(
+                                    expanded = statusMenuExpanded,
+                                    onDismissRequest = { statusMenuExpanded = false }
+                                ) {
+                                    listOf(
+                                        "active" to "Aktif",
+                                        "inactive" to "Nonaktif",
+                                        "blocked" to "Diblokir"
+                                    ).forEach { (value, label) ->
+                                        DropdownMenuItem(
+                                            text = { Text(label) },
+                                            onClick = {
+                                                editStatus = value
+                                                statusMenuExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
                         }
                         "password" -> OutlinedTextField(
                             newPassword, { newPassword = it }, label = { Text("Password baru (8–128 karakter)") },

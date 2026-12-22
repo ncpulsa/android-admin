@@ -34,7 +34,13 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
         }
         // Never expose member identifiers, deposit amounts, balances, or remote
         // message text in local notifications, including when the app is unlocked.
-        val title = if (channelId == "ncpulsa_deposits") depositTitle else "NcPulsa Admin"
+        val title = when {
+            channelId == "ncpulsa_deposits" -> depositTitle
+            channelId == "ncpulsa_chats" -> "Pesan Live Chat baru"
+            channelId == "ncpulsa_verifications" -> "Verifikasi identitas baru"
+            event == "login_alert" -> "Login admin terdeteksi"
+            else -> "NcPulsa Admin"
+        }
         val safeBody = when (channelId) {
             "ncpulsa_deposits" -> when (event) {
                 "deposit.created", "deposit_pending" -> "Ada deposit baru yang menunggu pemeriksaan."
@@ -45,7 +51,10 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
             "ncpulsa_transactions" -> "Ada pembaruan transaksi. Buka aplikasi untuk melihat detail."
             "ncpulsa_chats" -> "Ada pesan baru. Buka aplikasi untuk membacanya."
             "ncpulsa_verifications" -> "Ada pembaruan verifikasi identitas. Buka aplikasi untuk melihat detail."
-            "ncpulsa_security" -> "Ada pemberitahuan keamanan. Buka aplikasi untuk memeriksanya."
+            "ncpulsa_security" -> when (event) {
+                "login_alert" -> "Ada login admin berhasil. Jika bukan Anda, segera periksa keamanan akun."
+                else -> "Ada pemberitahuan keamanan. Buka aplikasi untuk memeriksanya."
+            }
             else -> "Ada pemberitahuan baru. Buka aplikasi NcPulsa Admin."
         }
 

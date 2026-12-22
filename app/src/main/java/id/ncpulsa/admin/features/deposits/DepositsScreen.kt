@@ -1,5 +1,8 @@
 package id.ncpulsa.admin.features.deposits
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
@@ -8,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
+import id.ncpulsa.admin.ui.components.NcPulsaAlertDialog as AlertDialog
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,7 +20,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import id.ncpulsa.admin.DashboardDigiflazzCard
 import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Ink
 import id.ncpulsa.admin.Line
@@ -73,8 +76,6 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        // Keep the provider balance visible on the Deposit screen as well as Dashboard.
-        DashboardDigiflazzCard()
         page?.summary?.let { summary ->
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 2.dp),
@@ -128,10 +129,10 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp),
-                enabled = !loading && offset > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                enabled = !loading && offset > 0) { Text("<", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             Text("Halaman " + (offset / (page?.limit ?: 10) + 1), fontSize = 10.sp, color = Muted)
             Button(onClick = { load(offset + (page?.limit ?: 10), status) }, modifier = Modifier.heightIn(min = 48.dp),
-                enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 10)) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 10)) { Text(">", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
         if (selectedDeposit != null) {
             val deposit = selectedDeposit!!
@@ -182,6 +183,7 @@ private fun SummaryTile(label: String, value: Int, modifier: Modifier = Modifier
 
 @Composable
 private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
+    val context = LocalContext.current
     val statusColor = when (item.status.lowercase()) {
         "approved" -> TealDark
         "rejected" -> MaterialTheme.colorScheme.error
@@ -209,6 +211,35 @@ private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
                 Text("Bukti transfer tersedia", color = TealDark, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
             }
             if (item.adminNote.isNotBlank()) Text("Catatan: " + item.adminNote, color = Muted, fontSize = 10.sp)
+            OutlinedButton(
+                onClick = {
+                    val statusLabel = when (item.status.lowercase()) {
+                        "approved" -> "Disetujui"
+                        "rejected" -> "Ditolak"
+                        "cancelled" -> "Dibatalkan"
+                        "expired" -> "Kedaluwarsa"
+                        "pending" -> "Menunggu"
+                        else -> item.status.ifBlank { "Tidak diketahui" }
+                    }
+                    val complaint = """
+                        KOMPLAIN DEPOSIT NCPULSA
+                        ID Deposit: ${item.id.ifBlank { "Belum tersedia" }}
+                        ID Anggota: ${item.userId.ifBlank { "Belum tersedia" }}
+                        Username: ${item.username.ifBlank { "Belum tersedia" }}
+                        Nominal: ${formatRupiah(item.amount)}
+                        Tanggal/Jam: ${item.createdAt.takeIf { it.isNotBlank() }?.let(::formatWib) ?: "Belum tersedia"}
+                        Status: $statusLabel
+                        Masa Berlaku: ${item.expiresAt.takeIf { it.isNotBlank() }?.let(::formatWib) ?: "Tidak tersedia"}
+                        Bukti Transfer: ${if (item.hasProof) "Tersedia" else "Tidak tersedia"}
+                    """.trimIndent()
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Detail Komplain Deposit NcPulsa", complaint))
+                    Toast.makeText(context, "Detail deposit berhasil disalin", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+            ) {
+                Text("Salin Detail untuk Komplain", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
             if (item.status.equals("pending", ignoreCase = true)) {
                 // Full-width stacked actions are easier to tap on narrow Android screens.
                 Button(

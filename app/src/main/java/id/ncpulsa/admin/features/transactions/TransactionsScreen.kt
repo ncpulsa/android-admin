@@ -1,5 +1,8 @@
 package id.ncpulsa.admin.features.transactions
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -101,18 +104,19 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp), enabled = !loading && offset > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp), enabled = !loading && offset > 0) { Text("<", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             Text("Halaman ${offset / (page?.limit ?: 10) + 1}", fontSize = 10.sp, color = Muted)
             Button(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load(offset + (page?.limit ?: 10), status) },
                 enabled = !loading && page != null && offset + page!!.items.size < page!!.total
-            ) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            ) { Text(">", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
     }
 }
 
 @Composable
 private fun TransactionCard(item: AdminTransactionData) {
+    val context = LocalContext.current
     val statusColor = when (item.status.lowercase()) {
         "success" -> TealDark
         "failed" -> MaterialTheme.colorScheme.error
@@ -142,6 +146,30 @@ private fun TransactionCard(item: AdminTransactionData) {
             if (item.providerMessage.isNotBlank()) Text("Keterangan provider: " + item.providerMessage, color = Muted, fontSize = 10.sp, maxLines = 3)
             if (item.createdAt.isNotBlank()) Text("Dibuat: " + formatWib(item.createdAt), color = Muted, fontSize = 9.sp)
             if (item.updatedAt.isNotBlank() && item.updatedAt != item.createdAt) Text("Diperbarui: " + formatWib(item.updatedAt), color = Muted, fontSize = 9.sp)
+            OutlinedButton(
+                onClick = {
+                    val statusLabel = when (item.status.lowercase()) {
+                        "success" -> "Sukses"
+                        "failed" -> "Gagal"
+                        "pending" -> "Menunggu"
+                        else -> item.status.ifBlank { "Tidak diketahui" }
+                    }
+                    val complaint = """
+                        KOMPLAIN TRANSAKSI NCPULSA
+                        ID Transaksi: ${item.id.ifBlank { "Belum tersedia" }}
+                        Nomor Tujuan: ${item.destination.ifBlank { "Belum tersedia" }}
+                        Tanggal/Jam: ${item.createdAt.takeIf { it.isNotBlank() }?.let(::formatWib) ?: "Belum tersedia"}
+                        Serial Number (SN): ${item.serialNumber.ifBlank { "Belum tersedia" }}
+                        Status: $statusLabel
+                    """.trimIndent()
+                    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Detail Komplain Transaksi NcPulsa", complaint))
+                    Toast.makeText(context, "Detail transaksi berhasil disalin", Toast.LENGTH_SHORT).show()
+                },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
+            ) {
+                Text("Salin Detail untuk Komplain", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }

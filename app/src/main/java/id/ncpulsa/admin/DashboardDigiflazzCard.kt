@@ -29,8 +29,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Dashboard balance card backed by the existing Digiflazz balance API.
- * It performs one read when the dashboard is opened and only reads again
- * when the administrator taps refresh.
+ * It fetches the balance only when the administrator taps the refresh button.
  */
 @Composable
 fun DashboardDigiflazzCard() {
@@ -61,8 +60,6 @@ fun DashboardDigiflazzCard() {
             }
         }
     }
-
-    LaunchedEffect(repository) { refreshBalance() }
 
     val formattedAmount = amount?.let {
         NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
