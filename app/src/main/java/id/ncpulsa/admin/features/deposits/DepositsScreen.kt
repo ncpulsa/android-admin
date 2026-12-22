@@ -16,7 +16,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import id.ncpulsa.admin.DashboardDigiflazzCard
 import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Ink
 import id.ncpulsa.admin.Line
@@ -73,8 +72,6 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        // Keep the provider balance visible on the Deposit screen as well as Dashboard.
-        DashboardDigiflazzCard()
         page?.summary?.let { summary ->
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = 2.dp),
