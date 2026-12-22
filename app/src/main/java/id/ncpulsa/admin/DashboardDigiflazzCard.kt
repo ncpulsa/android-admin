@@ -1,5 +1,6 @@
 package id.ncpulsa.admin
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -44,15 +45,16 @@ fun DashboardDigiflazzCard(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = TealDark),
+        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .background(
-                    Brush.horizontalGradient(listOf(TealDark, Teal, Color(0xFF16B8C3)))
+                    Brush.linearGradient(listOf(Color(0xFF17A2B8), Color(0xFF1596B0)))
                 )
                 .padding(horizontal = 18.dp, vertical = 17.dp),
             verticalAlignment = Alignment.CenterVertically
