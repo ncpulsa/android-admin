@@ -3,6 +3,15 @@ name: Build NcPulsa Admin APK
 on:
   # Manual release builds remain available; Android code PRs also get compile/test validation.
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - '.github/workflows/build-admin-apk.yml'
   pull_request:
     branches:
       - main
