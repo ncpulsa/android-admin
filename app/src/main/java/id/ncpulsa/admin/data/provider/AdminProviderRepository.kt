@@ -4,6 +4,7 @@ import android.content.Context
 import id.ncpulsa.admin.data.auth.AdminSessionStore
 import id.ncpulsa.admin.data.network.AdminApiClient
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
@@ -40,11 +41,18 @@ internal class AdminProviderRepository(context: Context) {
     }
 
     suspend fun digiflazzSnapshot(): DigiflazzProviderSnapshot = withContext(Dispatchers.IO) {
-        val statusJson = api.digiflazzStatus()
-        val controlJson = api.digiflazzControl()
-        val credentials = api.digiflazzCredentials()
-        val callbackJson = api.digiflazzCallbackStatus()
-        val logsJson = api.digiflazzLogs()
+        // These independent, read-only requests can share one screen-load window.
+        // Launch them together instead of waiting for five network round trips in series.
+        val statusRequest = async { api.digiflazzStatus() }
+        val controlRequest = async { api.digiflazzControl() }
+        val credentialsRequest = async { api.digiflazzCredentials() }
+        val callbackRequest = async { api.digiflazzCallbackStatus() }
+        val logsRequest = async { api.digiflazzLogs() }
+        val statusJson = statusRequest.await()
+        val controlJson = controlRequest.await()
+        val credentials = credentialsRequest.await()
+        val callbackJson = callbackRequest.await()
+        val logsJson = logsRequest.await()
         val checksJson = statusJson.optJSONObject("checks") ?: JSONObject()
         val checks = checksJson.keys().asSequence().map { key ->
             ProviderCheck(key, checksJson.optBoolean(key))
@@ -72,8 +80,11 @@ internal class AdminProviderRepository(context: Context) {
     }
 
     suspend fun catalogSnapshot(): Pair<CatalogProviderInfo, List<ProviderLog>> = withContext(Dispatchers.IO) {
-        val credentials = api.catalogCredentials()
-        val logs = api.catalogLogs()
+        // Credentials metadata and logs are independent GETs; overlap their latency.
+        val credentialsRequest = async { api.catalogCredentials() }
+        val logsRequest = async { api.catalogLogs() }
+        val credentials = credentialsRequest.await()
+        val logs = logsRequest.await()
         CatalogProviderInfo(credentials.optString("username"), credentials.optBoolean("configured"),
             credentials.optString("mode"), credentials.optString("endpoint")) to parseCatalogLogs(logs)
     }
