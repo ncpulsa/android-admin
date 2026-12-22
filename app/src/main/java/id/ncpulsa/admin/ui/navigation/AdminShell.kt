@@ -95,7 +95,7 @@ internal fun AdminShell(
                 containerColor = PageBg,
                 topBar = { AdminTopBar(safeMenu, onMenu = { scope.launch { drawerState.open() } }, onNotifications = { notificationSettingsOpen = true }, onProfile = { logoutConfirmationOpen = true }) }
             ) { padding ->
-                AdminScreenContent(safeMenu, safeSelect, Modifier.padding(padding))
+                AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
             }
         }
     } else {
@@ -231,7 +231,7 @@ private fun AdminDrawerContent(
 }
 
 @Composable
-private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, modifier: Modifier) {
+private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuItems: List<String>, modifier: Modifier) {
     when (menu) {
         "Akses Ditolak" -> Column(
             modifier = modifier.fillMaxSize().padding(24.dp),
@@ -246,7 +246,7 @@ private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, modif
                 color = Muted
             )
         }
-        "Ringkasan" -> DashboardScreen(onNavigate = onNavigate, modifier = modifier)
+        "Ringkasan" -> DashboardScreen(onNavigate = onNavigate, menuItems = menuItems, modifier = modifier)
         "Pengguna" -> UsersScreen(modifier = modifier)
         "Verifikasi Identitas" -> VerificationScreen(modifier = modifier)
         "Transaksi" -> TransactionsScreen(modifier = modifier)
