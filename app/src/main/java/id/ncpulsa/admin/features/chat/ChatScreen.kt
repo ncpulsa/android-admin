@@ -273,16 +273,16 @@ private fun ChatInbox(
 ) {
     Column(modifier.fillMaxSize().background(Color.White)) {
         Row(
-            Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 6.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().background(Teal).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(modifier = Modifier.size(48.dp), onClick = onBackToDashboard) {
-                Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke dashboard", tint = Ink)
+                Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke dashboard", tint = Color.White)
             }
-            Text("Chat", modifier = Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1)
+            Text("Chat", modifier = Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
             IconButton(modifier = Modifier.size(48.dp), onClick = onRefresh, enabled = !loading) {
-                if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-                else Icon(Icons.Default.Refresh, contentDescription = "Muat ulang", tint = TealDark)
+                if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                else Icon(Icons.Default.Refresh, contentDescription = "Muat ulang", tint = Color.White)
             }
         }
         OutlinedTextField(
@@ -380,19 +380,19 @@ private fun ChatConversation(
             Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Ink) }
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Color.White) }
             Box(Modifier.size(39.dp).clip(CircleShape).background(Color(0xFFE4F2EE)), contentAlignment = Alignment.Center) {
                 Text(ticket.name.ifBlank { ticket.username }.take(1).uppercase(), color = TealDark, fontWeight = FontWeight.Bold)
             }
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(ticket.name.ifBlank { ticket.username.ifBlank { "Member NcPulsa" } }, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
-                Text("@${ticket.username} • ${ticket.status}", color = Muted, fontSize = 10.sp)
+                Text(ticket.name.ifBlank { ticket.username.ifBlank { "Member NcPulsa" } }, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
+                Text("@${ticket.username} • ${ticket.status}", color = Color.White.copy(alpha = 0.88f), fontSize = 10.sp)
             }
             IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onContactDetails) {
-                Icon(Icons.Default.Info, contentDescription = "Detail kontak", tint = TealDark)
+                Icon(Icons.Default.Info, contentDescription = "Detail kontak", tint = Color.White)
             }
             IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onRefresh, enabled = !loading) {
-                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = TealDark)
+                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = Color.White)
             }
         }
         if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp))
