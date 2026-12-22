@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -77,7 +78,14 @@ fun DashboardDigiflazzCard() {
         elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 17.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.horizontalGradient(
+                        listOf(TealDark, Teal, Color(0xFF16B8C3))
+                    )
+                )
+                .padding(horizontal = 18.dp, vertical = 17.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(
@@ -86,7 +94,7 @@ fun DashboardDigiflazzCard() {
             ) {
                 Text(
                     "SALDO DIGIFLAZZ",
-                    color = Color.White.copy(alpha = 0.82f),
+                    color = Color.White.copy(alpha = 0.86f),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp
@@ -94,28 +102,27 @@ fun DashboardDigiflazzCard() {
                 Text(
                     formattedAmount,
                     color = Color.White,
-                    fontSize = 24.sp,
+                    fontSize = 25.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1
                 )
                 Text(
                     "Mode ${mode.replaceFirstChar { it.uppercase() }} • saldo provider",
-                    color = Color.White.copy(alpha = 0.78f),
+                    color = Color.White.copy(alpha = 0.82f),
                     fontSize = 10.sp
                 )
                 if (error != null) {
                     Text(
                         error.orEmpty(),
-                        color = Color(0xFFFFD7D3),
+                        color = Color(0xFFFFE1DE),
                         fontSize = 11.sp
                     )
                 }
             }
             Box(
-                modifier = Modifier.size(42.dp).background(
-                    Color.White.copy(alpha = 0.14f),
-                    CircleShape
-                ),
+                modifier = Modifier
+                    .size(42.dp)
+                    .background(Color.White.copy(alpha = 0.18f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 if (loading) {
