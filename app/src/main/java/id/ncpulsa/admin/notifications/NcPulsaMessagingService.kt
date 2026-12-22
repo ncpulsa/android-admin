@@ -36,6 +36,8 @@ internal class NcPulsaMessagingService : FirebaseMessagingService() {
         // message text in local notifications, including when the app is unlocked.
         val title = when {
             channelId == "ncpulsa_deposits" -> depositTitle
+            channelId == "ncpulsa_chats" -> "Pesan Live Chat baru"
+            channelId == "ncpulsa_verifications" -> "Verifikasi identitas baru"
             event == "login_alert" -> "Login admin terdeteksi"
             else -> "NcPulsa Admin"
         }
