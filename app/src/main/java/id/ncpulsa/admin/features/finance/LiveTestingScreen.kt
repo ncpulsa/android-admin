@@ -141,7 +141,7 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
                 }
             },
             enabled = !previewLoading && member != null && product != null,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             if (previewLoading) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
