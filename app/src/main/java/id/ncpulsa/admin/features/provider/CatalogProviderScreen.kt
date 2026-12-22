@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminProviderRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var info by remember { mutableStateOf<CatalogProviderInfo?>(null) }
     var logs by remember { mutableStateOf<List<ProviderLog>>(emptyList()) }
@@ -51,17 +53,9 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) { load() }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("API Katalog Digiflazz", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Kredensial aman dan sinkronisasi daftar harga", color = Muted, fontSize = 10.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = ::load) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-        }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         info?.let { data ->
