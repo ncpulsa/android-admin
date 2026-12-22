@@ -169,13 +169,13 @@ internal fun AdminShell(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = {
                     profileDialogOpen = false
                     onLogout()
                 }) { Text("Keluar", color = Color(0xFFB42318), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(onClick = { profileDialogOpen = false }) { Text("Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { profileDialogOpen = false }) { Text("Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -191,7 +191,7 @@ private fun AdminTopBar(
 ) {
     TopAppBar(
         navigationIcon = {
-            if (onMenu != null) IconButton(onClick = onMenu) {
+            if (onMenu != null) IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onMenu) {
                 Icon(Icons.Default.Menu, contentDescription = "Buka menu navigasi", tint = Ink)
             }
         },
@@ -202,10 +202,10 @@ private fun AdminTopBar(
             }
         },
         actions = {
-            IconButton(onClick = onNotifications) {
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onNotifications) {
                 Icon(Icons.Default.NotificationsNone, contentDescription = "Pengaturan notifikasi", tint = Ink)
             }
-            IconButton(onClick = onProfile) {
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onProfile) {
                 Icon(Icons.Default.AccountCircle, contentDescription = "Profil dan keluar", tint = Teal)
             }
         },
@@ -235,7 +235,7 @@ private fun AdminDrawerContent(
                 Text(admin.role, fontSize = 11.sp, color = Muted, maxLines = 1)
             }
             if (showClose) {
-                IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
+                IconButton(onClick = onClose, modifier = Modifier.size(38.dp).heightIn(min = 48.dp)) {
                     Icon(Icons.Default.Close, contentDescription = "Tutup menu", tint = Ink)
                 }
             }
