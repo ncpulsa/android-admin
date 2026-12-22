@@ -4,6 +4,7 @@ import android.content.Context
 import id.ncpulsa.admin.data.auth.AdminSessionStore
 import id.ncpulsa.admin.data.network.AdminApiClient
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 
 internal class AdminAdministrationRepository(context: Context) {
@@ -24,8 +25,10 @@ internal class AdminAdministrationRepository(context: Context) {
     }
 
     suspend fun driveStatus(): DriveAdminStatus = withContext(Dispatchers.IO) {
-        val config = api.googleDriveConfig()
-        val status = api.googleDriveStatus()
+        val configRequest = async { api.googleDriveConfig() }
+        val statusRequest = async { api.googleDriveStatus() }
+        val config = configRequest.await()
+        val status = statusRequest.await()
         DriveAdminStatus(
             config.optBoolean("configured"), status.optBoolean("connected"),
             config.optString("client_id"), config.optBoolean("secret_saved"),
