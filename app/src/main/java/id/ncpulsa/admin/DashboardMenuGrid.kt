@@ -27,10 +27,11 @@ internal fun DashboardMenuGrid(
     menuItems: List<String>,
     onNavigate: (String) -> Unit
 ) {
-    // Keep the Home grid aligned with the 12-tile reference. All remaining
-    // modules stay available from the existing navigation drawer.
+    // Keep the Home grid aligned with the 12-tile reference. Promo is surfaced
+    // here instead of the redundant Dashboard shortcut; Home remains available
+    // through the existing Home navigation and all modules remain in the drawer.
     val preferredOrder = listOf(
-        "Ringkasan", "Chat", "Deposit", "Transaksi",
+        "Promo", "Chat", "Deposit", "Transaksi",
         "Pengguna", "Verifikasi Identitas", "Produk", "Kategori",
         "Wallet", "Komisi", "Laporan", "Pengaturan"
     )
