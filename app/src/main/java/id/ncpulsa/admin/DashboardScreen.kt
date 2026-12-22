@@ -27,6 +27,7 @@ fun DashboardScreen(
 ) {
     val context = LocalContext.current
     val repository = remember(context) { AdminDashboardRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var dashboard by remember { mutableStateOf<AdminDashboardData?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -43,7 +44,7 @@ fun DashboardScreen(
         }
     }
 
-    LaunchedEffect(repository) { refreshDashboard() }
+    LaunchedEffect(repository, reloadSignal) { refreshDashboard() }
 
     LazyColumn(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp),
@@ -68,10 +69,6 @@ fun DashboardScreen(
                         strokeWidth = 2.dp,
                         color = Teal
                     )
-                } else {
-                    IconButton(onClick = refreshDashboard) {
-                        Icon(Icons.Default.Refresh, contentDescription = "Muat ulang dashboard", tint = TealDark)
-                    }
                 }
             }
         }
