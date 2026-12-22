@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -30,6 +31,7 @@ import java.util.Locale
 internal fun UsersScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminUsersRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminUsersPage?>(null) }
     var query by remember { mutableStateOf("") }
@@ -59,7 +61,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(repository) {
+    LaunchedEffect(repository, reloadSignal) {
         load(0)
         runCatching { repository.currentAdminRole() }
             .onSuccess { isSuperAdmin = it == "Super Admin" }
@@ -76,15 +78,6 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Manajemen Pengguna", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Daftar akun dari server NcPulsa", fontSize = 12.sp, color = Muted)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(offset) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-        }
-
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
