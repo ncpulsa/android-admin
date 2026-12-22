@@ -133,10 +133,10 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) },
+            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp),
                 enabled = !loading && offset > 0) { Text("Sebelumnya") }
             Text("Halaman " + (offset / (page?.limit ?: 10) + 1), fontSize = 10.sp, color = Muted)
-            Button(onClick = { load(offset + (page?.limit ?: 10), status) },
+            Button(onClick = { load(offset + (page?.limit ?: 10), status) }, modifier = Modifier.heightIn(min = 48.dp),
                 enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 10)) { Text("Berikutnya") }
         }
         if (selectedDeposit != null) {
@@ -154,7 +154,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 confirmButton = {
-                    Button(enabled = !decisionLoading, onClick = {
+                    Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !decisionLoading, onClick = {
                         scope.launch {
                             decisionLoading = true
                             runCatching { repository.decide(deposit.id, selectedDecision, decisionNote) }
@@ -219,13 +219,13 @@ private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
                 // Full-width stacked actions are easier to tap on narrow Android screens.
                 Button(
                     onClick = { onDecision("approved") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = TealDark),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
                 ) { Text("✓  SETUJUI DEPOSIT", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
                 OutlinedButton(
                     onClick = { onDecision("rejected") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
                 ) { Text("TOLAK DEPOSIT", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
