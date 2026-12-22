@@ -85,12 +85,11 @@ fun NcPulsaAlertDialog(
                 }
                 Row(
                     modifier = Modifier.fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 18.dp),
-                    horizontalArrangement = Arrangement.End,
+                        .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.End),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     if (dismissButton != null) dismissButton()
-                    if (dismissButton != null) Spacer(Modifier.padding(horizontal = 4.dp))
                     confirmButton()
                 }
             }
