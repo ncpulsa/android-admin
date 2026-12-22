@@ -71,7 +71,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
                         saving = false
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) { Text(if (saving) "Menyimpan..." else "Simpan Nomor CS") }
         } else {
             Text("Pengaturan nomor CS hanya tersedia untuk Super Admin.", color = Muted, fontSize = 12.sp)
