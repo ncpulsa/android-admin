@@ -520,6 +520,20 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    /** Loads a private identity image through the authenticated Worker proxy; never caches it on disk. */
+    fun identityVerificationPhoto(id: String, kind: String): ByteArray {
+        require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")) && kind in setOf("ktp", "selfie"))
+        val response = execute("/api/verification/$id/file/$kind", "GET", authenticated = true)
+        return response.use { result ->
+            val bytes = result.body?.bytes() ?: throw IOException("Foto identitas kosong dari server.")
+            if (bytes.size !in 4..(8 * 1024 * 1024)) throw IOException("Ukuran foto identitas tidak valid.")
+            if (bytes[0] != 0xff.toByte() || bytes[1] != 0xd8.toByte() || bytes[2] != 0xff.toByte()) {
+                throw IOException("Dokumen identitas bukan gambar JPEG yang valid.")
+            }
+            bytes
+        }
+    }
+
     fun decideIdentityVerification(id: String, status: String, note: String) {
         require(id.matches(Regex("[A-Za-z0-9_-]{1,128}")))
         require(status in setOf("approved", "rejected") && note.length <= 500)

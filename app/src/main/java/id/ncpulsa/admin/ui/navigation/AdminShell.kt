@@ -7,8 +7,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.NotificationsNone
-import androidx.compose.material.icons.filled.Logout
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -80,14 +80,15 @@ internal fun AdminShell(
                 safeSelect(menu)
                 scope.launch { drawerState.close() }
             },
-            onLogoutRequest = { logoutConfirmationOpen = true },
+            onClose = { scope.launch { drawerState.close() } },
+            showClose = compact,
         )
     }
 
     if (compact) {
         ModalNavigationDrawer(
             drawerState = drawerState,
-            drawerContent = { ModalDrawerSheet { drawerContent() } },
+            drawerContent = { ModalDrawerSheet(modifier = Modifier.widthIn(max = 320.dp)) { drawerContent() } },
             gesturesEnabled = true
         ) {
             Scaffold(
@@ -174,15 +175,26 @@ private fun AdminDrawerContent(
     groups: List<AdminMenuGroup>,
     activeMenu: String,
     onMenuSelected: (String) -> Unit,
-    onLogoutRequest: () -> Unit,
+    onClose: () -> Unit,
+    showClose: Boolean,
 ) {
     Column(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.padding(horizontal = 18.dp, vertical = 20.dp)) {
-            Text("NcPulsa", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = TealDark)
-            Text("ADMIN CONSOLE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Muted)
-            Spacer(Modifier.height(10.dp))
-            Text(admin.displayName, fontSize = 13.sp, color = Ink, maxLines = 1)
-            Text(admin.role, fontSize = 11.sp, color = Muted, maxLines = 1)
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(start = 18.dp, end = 10.dp, top = 16.dp, bottom = 16.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("NcPulsa", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = TealDark)
+                Text("ADMIN CONSOLE", fontSize = 10.sp, fontWeight = FontWeight.Bold, color = Muted)
+                Spacer(Modifier.height(10.dp))
+                Text(admin.displayName, fontSize = 13.sp, color = Ink, maxLines = 1)
+                Text(admin.role, fontSize = 11.sp, color = Muted, maxLines = 1)
+            }
+            if (showClose) {
+                IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
+                    Icon(Icons.Default.Close, contentDescription = "Tutup menu", tint = Ink)
+                }
+            }
         }
         HorizontalDivider(color = PageBg)
         LazyColumn(
@@ -215,15 +227,6 @@ private fun AdminDrawerContent(
                 }
             }
         }
-        HorizontalDivider(color = PageBg)
-        NavigationDrawerItem(
-            label = { Text("Keluar", fontSize = 13.sp) },
-            selected = false,
-            onClick = onLogoutRequest,
-            icon = { Icon(Icons.Default.Logout, contentDescription = null) },
-            modifier = Modifier.padding(10.dp),
-            colors = NavigationDrawerItemDefaults.colors(unselectedTextColor = Color(0xFFB42318))
-        )
     }
 }
 
