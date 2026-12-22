@@ -200,45 +200,59 @@ internal fun AdminShell(
                                 }
                             }
 
-                            AdminNavEntry(Icons.Default.Home, "Home", safeMenu == "Ringkasan") {
-                                safeSelect("Ringkasan")
+                            if (canOpen("Ringkasan")) {
+                                AdminNavEntry(Icons.Default.Home, "Home", safeMenu == "Ringkasan") {
+                                    safeSelect("Ringkasan")
+                                }
+                            } else {
+                                Spacer(Modifier.weight(1f).fillMaxHeight())
                             }
-                            AdminNavEntry(Icons.Default.ReceiptLong, "Transaksi", safeMenu == "Transaksi") {
-                                safeSelect("Transaksi")
+                            if (canOpen("Transaksi")) {
+                                AdminNavEntry(Icons.Default.ReceiptLong, "Transaksi", safeMenu == "Transaksi") {
+                                    safeSelect("Transaksi")
+                                }
+                            } else {
+                                Spacer(Modifier.weight(1f).fillMaxHeight())
                             }
                             Spacer(Modifier.weight(1f))
-                            AdminNavEntry(Icons.Default.ChatBubbleOutline, "Live Chat", false) {
-                                safeSelect("Chat")
+                            if (canOpen("Chat")) {
+                                AdminNavEntry(Icons.Default.ChatBubbleOutline, "Live Chat", false) {
+                                    safeSelect("Chat")
+                                }
+                            } else {
+                                Spacer(Modifier.weight(1f).fillMaxHeight())
                             }
                             AdminNavEntry(Icons.Default.AccountCircle, "Profil", safeMenu == "Profil") {
                                 safeSelect("Profil")
                             }
                         }
                     }
-                    Box(
-                        Modifier.align(Alignment.TopCenter).offset(y = (-26).dp).size(72.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Surface(
-                            onClick = { safeSelect("Deposit") },
-                            shape = RoundedCornerShape(50),
-                            color = Color(0xFF17A2B8),
-                            shadowElevation = 10.dp,
-                            border = BorderStroke(4.dp, Color.White),
-                            modifier = Modifier.size(66.dp)
+                    if (canOpen("Deposit")) {
+                        Box(
+                            Modifier.align(Alignment.TopCenter).offset(y = (-26).dp).size(72.dp),
+                            contentAlignment = Alignment.Center
                         ) {
-                            Box(
-                                Modifier.background(
-                                    Brush.linearGradient(listOf(Color(0xFF17A2B8), Color(0xFF17A2B8)))
-                                ),
-                                contentAlignment = Alignment.Center
+                            Surface(
+                                onClick = { safeSelect("Deposit") },
+                                shape = RoundedCornerShape(50),
+                                color = Color(0xFF17A2B8),
+                                shadowElevation = 10.dp,
+                                border = BorderStroke(4.dp, Color.White),
+                                modifier = Modifier.size(66.dp)
                             ) {
-                                Icon(
-                                    Icons.Default.AccountBalanceWallet,
-                                    contentDescription = "Deposit",
-                                    tint = Color.White,
-                                    modifier = Modifier.size(29.dp)
-                                )
+                                Box(
+                                    Modifier.background(
+                                        Brush.linearGradient(listOf(Color(0xFF17A2B8), Color(0xFF17A2B8)))
+                                    ),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(
+                                        Icons.Default.AccountBalanceWallet,
+                                        contentDescription = "Deposit",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(29.dp)
+                                    )
+                                }
                             }
                         }
                     }
