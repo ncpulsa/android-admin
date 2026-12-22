@@ -470,7 +470,7 @@ private fun ChatConversation(
                 IconButton(
                     onClick = onSend,
                     enabled = draft.isNotBlank() && !sending,
-                    modifier = Modifier.size(46.dp).clip(CircleShape).background(if (draft.isNotBlank() && !sending) Teal else Color(0xFFD4DDDA)).heightIn(min = 48.dp)
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(if (draft.isNotBlank() && !sending) Teal else Color(0xFFD4DDDA)).heightIn(min = 48.dp)
                 ) {
                     if (sending) CircularProgressIndicator(Modifier.size(19.dp), color = Color.White, strokeWidth = 2.dp)
                     else Icon(Icons.Default.Send, contentDescription = "Kirim pesan", tint = Color.White)
