@@ -21,6 +21,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.network.AdminIdentity
+import id.ncpulsa.admin.data.provider.AdminProviderRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.launch
 import id.ncpulsa.admin.features.users.UsersScreen
 import id.ncpulsa.admin.features.transactions.TransactionsScreen
 import id.ncpulsa.admin.features.chat.ChatScreen
@@ -61,7 +64,40 @@ internal fun AdminShell(
     var loginLogsOpen by remember { mutableStateOf(false) }
     var reloadSignal by remember { mutableIntStateOf(0) }
     var exitConfirmationOpen by remember { mutableStateOf(false) }
-    val activity = LocalContext.current as? Activity
+    var digiflazzAmount by remember(admin) { mutableStateOf<Double?>(null) }
+    var digiflazzMode by remember(admin) { mutableStateOf("development") }
+    var digiflazzLoading by remember(admin) { mutableStateOf(false) }
+    var digiflazzError by remember(admin) { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val providerRepository = remember(context) { AdminProviderRepository(context) }
+    val scope = rememberCoroutineScope()
+    val refreshDigiflazzBalance: () -> Unit = {
+        if (!digiflazzLoading) {
+            digiflazzLoading = true
+            digiflazzError = null
+            scope.launch {
+                try {
+                    val result = providerRepository.digiflazzBalance()
+                    digiflazzAmount = result.amount
+                    digiflazzMode = result.mode
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    digiflazzError = failure.message ?: "Saldo Digiflazz gagal dimuat."
+                } finally {
+                    digiflazzLoading = false
+                }
+            }
+        }
+    }
+    val logoutAdmin: () -> Unit = {
+        digiflazzAmount = null
+        digiflazzMode = "development"
+        digiflazzError = null
+        digiflazzLoading = false
+        onLogout()
+    }
+    val activity = context as? Activity
     val canOpen: (String) -> Boolean = { menu -> AdminPermissionPolicy.canOpen(admin, menu) }
     val visibleGroups = remember(admin) {
         AdminMenuGroups.all.mapNotNull { group ->
@@ -138,7 +174,12 @@ internal fun AdminShell(
                 visibleGroups.flatMap { it.items },
                 Modifier.padding(padding),
                 admin,
-                onLogout
+                logoutAdmin,
+                digiflazzAmount,
+                digiflazzMode,
+                digiflazzLoading,
+                digiflazzError,
+                refreshDigiflazzBalance
             )
         }
     }
@@ -245,7 +286,19 @@ private fun AdminTopBar(
 private fun shouldShowBottomNavigation(menu: String): Boolean = menu == "Ringkasan" || menu == "Profil"
 
 @Composable
-private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuItems: List<String>, modifier: Modifier, admin: AdminIdentity, onLogout: () -> Unit) {
+private fun AdminScreenContent(
+    menu: String,
+    onNavigate: (String) -> Unit,
+    menuItems: List<String>,
+    modifier: Modifier,
+    admin: AdminIdentity,
+    onLogout: () -> Unit,
+    digiflazzAmount: Double?,
+    digiflazzMode: String,
+    digiflazzLoading: Boolean,
+    digiflazzError: String?,
+    onRefreshDigiflazz: () -> Unit
+) {
     when (menu) {
         "Akses Ditolak" -> Column(
             modifier = modifier.fillMaxSize().padding(24.dp),
@@ -260,7 +313,17 @@ private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuI
                 color = Muted
             )
         }
-        "Ringkasan" -> DashboardScreen(admin = admin, onNavigate = onNavigate, menuItems = menuItems, modifier = modifier)
+        "Ringkasan" -> DashboardScreen(
+            admin = admin,
+            onNavigate = onNavigate,
+            menuItems = menuItems,
+            digiflazzAmount = digiflazzAmount,
+            digiflazzMode = digiflazzMode,
+            digiflazzLoading = digiflazzLoading,
+            digiflazzError = digiflazzError,
+            onRefreshDigiflazz = onRefreshDigiflazz,
+            modifier = modifier
+        )
         "Profil" -> AdminProfileScreen(admin = admin, onLogout = onLogout, modifier = modifier)
         "Pengaturan" -> AdminSettingsHubScreen(menuItems = menuItems, onNavigate = onNavigate, modifier = modifier)
         "Pengguna" -> UsersScreen(modifier = modifier)
