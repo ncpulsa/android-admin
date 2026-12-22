@@ -20,8 +20,23 @@ internal class AdminVerificationRepository(context: Context) {
     suspend fun loadPhoto(id: String, kind: String): Bitmap = withContext(Dispatchers.IO) {
         require(kind in setOf("ktp", "selfie"))
         val bytes = api.identityVerificationPhoto(id, kind)
-        BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            ?: throw IOException("Foto identitas tidak dapat dibaca.")
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
+            throw IOException("Dimensi foto identitas tidak valid.")
+        }
+        // Avoid decoding a full-resolution camera image into an unnecessarily large bitmap.
+        var sampleSize = 1
+        while (bounds.outWidth / sampleSize > 1600 || bounds.outHeight / sampleSize > 1600) {
+            sampleSize *= 2
+        }
+        BitmapFactory.decodeByteArray(
+            bytes, 0, bytes.size,
+            BitmapFactory.Options().apply {
+                inSampleSize = sampleSize
+                inPreferredConfig = Bitmap.Config.ARGB_8888
+            }
+        ) ?: throw IOException("Foto identitas tidak dapat dibaca.")
     }
 
     suspend fun load(status: String = "pending"): List<AdminIdentityVerification> = withContext(Dispatchers.IO) {
