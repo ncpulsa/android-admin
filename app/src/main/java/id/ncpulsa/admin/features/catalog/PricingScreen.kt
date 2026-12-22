@@ -57,9 +57,9 @@ internal fun PricingScreen(modifier: Modifier = Modifier) {
                 Text("Kelola markup dan prioritas harga", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = Teal) }
+            else TextButton(onClick = ::load) { Text("Muat ulang", color = Teal, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
-        Button(onClick = { scopeType = "default"; target = ""; level = "agen"; markupType = "fixed"; value = "0"; dialog = true }, modifier = Modifier.fillMaxWidth()) { Text("Tambah / Simpan Aturan Harga") }
+        Button(onClick = { scopeType = "default"; target = ""; level = "agen"; markupType = "fixed"; value = "0"; dialog = true }, modifier = Modifier.fillMaxWidth()) { Text("Atur Harga", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         Text("Prioritas backend: harga khusus member, level, produk, kategori, merek, lalu default. Aturan dengan cakupan dan target sama akan diganti saat disimpan.", color = Muted, fontSize = 10.sp)
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
@@ -116,9 +116,9 @@ internal fun PricingScreen(modifier: Modifier = Modifier) {
                             .onFailure { error = it.message ?: "Aturan harga gagal disimpan." }
                         saving = false
                     }
-                }) { Text(if (saving) "Menyimpan..." else "Simpan Aturan") }
+                }) { Text(if (saving) "Menyimpan..." else "Simpan Aturan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { dialog = false }) { Text("Batal") } }
+        dismissButton = { TextButton(enabled = !saving, onClick = { dialog = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
 
