@@ -2,13 +2,18 @@ package id.ncpulsa.admin
 
 import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.AccountBalanceWallet
+import androidx.compose.material.icons.filled.ChatBubbleOutline
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.material.icons.filled.ReceiptLong
 import androidx.compose.material3.*
 import id.ncpulsa.admin.ui.components.NcPulsaAlertDialog as AlertDialog
 import androidx.compose.runtime.*
@@ -17,6 +22,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -144,25 +150,71 @@ internal fun AdminShell(
         },
         bottomBar = {
             if (shouldShowBottomNavigation(safeMenu)) {
-                NavigationBar(containerColor = Color.White) {
-                    NavigationBarItem(
-                        selected = safeMenu == "Ringkasan",
-                        onClick = { safeSelect("Ringkasan") },
-                        icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                        label = { Text("Home") }
-                    )
-                    NavigationBarItem(
-                        selected = false,
-                        onClick = { loginLogsOpen = true },
-                        icon = { Icon(Icons.Default.NotificationsNone, contentDescription = "Notifikasi") },
-                        label = { Text("Notifikasi") }
-                    )
-                    NavigationBarItem(
-                        selected = safeMenu == "Profil",
-                        onClick = { safeSelect("Profil") },
-                        icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Profil") },
-                        label = { Text("Profil") }
-                    )
+                Surface(
+                    modifier = Modifier.fillMaxWidth().height(70.dp),
+                    shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+                    color = Color(0xFF17A2B8),
+                    shadowElevation = 0.dp
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().height(70.dp).padding(horizontal = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        @Composable
+                        fun androidx.compose.foundation.layout.RowScope.AdminNavEntry(
+                            icon: androidx.compose.ui.graphics.vector.ImageVector,
+                            label: String,
+                            selected: Boolean,
+                            action: () -> Unit
+                        ) {
+                            Column(
+                                modifier = Modifier.weight(1f).fillMaxHeight()
+                                    .clickable(onClick = action).padding(top = 8.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    icon,
+                                    contentDescription = label,
+                                    tint = if (selected) Color.White else Color(0xFFCAC6E8),
+                                    modifier = Modifier.size(25.dp)
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                Text(
+                                    label,
+                                    fontSize = 9.sp,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                    color = Color.White,
+                                    maxLines = 1
+                                )
+                                if (selected) {
+                                    Spacer(Modifier.height(3.dp))
+                                    Box(
+                                        Modifier.width(30.dp).height(3.dp)
+                                            .background(Color.White, RoundedCornerShape(8.dp))
+                                    )
+                                } else {
+                                    Spacer(Modifier.height(6.dp))
+                                }
+                            }
+                        }
+
+                        AdminNavEntry(Icons.Default.Home, "Home", safeMenu == "Ringkasan") {
+                            safeSelect("Ringkasan")
+                        }
+                        AdminNavEntry(Icons.Default.ReceiptLong, "Transaksi", safeMenu == "Transaksi") {
+                            safeSelect("Transaksi")
+                        }
+                        AdminNavEntry(Icons.Default.AccountBalanceWallet, "Deposit", safeMenu == "Deposit") {
+                            safeSelect("Deposit")
+                        }
+                        AdminNavEntry(Icons.Default.ChatBubbleOutline, "Live Chat", safeMenu == "Chat") {
+                            safeSelect("Chat")
+                        }
+                        AdminNavEntry(Icons.Default.AccountCircle, "Profil", safeMenu == "Profil") {
+                            safeSelect("Profil")
+                        }
+                    }
                 }
             }
         }
@@ -283,7 +335,7 @@ private fun AdminTopBar(
     )
 }
 
-private fun shouldShowBottomNavigation(menu: String): Boolean = menu == "Ringkasan" || menu == "Profil"
+private fun shouldShowBottomNavigation(menu: String): Boolean = menu in setOf("Ringkasan", "Transaksi", "Deposit", "Chat", "Profil")
 
 @Composable
 private fun AdminScreenContent(
