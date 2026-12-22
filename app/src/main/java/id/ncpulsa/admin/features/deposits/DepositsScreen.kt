@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.DashboardDigiflazzCard
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Ink
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
@@ -36,6 +37,7 @@ import java.util.Locale
 internal fun DepositsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminDepositsRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminDepositsPage?>(null) }
     var offset by remember { mutableIntStateOf(0) }
@@ -59,7 +61,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repository) { load(0, "pending") }
+    LaunchedEffect(repository, reloadSignal) { load(offset, status) }
     val term = query.trim().lowercase(Locale("id", "ID"))
     val visible = page?.items.orEmpty().filter { item ->
         term.isBlank() || listOf(item.id, item.userId, item.username, item.amount.toString()).any {
@@ -71,14 +73,6 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Deposit", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Kelola dan periksa pembayaran anggota", fontSize = 10.sp, color = Muted)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-        }
         // Keep the provider balance visible on the Deposit screen as well as Dashboard.
         DashboardDigiflazzCard()
         page?.summary?.let { summary ->
