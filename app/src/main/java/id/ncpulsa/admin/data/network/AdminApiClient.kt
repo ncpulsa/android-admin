@@ -7,10 +7,46 @@ import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.json.JSONObject
 import java.io.IOException
+import java.security.MessageDigest
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 internal data class AdminIdentity(val id: String, val username: String, val displayName: String, val role: String, val permissions: Set<String> = emptySet())
 internal class AdminApiException(val statusCode: Int, override val message: String) : IOException(message)
+
+/**
+ * Short-lived, process-memory cache for non-critical admin list views.
+ * Nothing is persisted to disk. Keys are scoped to a one-way hash of the
+ * current admin session and cached JSON is copied on both read and write.
+ */
+private object AdminApiMemoryCache {
+    private data class Entry(val expiresAtNanos: Long, val json: String)
+    private val entries = ConcurrentHashMap<String, Entry>()
+    private const val MAX_ENTRIES = 32
+
+    fun getOrLoad(key: String, ttlMillis: Long, loader: () -> JSONObject): JSONObject {
+        val now = System.nanoTime()
+        val entry = entries.compute(key) { _, current ->
+            if (current != null && current.expiresAtNanos > now) {
+                current
+            } else {
+                val fresh = loader()
+                Entry(System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(ttlMillis), fresh.toString())
+            }
+        } ?: throw IOException("Cache kategori tidak tersedia.")
+        if (entries.size > MAX_ENTRIES) {
+            val currentTime = System.nanoTime()
+            entries.entries.removeIf { it.value.expiresAtNanos <= currentTime }
+            while (entries.size > MAX_ENTRIES) {
+                val keyToEvict = entries.keys.firstOrNull() ?: break
+                entries.remove(keyToEvict)
+            }
+        }
+        return JSONObject(entry.json)
+    }
+
+    fun clear() = entries.clear()
+}
 
 internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     // Reuse one thread pool and connection pool across all repositories/screens.
@@ -29,6 +65,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
             // The login response already contains the authenticated admin identity.
             // Validate it before saving the session and avoid a duplicate /auth/me call.
             val identity = parseAdmin(result.body?.string().orEmpty())
+            AdminApiMemoryCache.clear()
             sessionStore.save(cookie)
             identity
         }
@@ -43,17 +80,14 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
 
     fun dashboard(): JSONObject {
         val response = execute("/api/dashboard", "GET", authenticated = true)
-        return response.use { result ->
-            JSONObject(result.body?.string().orEmpty())
-        }
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
     fun users(limit: Int, offset: Int): JSONObject {
         require(limit in 1..100 && offset >= 0)
-        val response = execute("/api/users?limit=$limit&offset=$offset", "GET", authenticated = true)
-        return response.use { result ->
-            JSONObject(result.body?.string().orEmpty())
-        }
+        val path = "/api/users?limit=$limit&offset=$offset"
+        val response = execute(path, "GET", authenticated = true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
     fun permanentlyDeleteMember(id: String) {
@@ -438,14 +472,18 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
     fun products(limit: Int = 10, offset: Int = 0): JSONObject {
         require(limit in 1..100 && offset >= 0)
-        val response = execute("/api/products?limit=$limit&offset=$offset", "GET", authenticated = true)
+        val path = "/api/products?limit=$limit&offset=$offset"
+        val response = execute(path, "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
     fun categories(limit: Int = 10, offset: Int = 0): JSONObject {
         require(limit in 1..100 && offset >= 0)
-        val response = execute("/api/categories?limit=$limit&offset=$offset", "GET", authenticated = true)
-        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+        val path = "/api/categories?limit=$limit&offset=$offset"
+        return cachedJson(path, 30_000) {
+            val response = execute(path, "GET", authenticated = true)
+            response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+        }
     }
 
     fun savePricingRule(scope: String, scopeId: String, level: String, markupType: String, markupValue: Long) {
@@ -632,6 +670,16 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         runCatching { revokePushToken(token) }
         runCatching { execute("/api/auth/logout", "POST", "{}", true).close() }
         sessionStore.clear()
+        AdminApiMemoryCache.clear()
+    }
+
+    private fun cachedJson(path: String, ttlMillis: Long, loader: () -> JSONObject): JSONObject {
+        val cookie = sessionStore.read()
+            ?: throw AdminApiException(401, "Sesi admin tidak tersedia. Silakan masuk kembali.")
+        val sessionScope = MessageDigest.getInstance("SHA-256")
+            .digest(cookie.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        return AdminApiMemoryCache.getOrLoad("$sessionScope|$path", ttlMillis, loader)
     }
 
     private fun parseAdmin(json: String): AdminIdentity =
@@ -674,7 +722,10 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         if (!response.isSuccessful) {
             val status = response.code
             response.close()
-            if (status == 401) sessionStore.clear()
+            if (status == 401) {
+                sessionStore.clear()
+                AdminApiMemoryCache.clear()
+            }
             val safeMessage = when (status) {
                 400 -> "Permintaan tidak valid. Periksa data yang dimasukkan."
                 401 -> "Sesi admin tidak valid atau telah berakhir. Silakan masuk kembali."
@@ -686,6 +737,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
             }
             throw AdminApiException(status, safeMessage)
         }
+        if (!method.equals("GET", ignoreCase = true)) AdminApiMemoryCache.clear()
         return response
     }
 
