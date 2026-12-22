@@ -57,7 +57,7 @@ internal fun AdminShell(
     onLogout: () -> Unit
 ) {
     var notificationSettingsOpen by remember { mutableStateOf(false) }
-    var logoutConfirmationOpen by remember { mutableStateOf(false) }
+    var profileDialogOpen by remember { mutableStateOf(false) }
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     val canOpen: (String) -> Boolean = { menu -> AdminPermissionPolicy.canOpen(admin, menu) }
@@ -99,7 +99,7 @@ internal fun AdminShell(
                         safeMenu,
                         onMenu = { scope.launch { drawerState.open() } },
                         onNotifications = { notificationSettingsOpen = true },
-                        onProfile = { logoutConfirmationOpen = true }
+                        onProfile = { profileDialogOpen = true }
                     )
                 },
                 bottomBar = {
@@ -119,7 +119,7 @@ internal fun AdminShell(
                             )
                             NavigationBarItem(
                                 selected = false,
-                                onClick = { logoutConfirmationOpen = true },
+                                onClick = { profileDialogOpen = true },
                                 icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Profil") },
                                 label = { Text("Profil") }
                             )
@@ -141,7 +141,7 @@ internal fun AdminShell(
         ) {
             Scaffold(
                 containerColor = PageBg,
-                topBar = { AdminTopBar(safeMenu, onNotifications = { notificationSettingsOpen = true }, onProfile = { logoutConfirmationOpen = true }) }
+                topBar = { AdminTopBar(safeMenu, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
             ) { padding ->
                 AdminScreenContent(safeMenu, safeSelect, Modifier.padding(padding))
             }
@@ -151,19 +151,25 @@ internal fun AdminShell(
     if (notificationSettingsOpen) {
         NotificationSettingsDialog(onDismiss = { notificationSettingsOpen = false })
     }
-    if (logoutConfirmationOpen) {
+    if (profileDialogOpen) {
         AlertDialog(
-            onDismissRequest = { logoutConfirmationOpen = false },
-            title = { Text("Keluar dari akun?") },
-            text = { Text("Anda akan keluar dari NcPulsa Admin pada perangkat ini. Untuk menggunakan aplikasi kembali, Anda perlu login lagi.") },
+            onDismissRequest = { profileDialogOpen = false },
+            title = { Text("Profil Admin") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(admin.displayName, fontWeight = FontWeight.SemiBold, color = Ink)
+                    Text("Peran: ${admin.role}", color = Muted)
+                    Text("Akun NcPulsa Admin", fontSize = 12.sp, color = Muted)
+                }
+            },
             confirmButton = {
                 TextButton(onClick = {
-                    logoutConfirmationOpen = false
+                    profileDialogOpen = false
                     onLogout()
                 }) { Text("Keluar", color = Color(0xFFB42318)) }
             },
             dismissButton = {
-                TextButton(onClick = { logoutConfirmationOpen = false }) { Text("Batal") }
+                TextButton(onClick = { profileDialogOpen = false }) { Text("Tutup") }
             }
         )
     }
