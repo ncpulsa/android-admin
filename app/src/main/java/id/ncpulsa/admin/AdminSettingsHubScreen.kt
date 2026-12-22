@@ -41,12 +41,6 @@ internal fun AdminSettingsHubScreen(
         modifier = modifier.padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Text("Pengaturan", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-        Text(
-            "Kelola konfigurasi dan layanan administrasi NcPulsa.",
-            fontSize = 12.sp,
-            color = Muted
-        )
         available.forEach { item ->
             Card(
                 modifier = Modifier.fillMaxWidth().clickable { onNavigate(item) },
