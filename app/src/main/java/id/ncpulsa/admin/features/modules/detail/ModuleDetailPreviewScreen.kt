@@ -23,7 +23,7 @@ internal fun ModuleDetailPreviewScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            TextButton(onClick = onBack) {
+            TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
                 Text("Kembali ke $title")
