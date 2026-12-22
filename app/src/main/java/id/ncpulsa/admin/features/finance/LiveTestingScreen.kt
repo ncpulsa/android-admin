@@ -146,7 +146,7 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
             if (previewLoading) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             } else {
-                Text("Hitung Preview")
+                Text("Hitung", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
 
