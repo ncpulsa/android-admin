@@ -26,6 +26,7 @@ internal class AdminVerificationRepository(context: Context) {
             throw IOException("Dimensi foto identitas tidak valid.")
         }
         // Avoid decoding a full-resolution camera image into an unnecessarily large bitmap.
+        // This work stays on Dispatchers.IO so image decoding does not block the Compose UI thread.
         var sampleSize = 1
         while (bounds.outWidth / sampleSize > 1600 || bounds.outHeight / sampleSize > 1600) {
             sampleSize *= 2
