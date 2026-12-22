@@ -47,7 +47,7 @@ internal fun AuditLogScreen(modifier: Modifier = Modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) { Text("Audit Log", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold); Text("Aktivitas admin terbaru • maksimal 100 catatan", color = Muted, fontSize = 10.sp) }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = Teal) }
+            else TextButton(onClick = ::load) { Text("Muat ulang", color = Teal, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         Text("Informasi IP dan detail mentah tidak ditampilkan untuk mengurangi paparan data sensitif.", color = Muted, fontSize = 10.sp)
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
