@@ -1,7 +1,7 @@
 name: Build NcPulsa Admin APK
 
 on:
-  # APK builds are manual only. No push or pull_request trigger may build an APK.
+  # Manual only. Push and pull_request events must never build an APK.
   workflow_dispatch:
     inputs:
       owner_approval:
@@ -18,17 +18,41 @@ permissions:
   actions: read
 
 jobs:
+  preflight:
+    # This job deliberately has no protected Environment, so invalid requests fail immediately.
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reject builds not targeting main
+        shell: bash
+        run: |
+          echo "Requested ref: $GITHUB_REF"
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::BUILD DITOLAK: APK Admin hanya boleh dibuild dari branch main setelah perubahan digabungkan (merged) ke main."
+            exit 1
+          fi
+
+      - name: Require explicit owner approval
+        shell: bash
+        env:
+          OWNER_APPROVAL: ${{ inputs.owner_approval }}
+        run: |
+          if [[ "$OWNER_APPROVAL" != "SAYA SETUJUI BUILD APK ADMIN" ]]; then
+            echo "::error::BUILD DITOLAK: persetujuan eksplisit pemilik belum diberikan."
+            exit 1
+          fi
+
   build:
-    # A workflow_dispatch alone is not enough: require the explicit approval phrase.
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.owner_approval == 'SAYA SETUJUI BUILD APK ADMIN' }}
+    needs: preflight
+    if: ${{ needs.preflight.result == 'success' }}
     runs-on: ubuntu-latest
     # Configure this GitHub Environment with the repository owner as a required reviewer.
-    # The job remains paused until the environment reviewer approves it.
     environment:
       name: admin-apk-build-approval
     steps:
-      - name: Checkout
+      - name: Checkout main
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Reject stale workflow reruns
         env:
@@ -37,11 +61,11 @@ jobs:
         run: |
           LATEST_RUN_NUMBER=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-admin-apk.yml/runs?per_page=1" --jq '.workflow_runs[0].run_number')
           if [[ -z "$LATEST_RUN_NUMBER" || ! "$LATEST_RUN_NUMBER" =~ ^[0-9]+$ ]]; then
-            echo "Unable to verify the latest build run; refusing to build with an uncertain version."
+            echo "::error::Tidak dapat memverifikasi run terbaru; build dibatalkan demi keamanan versi."
             exit 1
           fi
           if (( GITHUB_RUN_NUMBER < LATEST_RUN_NUMBER )); then
-            echo "This is an old workflow run. Start a new approved Run workflow instead of rerunning an older build."
+            echo "::error::Run lama ditolak. Jalankan workflow baru setelah mendapat persetujuan."
             exit 1
           fi
 
@@ -51,7 +75,7 @@ jobs:
         run: |
           # Reserve 999 attempt slots per run so every new run is strictly higher.
           if (( GITHUB_RUN_ATTEMPT < 1 || GITHUB_RUN_ATTEMPT >= 1000 )); then
-            echo "Unexpected build attempt number; refusing to reuse or overflow a version slot."
+            echo "::error::Nomor percobaan tidak valid; versi tidak boleh digunakan ulang."
             exit 1
           fi
           VERSION_CODE=$((1000000 + GITHUB_RUN_NUMBER * 1000 + GITHUB_RUN_ATTEMPT))
