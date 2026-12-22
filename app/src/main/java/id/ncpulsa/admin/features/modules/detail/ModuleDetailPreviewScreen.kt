@@ -26,7 +26,7 @@ internal fun ModuleDetailPreviewScreen(
             TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) {
                 Icon(Icons.Default.ArrowBack, contentDescription = null)
                 Spacer(Modifier.width(6.dp))
-                Text("Kembali ke $title")
+                Text("Kembali", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         item {
