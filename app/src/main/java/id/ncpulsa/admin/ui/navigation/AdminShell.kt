@@ -260,7 +260,7 @@ private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuI
                 color = Muted
             )
         }
-        "Ringkasan" -> DashboardScreen(onNavigate = onNavigate, menuItems = menuItems, modifier = modifier)
+        "Ringkasan" -> DashboardScreen(admin = admin, onNavigate = onNavigate, menuItems = menuItems, modifier = modifier)
         "Profil" -> AdminProfileScreen(admin = admin, onLogout = onLogout, modifier = modifier)
         "Pengaturan" -> AdminSettingsHubScreen(menuItems = menuItems, onNavigate = onNavigate, modifier = modifier)
         "Pengguna" -> UsersScreen(modifier = modifier)

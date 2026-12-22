@@ -46,7 +46,7 @@ internal fun DashboardActivityCard(
                         Text(actionLabel(activity.action), color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(2.dp))
                         Text(
-                            "Admin: ${activity.adminId.ifBlank { "—" }} • ${formatWib(activity.createdAt)}",
+                            "Admin: ${activity.adminName.ifBlank { "Tidak diketahui" }} • ${formatWib(activity.createdAt)}",
                             color = Muted, fontSize = 10.sp
                         )
                     }

@@ -23,6 +23,6 @@ internal data class AdminDashboardData(
 internal data class AdminDashboardActivity(
     val id: String,
     val action: String,
-    val adminId: String,
+    val adminName: String,
     val createdAt: String
 )
