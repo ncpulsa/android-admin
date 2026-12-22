@@ -61,7 +61,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                 Text("Status koneksi, webhook, dan kontrol Production", color = Muted, fontSize = 10.sp)
             }
             if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Periksa", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = ::load) { Text("Periksa", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
@@ -94,7 +94,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                         }.onFailure { error = it.message ?: "ID webhook gagal disimpan." }
                                         actionLoading = false
                                     }
-                                }, modifier = Modifier.fillMaxWidth()) { Text("Simpan ID Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Simpan ID Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                             OutlinedTextField(webhookSecret, { if (it.length <= 512) webhookSecret = it },
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Secret HMAC baru (32–512 karakter)") },
                                 visualTransformation = PasswordVisualTransformation(), singleLine = true)
@@ -107,7 +107,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                         }.onFailure { error = it.message ?: "Secret webhook gagal disimpan." }
                                         actionLoading = false
                                     }
-                                }, modifier = Modifier.fillMaxWidth()) { Text("Simpan Secret Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Simpan Secret Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                             OutlinedButton(enabled = !actionLoading && data.callback.webhookIdConfigured,
                                 onClick = {
                                     scope.launch {
@@ -116,7 +116,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                             .onFailure { error = it.message ?: "Ping webhook gagal." }
                                         actionLoading = false
                                     }
-                                }, modifier = Modifier.fillMaxWidth()) { Text("Tes Ping Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Tes Ping Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -145,7 +145,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
             title = { Text(if (enable) "Aktifkan Mode Production?" else "Nonaktifkan Mode Production?") },
             text = { Text(if (enable) "Transaksi member akan diarahkan ke Digiflazz Production jika semua pemeriksaan backend lolos. Pastikan API Buyer, relay, dan webhook benar-benar siap." else "Transaksi member tidak lagi menggunakan rute Digiflazz Production setelah perubahan ini.") },
             confirmButton = {
-                Button(enabled = !actionLoading, onClick = {
+                Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading, onClick = {
                     scope.launch {
                         actionLoading = true; error = null
                         runCatching { repo.setProduction(enable) }.onSuccess {
@@ -157,7 +157,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                     Text(if (actionLoading) "Memproses..." else if (enable) "Ya, Aktifkan" else "Ya, Nonaktifkan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             },
-            dismissButton = { TextButton(enabled = !actionLoading, onClick = { confirmProduction = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
+            dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading, onClick = { confirmProduction = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         )
     }
 }
