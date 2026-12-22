@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.communication.AdminCommunicationRepository
 import kotlinx.coroutines.launch
 
@@ -15,6 +16,7 @@ import kotlinx.coroutines.launch
 internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminCommunicationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var number by remember { mutableStateOf("") }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -33,13 +35,13 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(repo) {
+    LaunchedEffect(repo, reloadSignal) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
         load()
     }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CommunicationScreenHeader("WhatsApp CS", "Nomor kontak Customer Service NcPulsa", loading, ::load)
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp) }
         CommunicationInfoCard(
