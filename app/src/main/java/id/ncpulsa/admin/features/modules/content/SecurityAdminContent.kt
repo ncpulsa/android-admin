@@ -13,7 +13,7 @@ internal fun SecurityAdminContent(title: String) {
         "Laporan" -> PreviewSection("Filter laporan") {
             PreviewRecord("Periode mulai", "Pilih tanggal", "Periode akhir", "Pilih tanggal")
             PreviewRecord("Zona waktu", "Asia/Jakarta", "Ekspor", "Jika API mendukung")
-            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Tampilkan laporan belum aktif") }
+            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Belum aktif", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         "Audit Log" -> PreviewSection("Aktivitas admin") {
             PreviewRecord("Pelaku", "Admin", "Aksi", "Perubahan data")
@@ -30,7 +30,7 @@ internal fun SecurityAdminContent(title: String) {
             PreviewRecord("Alasan", "Ringkasan permintaan", "Tanggal", "— WIB")
             PreviewActionHint("Penghapusan permanen hanya melalui endpoint resmi dan pemeriksaan syarat.")
             Button(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFB42318))) {
-                Text("Hapus permanen — belum aktif")
+                Text("Belum aktif", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         "Keamanan Identitas" -> PreviewSection("Perlindungan data") {
