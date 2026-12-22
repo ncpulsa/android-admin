@@ -52,6 +52,9 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
     var photoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var photoLoading by remember { mutableStateOf(false) }
     var photoError by remember { mutableStateOf<String?>(null) }
+    DisposableEffect(photoBitmap) {
+        onDispose { photoBitmap?.takeUnless { it.isRecycled }?.recycle() }
+    }
     val load: (String) -> Unit = { target ->
         scope.launch {
             loading = true
@@ -115,6 +118,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                             runCatching { repository.loadPhoto(item.id, kind) }
                                 .onSuccess { loaded ->
                                     if (photoRecord?.id == item.id && photoKind == kind) photoBitmap = loaded
+                                    else loaded.recycle()
                                 }
                                 .onFailure { failure ->
                                     if (photoRecord?.id == item.id && photoKind == kind) {
