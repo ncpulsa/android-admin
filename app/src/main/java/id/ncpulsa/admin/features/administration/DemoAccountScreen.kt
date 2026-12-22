@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.administration
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -9,6 +11,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminOperationsStatusRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.DemoAccountStatus
 import kotlinx.coroutines.launch
 
@@ -16,6 +19,7 @@ import kotlinx.coroutines.launch
 internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminOperationsStatusRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<DemoAccountStatus?>(null) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -36,11 +40,11 @@ internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(repository) {
         runCatching { repository.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load()
     }
+    LaunchedEffect(repository, reloadSignal) { load() }
 
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AdministrationHeader("Akun Demo Play Store", "Periksa, buat, dan perbarui kata sandi akun demo", loading, ::load)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
@@ -67,7 +71,7 @@ internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
             OutlinedTextField(confirmPassword, { if (it.length <= 128) confirmPassword = it },
                 modifier = Modifier.fillMaxWidth(), label = { Text("Ulangi kata sandi") },
                 visualTransformation = PasswordVisualTransformation(), singleLine = true)
-            Button(enabled = !saving && password.length in 8..128 && password == confirmPassword,
+            Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !saving && password.length in 8..128 && password == confirmPassword,
                 onClick = {
                     scope.launch {
                         saving = true; error = null
@@ -76,7 +80,7 @@ internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Akun demo gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Buat / Perbarui Akun Demo") }
+                }) { Text(if (saving) "Menyimpan..." else "Buat / Perbarui Akun Demo", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         } else {
             Text("Pengelolaan akun demo hanya tersedia untuk Super Admin.", fontSize = 11.sp)
         }

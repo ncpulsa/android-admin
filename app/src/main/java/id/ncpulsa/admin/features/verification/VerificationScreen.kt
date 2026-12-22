@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -37,6 +38,7 @@ import java.util.Locale
 internal fun VerificationScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminVerificationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var records by remember { mutableStateOf<List<AdminIdentityVerification>>(emptyList()) }
     var status by remember { mutableStateOf("pending") }
@@ -52,9 +54,8 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
     var photoBitmap by remember { mutableStateOf<Bitmap?>(null) }
     var photoLoading by remember { mutableStateOf(false) }
     var photoError by remember { mutableStateOf<String?>(null) }
-    DisposableEffect(photoBitmap) {
-        onDispose { photoBitmap?.takeUnless { it.isRecycled }?.recycle() }
-    }
+    // Compose may retain a Painter reference for a frame after state changes.
+    // Do not manually recycle UI-owned bitmaps; allow Android/GC to release them safely.
     val load: (String) -> Unit = { target ->
         scope.launch {
             loading = true
@@ -65,18 +66,10 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repository) { load(status) }
+    LaunchedEffect(repository, reloadSignal) { load(status) }
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Verifikasi Identitas", fontSize = 21.sp, color = Ink, fontWeight = FontWeight.Bold)
-                Text("Data pengajuan • data sensitif disamarkan • keputusan admin", fontSize = 11.sp, color = Muted)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = { load(status) }) { Text("Muat ulang", color = TealDark) }
-        }
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("pending" to "Menunggu", "approved" to "Disetujui", "rejected" to "Ditolak", "all" to "Semua").forEach { item ->
                 FilterChip(selected = status == item.first, onClick = {
@@ -118,7 +111,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                             runCatching { repository.loadPhoto(item.id, kind) }
                                 .onSuccess { loaded ->
                                     if (photoRecord?.id == item.id && photoKind == kind) photoBitmap = loaded
-                                    else loaded.recycle()
+                                    // Stale result is not attached to Compose state; let GC reclaim it.
                                 }
                                 .onFailure { failure ->
                                     if (photoRecord?.id == item.id && photoKind == kind) {
@@ -165,11 +158,11 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 confirmButton = {
-                    TextButton(onClick = {
+                    TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = {
                         photoRecord = null
                         photoBitmap = null
                         photoError = null
-                    }) { Text("Tutup") }
+                    }) { Text("Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             )
         }
@@ -198,7 +191,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 confirmButton = {
-                    Button(
+                    Button(modifier = Modifier.heightIn(min = 48.dp), 
                         enabled = !decisionLoading && (approving || decisionNote.trim().length >= 3),
                         onClick = {
                             scope.launch {
@@ -217,10 +210,10 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
                         colors = ButtonDefaults.buttonColors(
                             containerColor = if (approving) TealDark else MaterialTheme.colorScheme.error
                         )
-                    ) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak") }
+                    ) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 },
                 dismissButton = {
-                    TextButton(enabled = !decisionLoading, onClick = { selectedRecord = null }) { Text("Batal") }
+                    TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !decisionLoading, onClick = { selectedRecord = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             )
         }
@@ -256,25 +249,25 @@ private fun VerificationCard(item: AdminIdentityVerification, onDecision: (Strin
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(
                     onClick = { onViewPhoto("ktp") },
-                    modifier = Modifier.weight(1f)
-                ) { Text("Lihat Foto KTP", fontSize = 11.sp) }
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) { Text("KTP", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 OutlinedButton(
                     onClick = { onViewPhoto("selfie") },
-                    modifier = Modifier.weight(1f)
-                ) { Text("Lihat Selfie", fontSize = 11.sp) }
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                ) { Text("Selfie", fontSize = 11.sp, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
             if (item.status == "pending") {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = { onDecision("approved") },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = TealDark)
-                    ) { Text("Setujui") }
+                    ) { Text("Setujui", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     OutlinedButton(
                         onClick = { onDecision("rejected") },
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)
-                    ) { Text("Tolak") }
+                    ) { Text("Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             }
         }

@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -32,6 +33,7 @@ import java.util.Locale
 internal fun WalletScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminWalletRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminWalletPage?>(null) }
     var query by remember { mutableStateOf("") }
@@ -53,21 +55,13 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repository) { load(0, "") }
+    LaunchedEffect(repository, reloadSignal) { load(page?.offset ?: 0, appliedQuery) }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Wallet Anggota", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Saldo anggota • penyesuaian tercatat pada ledger", color = Muted, fontSize = 11.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = { load(page?.offset ?: 0, appliedQuery) }) { Text("Muat ulang", color = TealDark) }
-        }
         OutlinedTextField(value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, label = { Text("Cari anggota") }, placeholder = { Text("Nama, username, email, atau telepon") },
             shape = RoundedCornerShape(12.dp))
-        Button(onClick = { load(0, query.trim()) }, enabled = !loading, modifier = Modifier.fillMaxWidth()) {
-            Text("Cari Wallet")
+        Button(onClick = { load(0, query.trim()) }, enabled = !loading, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text("Cari Wallet", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         message?.let { Text(it, color = TealDark, fontSize = 11.sp) }
         if (error != null) Text("Gagal memuat: " + error, color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
@@ -87,11 +81,11 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load(((page?.offset ?: 0) - (page?.limit ?: 10)).coerceAtLeast(0), appliedQuery) },
-                enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya") }
+            OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(((page?.offset ?: 0) - (page?.limit ?: 10)).coerceAtLeast(0), appliedQuery) },
+                enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             Text("${page?.limit ?: 10} akun per halaman", color = Muted, fontSize = 10.sp)
-            Button(onClick = { load((page?.offset ?: 0) + (page?.limit ?: 10), appliedQuery) },
-                enabled = !loading && (page?.items?.size ?: 0) == (page?.limit ?: 10)) { Text("Berikutnya") }
+            Button(modifier = Modifier.heightIn(min = 48.dp), onClick = { load((page?.offset ?: 0) + (page?.limit ?: 10), appliedQuery) },
+                enabled = !loading && (page?.items?.size ?: 0) == (page?.limit ?: 10)) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
     }
 
@@ -107,13 +101,13 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
                         OutlinedButton(
                             onClick = { adjustmentDirection = "credit" },
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = if (adjustmentDirection == "credit") TealDark else Muted),
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Tambah saldo") }
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        ) { Text("Tambah saldo", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         OutlinedButton(
                             onClick = { adjustmentDirection = "debit" },
                             colors = ButtonDefaults.outlinedButtonColors(contentColor = if (adjustmentDirection == "debit") MaterialTheme.colorScheme.error else Muted),
-                            modifier = Modifier.weight(1f)
-                        ) { Text("Kurangi saldo") }
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
+                        ) { Text("Kurangi saldo", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     }
                     OutlinedTextField(
                         adjustmentAmount,
@@ -134,7 +128,7 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
                 }
             },
             confirmButton = {
-                Button(
+                Button(modifier = Modifier.heightIn(min = 48.dp), 
                     enabled = !adjustmentLoading &&
                         (adjustmentAmount.toLongOrNull() ?: 0L) > 0 &&
                         adjustmentReason.trim().length in 5..180,
@@ -158,10 +152,10 @@ internal fun WalletScreen(modifier: Modifier = Modifier) {
                             adjustmentLoading = false
                         }
                     }
-                ) { Text(if (adjustmentLoading) "Memproses..." else "Konfirmasi") }
+                ) { Text(if (adjustmentLoading) "Memproses..." else "Konfirmasi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(enabled = !adjustmentLoading, onClick = { selectedAccount = null }) { Text("Batal") }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !adjustmentLoading, onClick = { selectedAccount = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -180,7 +174,7 @@ private fun WalletCard(item: AdminWalletAccount, onAdjust: () -> Unit) {
             if (item.email.isNotBlank()) Text(maskAdminEmail(item.email), color = Muted, fontSize = 10.sp)
             if (item.phone.isNotBlank()) Text(maskAdminPhone(item.phone), color = Muted, fontSize = 10.sp)
             Text("ID anggota: ${item.userId}", color = Muted, fontSize = 9.sp)
-            Button(onClick = onAdjust, modifier = Modifier.fillMaxWidth()) { Text("Atur Saldo") }
+            Button(onClick = onAdjust, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Atur Saldo", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
     }
 }

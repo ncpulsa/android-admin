@@ -73,13 +73,6 @@ fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(top = 16.dp, bottom = 28.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            Column {
-                Text(title, fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Spacer(Modifier.height(4.dp))
-                Text(helper, fontSize = 13.sp, color = Muted)
-            }
-        }
         if (title in listOf("Pengguna", "Verifikasi Identitas", "Komisi", "Chat", "Produk", "Kategori", "Harga", "Transaksi", "Deposit", "Promo", "Audit Log", "Provider", "Katalog Provider", "Manajemen Admin", "Permintaan Hapus Akun")) {
             item { ModuleSummaryStrip(title) }
         }
@@ -114,19 +107,19 @@ fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
         item { ModuleSpecificContent(title) }
         if (title in listOf("Setelan Chat", "Provider", "WhatsApp OTP", "WhatsApp CS", "Email SMTP", "Google Drive", "Rekening Bank", "Wallet", "Keamanan Identitas", "Akun Demo Play Store")) {
             item {
-                OutlinedButton(onClick = { showConfigForm = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = { showConfigForm = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Buka formulir pratinjau")
+                    Text("Buka Form", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }
         if (title in listOf("Pengguna", "Verifikasi Identitas", "Chat", "Transaksi", "Deposit", "Produk", "Kategori", "Harga", "Promo", "Manajemen Admin", "Permintaan Hapus Akun")) {
             item {
-                OutlinedButton(onClick = { showDetail = true }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp)) {
+                OutlinedButton(onClick = { showDetail = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Lihat contoh detail")
+                    Text("Lihat Detail", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }

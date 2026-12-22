@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -30,6 +31,7 @@ import kotlinx.coroutines.launch
 internal fun ProviderScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminProviderRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var snapshot by remember { mutableStateOf<DigiflazzProviderSnapshot?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -51,18 +53,10 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { privileged = it == "Super Admin" || it == "Developer" }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Provider Digiflazz", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Status koneksi, webhook, dan kontrol Production", color = Muted, fontSize = 10.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Periksa", color = TealDark) }
-        }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         snapshot?.let { data ->
@@ -94,7 +88,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                         }.onFailure { error = it.message ?: "ID webhook gagal disimpan." }
                                         actionLoading = false
                                     }
-                                }, modifier = Modifier.fillMaxWidth()) { Text("Simpan ID Webhook") }
+                                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Simpan ID Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                             OutlinedTextField(webhookSecret, { if (it.length <= 512) webhookSecret = it },
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Secret HMAC baru (32–512 karakter)") },
                                 visualTransformation = PasswordVisualTransformation(), singleLine = true)
@@ -107,7 +101,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                         }.onFailure { error = it.message ?: "Secret webhook gagal disimpan." }
                                         actionLoading = false
                                     }
-                                }, modifier = Modifier.fillMaxWidth()) { Text("Simpan Secret Webhook") }
+                                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Simpan Secret Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                             OutlinedButton(enabled = !actionLoading && data.callback.webhookIdConfigured,
                                 onClick = {
                                     scope.launch {
@@ -116,7 +110,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                             .onFailure { error = it.message ?: "Ping webhook gagal." }
                                         actionLoading = false
                                     }
-                                }, modifier = Modifier.fillMaxWidth()) { Text("Tes Ping Webhook") }
+                                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Tes Ping Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -145,7 +139,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
             title = { Text(if (enable) "Aktifkan Mode Production?" else "Nonaktifkan Mode Production?") },
             text = { Text(if (enable) "Transaksi member akan diarahkan ke Digiflazz Production jika semua pemeriksaan backend lolos. Pastikan API Buyer, relay, dan webhook benar-benar siap." else "Transaksi member tidak lagi menggunakan rute Digiflazz Production setelah perubahan ini.") },
             confirmButton = {
-                Button(enabled = !actionLoading, onClick = {
+                Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading, onClick = {
                     scope.launch {
                         actionLoading = true; error = null
                         runCatching { repo.setProduction(enable) }.onSuccess {
@@ -154,10 +148,10 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                         actionLoading = false
                     }
                 }, colors = ButtonDefaults.buttonColors(containerColor = if (enable) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)) {
-                    Text(if (actionLoading) "Memproses..." else if (enable) "Ya, Aktifkan" else "Ya, Nonaktifkan")
+                    Text(if (actionLoading) "Memproses..." else if (enable) "Ya, Aktifkan" else "Ya, Nonaktifkan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             },
-            dismissButton = { TextButton(enabled = !actionLoading, onClick = { confirmProduction = null }) { Text("Batal") } }
+            dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading, onClick = { confirmProduction = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         )
     }
 }

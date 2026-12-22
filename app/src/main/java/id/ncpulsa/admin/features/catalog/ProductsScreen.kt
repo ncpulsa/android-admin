@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
 import id.ncpulsa.admin.TealDark
@@ -27,6 +28,7 @@ import java.util.Locale
 internal fun ProductsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminCatalogRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminCatalogPage<AdminProduct>?>(null) }
     var categories by remember { mutableStateOf<List<AdminCategory>>(emptyList()) }
@@ -57,25 +59,17 @@ internal fun ProductsScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) { load() }
+    LaunchedEffect(repo, reloadSignal) { load(page?.offset ?: 0) }
 
     val filtered = page?.items.orEmpty().filter {
         query.isBlank() || listOf(it.name, it.sku, it.brand, it.categoryName).any { value -> value.contains(query, true) }
     }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Produk", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Kelola katalog, harga, status, dan verifikasi identitas", color = Muted, fontSize = 10.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = { load(page?.offset ?: 0) }) { Text("Muat ulang", color = TealDark) }
-        }
         Button(onClick = {
             selected = null; name = ""; categoryId = categories.firstOrNull()?.id.orEmpty()
             cost = "0"; selling = "0"; sku = ""; brand = ""; pricingMode = "automatic"
             status = "active"; productType = "prepaid"; identityRequired = false; dialogOpen = true
-        }, modifier = Modifier.fillMaxWidth(), enabled = categories.isNotEmpty()) { Text("Tambah Produk") }
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = categories.isNotEmpty()) { Text("Tambah Produk", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), singleLine = true, label = { Text("Cari produk") }, placeholder = { Text("Nama, SKU, merek, kategori") })
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
@@ -101,15 +95,15 @@ internal fun ProductsScreen(modifier: Modifier = Modifier) {
                             sku = item.sku; brand = item.brand; pricingMode = item.pricingMode
                             status = item.status; productType = item.productType
                             identityRequired = item.requiresIdentityVerification; dialogOpen = true
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Produk") }
+                        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Ubah Produk", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     }
                 }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load(((page?.offset ?: 0) - 10).coerceAtLeast(0)) }, enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya") }
+            OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(((page?.offset ?: 0) - 10).coerceAtLeast(0)) }, enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             Text("10 produk per halaman", color = Muted, fontSize = 10.sp)
-            Button(onClick = { load((page?.offset ?: 0) + 10) }, enabled = !loading && (page?.items?.size ?: 0) == 10) { Text("Berikutnya") }
+            Button(modifier = Modifier.heightIn(min = 48.dp), onClick = { load((page?.offset ?: 0) + 10) }, enabled = !loading && (page?.items?.size ?: 0) == 10) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
     }
 
@@ -158,7 +152,7 @@ internal fun ProductsScreen(modifier: Modifier = Modifier) {
         confirmButton = {
             val costValue = cost.toLongOrNull()
             val sellingValue = selling.toLongOrNull()
-            Button(enabled = !saving && name.isNotBlank() && categoryId.isNotBlank() && costValue != null && sellingValue != null && costValue >= 0 && sellingValue >= costValue,
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && name.isNotBlank() && categoryId.isNotBlank() && costValue != null && sellingValue != null && costValue >= 0 && sellingValue >= costValue,
                 onClick = {
                     scope.launch {
                         saving = true
@@ -170,9 +164,9 @@ internal fun ProductsScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Produk gagal disimpan." }
                         saving = false
                     }
-                }) { Text(if (saving) "Menyimpan..." else "Simpan") }
+                }) { Text(if (saving) "Menyimpan..." else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { dialogOpen = false }) { Text("Batal") } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { dialogOpen = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
 

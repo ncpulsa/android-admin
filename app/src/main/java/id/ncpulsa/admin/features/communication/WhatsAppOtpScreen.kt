@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.communication.AdminCommunicationRepository
 import id.ncpulsa.admin.data.communication.WhatsAppOtpProvider
 import kotlinx.coroutines.launch
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminCommunicationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var providers by remember { mutableStateOf<List<WhatsAppOtpProvider>>(emptyList()) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -55,15 +57,15 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        CommunicationScreenHeader("WhatsApp OTP", "Multi-provider dan urutan failover", loading, ::load)
+        
         if (isSuperAdmin) Button(onClick = {
             selected = null; providerType = "fonnte"; name = "Fonnte"; endpoint = "https://api.fonnte.com/send"
             method = "POST"; token = ""; enabled = true; priority = "100"; authHeader = "Authorization"; authPrefix = ""; contentType = "application/json"; bodyTemplate = "{\"phone\":\"{{phone}}\",\"message\":\"{{message}}\"}"; queryTemplate = "phone={{phone}}&message={{message}}"; dialog = true
-        }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Provider") }
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Tambah Provider", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         OutlinedTextField(testPhone, { testPhone = it.filter(Char::isDigit).take(15) },
             modifier = Modifier.fillMaxWidth(), label = { Text("Nomor WhatsApp untuk tes (628...)") }, singleLine = true)
         OutlinedButton(enabled = isSuperAdmin && !testing && testPhone.matches(Regex("628[1-9][0-9]{7,10}")),
@@ -74,7 +76,7 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
                         .onFailure { error = it.message ?: "Tes provider gagal." }
                     testing = false
                 }
-            }, modifier = Modifier.fillMaxWidth()) { Text(if (testing) "Mengirim tes..." else "Tes Failover Provider") }
+            }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (testing) "Mengirim tes..." else "Tes Failover Provider", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -99,8 +101,8 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
                                 selected = provider; providerType = provider.type; name = provider.name
                                 endpoint = provider.endpoint; method = provider.method; token = ""
                                 enabled = provider.enabled; priority = provider.priority.toString(); authHeader = provider.authHeader; authPrefix = provider.authPrefix; contentType = provider.contentType; bodyTemplate = provider.bodyTemplate; queryTemplate = provider.queryTemplate; dialog = true
-                            }, modifier = Modifier.weight(1f)) { Text("Ubah") }
-                            TextButton(onClick = { deleteTarget = provider }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus") }
+                            }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Ubah", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                            TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { deleteTarget = provider }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -149,7 +151,7 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
         },
         confirmButton = {
             val priorityValue = priority.toIntOrNull()
-            Button(enabled = !saving && name.isNotBlank() && priorityValue != null && priorityValue in 1..999 &&
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && name.isNotBlank() && priorityValue != null && priorityValue in 1..999 &&
                 (if (selected == null) token.isNotBlank() else token.isBlank() || token.length >= 10) &&
                 (providerType == "fonnte" || (endpoint.startsWith("https://") && method in setOf("GET", "POST"))),
                 onClick = {
@@ -165,9 +167,9 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Provider gagal disimpan." }
                         saving = false
                     }
-                }) { Text(if (saving) "Menyimpan..." else "Simpan") }
+                }) { Text(if (saving) "Menyimpan..." else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { dialog = false }) { Text("Batal") } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { dialog = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 
     deleteTarget?.let { provider ->
@@ -176,15 +178,15 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
             title = { Text("Hapus provider OTP?") },
             text = { Text("Provider " + provider.name + " akan dihapus dari daftar failover. Pastikan provider lain siap digunakan.") },
             confirmButton = {
-                Button(onClick = {
+                Button(modifier = Modifier.heightIn(min = 48.dp), onClick = {
                     scope.launch {
                         runCatching { repo.deleteOtpProvider(provider.id) }.onSuccess {
                             message = "Provider berhasil dihapus."; deleteTarget = null; load()
                         }.onFailure { error = it.message ?: "Provider gagal dihapus." }
                     }
-                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Hapus") }
+                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Hapus", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
+            dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { deleteTarget = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         )
     }
 }

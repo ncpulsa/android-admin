@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.DashboardDigiflazzCard
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Ink
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
@@ -36,6 +37,7 @@ import java.util.Locale
 internal fun DepositsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminDepositsRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminDepositsPage?>(null) }
     var offset by remember { mutableIntStateOf(0) }
@@ -59,7 +61,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repository) { load(0, "pending") }
+    LaunchedEffect(repository, reloadSignal) { load(offset, status) }
     val term = query.trim().lowercase(Locale("id", "ID"))
     val visible = page?.items.orEmpty().filter { item ->
         term.isBlank() || listOf(item.id, item.userId, item.username, item.amount.toString()).any {
@@ -71,14 +73,6 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Deposit", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Kelola dan periksa pembayaran anggota", fontSize = 10.sp, color = Muted)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-            else TextButton(onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark) }
-        }
         // Keep the provider balance visible on the Deposit screen as well as Dashboard.
         DashboardDigiflazzCard()
         page?.summary?.let { summary ->
@@ -111,7 +105,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                 border = BorderStroke(1.dp, Color(0xFFB8DEC5)), shape = RoundedCornerShape(10.dp)) {
                 Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(message, modifier = Modifier.weight(1f), color = Color(0xFF21643A), fontSize = 11.sp)
-                    TextButton(onClick = { successMessage = null }) { Text("Tutup", color = Color(0xFF21643A)) }
+                    TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { successMessage = null }) { Text("Tutup", color = Color(0xFF21643A), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
             }
         }
@@ -133,11 +127,11 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) },
-                enabled = !loading && offset > 0) { Text("Sebelumnya") }
+            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp),
+                enabled = !loading && offset > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             Text("Halaman " + (offset / (page?.limit ?: 10) + 1), fontSize = 10.sp, color = Muted)
-            Button(onClick = { load(offset + (page?.limit ?: 10), status) },
-                enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 10)) { Text("Berikutnya") }
+            Button(onClick = { load(offset + (page?.limit ?: 10), status) }, modifier = Modifier.heightIn(min = 48.dp),
+                enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 10)) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         if (selectedDeposit != null) {
             val deposit = selectedDeposit!!
@@ -154,7 +148,7 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                     }
                 },
                 confirmButton = {
-                    Button(enabled = !decisionLoading, onClick = {
+                    Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !decisionLoading, onClick = {
                         scope.launch {
                             decisionLoading = true
                             runCatching { repository.decide(deposit.id, selectedDecision, decisionNote) }
@@ -167,9 +161,9 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
                                 .onFailure { error = it.message ?: "Keputusan deposit gagal disimpan." }
                             decisionLoading = false
                         }
-                    }, colors = ButtonDefaults.buttonColors(containerColor = if (approving) TealDark else MaterialTheme.colorScheme.error)) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak") }
+                    }, colors = ButtonDefaults.buttonColors(containerColor = if (approving) TealDark else MaterialTheme.colorScheme.error)) { Text(if (decisionLoading) "Memproses..." else if (approving) "Ya, Setujui" else "Ya, Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 },
-                dismissButton = { TextButton(enabled = !decisionLoading, onClick = { selectedDeposit = null }) { Text("Batal") } }
+                dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !decisionLoading, onClick = { selectedDeposit = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
             )
         }
     }
@@ -219,16 +213,16 @@ private fun DepositCard(item: AdminDepositData, onDecision: (String) -> Unit) {
                 // Full-width stacked actions are easier to tap on narrow Android screens.
                 Button(
                     onClick = { onDecision("approved") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = TealDark),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
-                ) { Text("✓  SETUJUI DEPOSIT", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                ) { Text("✓  SETUJUI DEPOSIT", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 OutlinedButton(
                     onClick = { onDecision("rejected") },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 12.dp)
-                ) { Text("TOLAK DEPOSIT", fontSize = 12.sp, fontWeight = FontWeight.Bold) }
+                ) { Text("TOLAK DEPOSIT", fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         }
     }

@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.finance.*
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import kotlinx.coroutines.launch
 
 /**
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminFinanceRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var members by remember { mutableStateOf<List<LiveTestMember>>(emptyList()) }
     var products by remember { mutableStateOf<List<LiveTestProduct>>(emptyList()) }
@@ -47,13 +49,13 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) { load() }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(
         modifier.fillMaxSize().padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        FinanceHeader("Testing (Mode Aman)", "Pemeriksaan harga dan saldo secara baca-saja", loading, ::load)
+        
         Card(
             modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
@@ -141,12 +143,12 @@ internal fun LiveTestingScreen(modifier: Modifier = Modifier) {
                 }
             },
             enabled = !previewLoading && member != null && product != null,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             if (previewLoading) {
                 CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
             } else {
-                Text("Hitung Preview")
+                Text("Hitung", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
 

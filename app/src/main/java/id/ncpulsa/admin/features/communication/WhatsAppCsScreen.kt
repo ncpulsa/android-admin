@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.communication
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -8,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.communication.AdminCommunicationRepository
 import kotlinx.coroutines.launch
 
@@ -15,6 +18,7 @@ import kotlinx.coroutines.launch
 internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminCommunicationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var number by remember { mutableStateOf("") }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -35,11 +39,11 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
 
     LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        CommunicationScreenHeader("WhatsApp CS", "Nomor kontak Customer Service NcPulsa", loading, ::load)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 12.sp) }
         CommunicationInfoCard(
@@ -71,7 +75,7 @@ internal fun WhatsAppCsScreen(modifier: Modifier = Modifier) {
                         saving = false
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             ) { Text(if (saving) "Menyimpan..." else "Simpan Nomor CS") }
         } else {
             Text("Pengaturan nomor CS hanya tersedia untuk Super Admin.", color = Muted, fontSize = 12.sp)

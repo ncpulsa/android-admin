@@ -3,6 +3,8 @@ package id.ncpulsa.admin.features.administration
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -11,6 +13,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminAdministrationRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.DriveAdminStatus
 import kotlinx.coroutines.launch
 
@@ -18,6 +21,7 @@ import kotlinx.coroutines.launch
 internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminAdministrationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<DriveAdminStatus?>(null) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -42,11 +46,11 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AdministrationHeader("Google Drive", "Kredensial dan status koneksi Drive", loading, ::load)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
@@ -74,7 +78,7 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Kredensial Google Drive gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial Drive") }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial Drive", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
 
             Button(enabled = !saving && !connecting && status?.configured == true,
                 onClick = {
@@ -90,15 +94,15 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                         }
                         connecting = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (connecting) "Menyiapkan Google..." else if (status?.connected == true) "Hubungkan Ulang Akun Google" else "Hubungkan Akun Google")
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(if (connecting) "Menyiapkan Google..." else if (status?.connected == true) "Hubungkan Ulang Akun Google" else "Hubungkan Akun Google", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
-            OutlinedButton(enabled = !loading && !connecting, onClick = ::load, modifier = Modifier.fillMaxWidth()) {
-                Text("Periksa Status Google Drive")
+            OutlinedButton(enabled = !loading && !connecting, onClick = ::load, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text("Cek Drive", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             if (status?.connected == true) {
-                OutlinedButton(enabled = !saving, onClick = { disconnectConfirm = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Putuskan Akun Google")
+                OutlinedButton(enabled = !saving, onClick = { disconnectConfirm = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("Putuskan Akun Google", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         } else Text("Pengaturan Google Drive hanya tersedia untuk Super Admin.", fontSize = 11.sp)
@@ -109,7 +113,7 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
         title = { Text("Putuskan Google Drive?") },
         text = { Text("Koneksi akun Google akan dilepas dari NcPulsa. File yang sudah ada di Google Drive tidak dihapus dan tidak dipindahkan.") },
         confirmButton = {
-            Button(enabled = !saving, onClick = {
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = {
                 scope.launch {
                     saving = true
                     runCatching { repo.disconnectDrive() }.onSuccess {
@@ -117,8 +121,8 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                     }.onFailure { error = it.message ?: "Google Drive gagal diputuskan." }
                     saving = false
                 }
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Putuskan") }
+            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Putuskan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { disconnectConfirm = false }) { Text("Batal") } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { disconnectConfirm = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }

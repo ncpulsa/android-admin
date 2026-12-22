@@ -13,12 +13,12 @@ internal fun ProviderSettingsContent(title: String) {
             PreviewRecord("SKU", "SKU-••••", "Kategori", "—")
             PreviewRecord("Harga modal", "Rp —", "Harga jual", "Rp —")
             PreviewActionHint("Perubahan harga harus memperlihatkan nilai lama dan baru sebelum disimpan.")
-            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Tambah / Edit belum tersedia") }
+            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Belum tersedia", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         "Testing Live" -> PreviewSection("Pemeriksaan koneksi provider") {
             PreviewRecord("Lingkungan", "Belum ditentukan", "Status", "Belum diuji")
             PreviewActionHint("Tidak ada transaksi uji yang dikirim otomatis. Pastikan mode simulasi atau transaksi nyata sebelum pengujian.")
-            Button(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Mulai pemeriksaan — belum aktif") }
+            Button(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Belum aktif", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         "Provider" -> PreviewSection("Status provider") {
             PreviewRecord("Provider utama", "Nama provider", "Koneksi", "Belum diperiksa")
@@ -30,7 +30,7 @@ internal fun ProviderSettingsContent(title: String) {
             PreviewRecord("Metode", "POST / GET", "Prioritas", "—")
             PreviewRecord("Kredensial", "••••••••••", "QR", "Jika didukung provider")
             PreviewActionHint("OTP dan layanan pelanggan memakai konfigurasi terpisah. Uji kirim memerlukan konfirmasi.")
-            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth()) { Text("Uji koneksi belum aktif") }
+            OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Belum aktif", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
         "Email SMTP" -> PreviewSection("Pengaturan email") {
             PreviewRecord("Host SMTP", "smtp.example", "Port", "—")

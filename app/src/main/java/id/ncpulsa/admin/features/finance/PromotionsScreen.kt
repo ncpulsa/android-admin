@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.finance.AdminFinanceRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.finance.PromoBroadcast
 import kotlinx.coroutines.launch
 
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 internal fun PromotionsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminFinanceRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var rows by remember { mutableStateOf<List<PromoBroadcast>>(emptyList()) }
     var loading by remember { mutableStateOf(false) }
@@ -38,11 +40,11 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) { load() }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        FinanceHeader("Broadcast Promo", "Kirim notifikasi push ke member dan kelola riwayat", loading, ::load)
-        Button(onClick = { title = ""; body = ""; imageUrl = ""; composeOpen = true }, modifier = Modifier.fillMaxWidth()) { Text("Buat Broadcast") }
+        
+        Button(onClick = { title = ""; body = ""; imageUrl = ""; composeOpen = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Buat Broadcast", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         Text("Modul ini mengirim notifikasi push umum, bukan membuat kode voucher. Pengiriman dapat menjangkau banyak member.", color = MaterialTheme.colorScheme.secondary, fontSize = 11.sp)
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
@@ -61,7 +63,7 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
                         Text(item.message, style = MaterialTheme.typography.bodyMedium)
                         Text("Status: " + item.status + " • " + item.channel, style = MaterialTheme.typography.bodySmall)
                         Text(item.createdAt, style = MaterialTheme.typography.labelSmall)
-                        TextButton(onClick = { deleteTarget = item }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Riwayat") }
+                        TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { deleteTarget = item }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Riwayat", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     }
                 }
             }
@@ -81,10 +83,10 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
             }
         },
         confirmButton = {
-            Button(enabled = !saving && title.isNotBlank() && body.isNotBlank() && (imageUrl.isBlank() || imageUrl.startsWith("https://")),
-                onClick = { confirmSend = true }) { Text("Lanjutkan") }
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && title.isNotBlank() && body.isNotBlank() && (imageUrl.isBlank() || imageUrl.startsWith("https://")),
+                onClick = { confirmSend = true }) { Text("Lanjutkan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { composeOpen = false }) { Text("Batal") } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { composeOpen = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 
     if (confirmSend) AlertDialog(
@@ -92,7 +94,7 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
         title = { Text("Kirim broadcast sekarang?") },
         text = { Text("Judul: " + title + "\n\nPesan: " + body + "\n\nTindakan ini akan mengirim notifikasi ke member dan tidak dapat ditarik kembali.") },
         confirmButton = {
-            Button(enabled = !saving, onClick = {
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = {
                 scope.launch {
                     saving = true
                     runCatching { repo.sendPromo(title, body, imageUrl) }.onSuccess { result ->
@@ -102,9 +104,9 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
                     }.onFailure { error = it.message ?: "Broadcast gagal dikirim." }
                     saving = false
                 }
-            }) { Text(if (saving) "Mengirim..." else "Ya, Kirim") }
+            }) { Text(if (saving) "Mengirim..." else "Ya, Kirim", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { confirmSend = false }) { Text("Kembali") } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { confirmSend = false }) { Text("Kembali", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 
     deleteTarget?.let { item ->
@@ -113,15 +115,15 @@ internal fun PromotionsScreen(modifier: Modifier = Modifier) {
             title = { Text("Hapus riwayat broadcast?") },
             text = { Text("Riwayat \"" + item.title + "\" akan dihapus dari daftar. Notifikasi yang sudah terkirim tidak dapat ditarik dari perangkat member.") },
             confirmButton = {
-                Button(onClick = {
+                Button(modifier = Modifier.heightIn(min = 48.dp), onClick = {
                     scope.launch {
                         runCatching { repo.deletePromo(item.id) }.onSuccess {
                             message = "Riwayat broadcast dihapus."; deleteTarget = null; load()
                         }.onFailure { error = it.message ?: "Riwayat gagal dihapus." }
                     }
-                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Hapus") }
+                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Hapus", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
-            dismissButton = { TextButton(onClick = { deleteTarget = null }) { Text("Batal") } }
+            dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { deleteTarget = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         )
     }
 }

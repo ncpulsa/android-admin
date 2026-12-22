@@ -31,7 +31,7 @@ import java.util.Locale
 @Composable internal fun FinanceHeader(title:String,subtitle:String,loading:Boolean,onRefresh:()->Unit){
  Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween){
   Column(Modifier.weight(1f)){Text(title,color=Ink,fontSize=21.sp,fontWeight=FontWeight.Bold);Text(subtitle,color=Muted,fontSize=10.sp)}
-  if(loading)CircularProgressIndicator(Modifier.size(20.dp),strokeWidth=2.dp) else TextButton(onClick=onRefresh){Text("Muat ulang")}
+  if(loading)CircularProgressIndicator(Modifier.size(20.dp),strokeWidth=2.dp) else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick=onRefresh){Text("Muat ulang", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
  }
 }
 internal fun financeRupiah(value:Long)="Rp "+NumberFormat.getIntegerInstance(Locale("id","ID")).format(value)

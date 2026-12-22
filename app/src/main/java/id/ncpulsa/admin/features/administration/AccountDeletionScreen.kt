@@ -12,23 +12,24 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminAdministrationRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.AccountDeletionRequest
 import kotlinx.coroutines.launch
 
 @Composable internal fun AccountDeletionScreen(modifier:Modifier=Modifier){
- val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val scope=rememberCoroutineScope()
+ val context=LocalContext.current;val repo=remember(context){AdminAdministrationRepository(context)};val reloadSignal=LocalAdminReloadSignal.current;val scope=rememberCoroutineScope()
  var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")};var page by remember{mutableStateOf(0)}
  var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
  var isSuperAdmin by remember{mutableStateOf(false)}
  var selected by remember{mutableStateOf<AccountDeletionRequest?>(null)};var decision by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var actionLoading by remember{mutableStateOf(false)};var message by remember{mutableStateOf<String?>(null)}
  fun load(){scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}}
- LaunchedEffect(status){page=0;load()}
+ LaunchedEffect(status,reloadSignal){page=0;load()}
  LaunchedEffect(repo){runCatching{repo.currentAdminRole()}.onSuccess{isSuperAdmin=it=="Super Admin"}.onFailure{error=it.message?:"Peran admin gagal diverifikasi."}}
  val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
  val pageCount=((rows.size+9)/10).coerceAtLeast(1)
  val visibleRows=rows.drop(page*10).take(10)
  Column(modifier.fillMaxSize().padding(16.dp),verticalArrangement=Arrangement.spacedBy(9.dp)){
-  AdministrationHeader("Permintaan Hapus Akun","Tinjau dan proses permintaan member",loading,::load)
+  
   message?.let{Text(it,color=MaterialTheme.colorScheme.primary,fontSize=11.sp)}
   Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(5.dp)){filters.forEach{(value,label)->FilterChip(selected=status==value,onClick={status=value;page=0},label={Text(label,fontSize=10.sp)})}}
   error?.let{Text(it,color=MaterialTheme.colorScheme.error,fontSize=12.sp)}
@@ -44,19 +45,19 @@ import kotlinx.coroutines.launch
     ),"ID permintaan: "+r.id)
     if(isSuperAdmin && r.status=="requested"){
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-      OutlinedButton(onClick={selected=r;decision="rejected";note=""},modifier=Modifier.weight(1f)){Text("Tolak")}
-      Button(onClick={selected=r;decision="approved";note=""},modifier=Modifier.weight(1f)){Text("Setujui")}
+      OutlinedButton(onClick={selected=r;decision="rejected";note=""},modifier=Modifier.weight(1f).heightIn(min = 48.dp)){Text("Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
+      Button(onClick={selected=r;decision="approved";note=""},modifier=Modifier.weight(1f).heightIn(min = 48.dp)){Text("Setujui", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
      }
     } else if(isSuperAdmin && r.status=="approved"){
-     Button(onClick={selected=r;decision="complete"},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Selesaikan penghapusan")}
+     Button(onClick={selected=r;decision="complete"},modifier=Modifier.fillMaxWidth().heightIn(min = 48.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Hapus akun", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
     }
    }
    if(rows.isEmpty()&&!loading&&error==null)item{Text("Tidak ada permintaan pada filter ini.",fontSize=11.sp)}
   }
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-   OutlinedButton(onClick={page=(page-1).coerceAtLeast(0)},enabled=page>0&&!loading){Text("Sebelumnya")}
-   Text("Halaman ${page+1}/$pageCount • ${rows.size} permintaan",fontSize=10.sp)
-   Button(onClick={page=(page+1).coerceAtMost(pageCount-1)},enabled=page<pageCount-1&&!loading){Text("Berikutnya")}
+   OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick={page=(page-1).coerceAtLeast(0)},enabled=page>0&&!loading){Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
+   Text("${page+1}/$pageCount",fontSize=10.sp)
+   Button(modifier = Modifier.heightIn(min = 48.dp), onClick={page=(page+1).coerceAtMost(pageCount-1)},enabled=page<pageCount-1&&!loading){Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
   }
  }
  if(selected!=null){
@@ -70,7 +71,7 @@ import kotlinx.coroutines.launch
     if(completing) Text("Profil akan dianonimkan dan dokumen identitas dihapus dari Google Drive. Riwayat transaksi/keuangan tetap dipertahankan. Pastikan saldo, komisi, dan transaksi sudah selesai.",color=MaterialTheme.colorScheme.error)
     else OutlinedTextField(value=note,onValueChange={if(it.length<=500)note=it},label={Text("Catatan admin (opsional)")},minLines=2,maxLines=4)
    }},
-   confirmButton={Button(enabled=!actionLoading,onClick={
+   confirmButton={Button(modifier = Modifier.heightIn(min = 48.dp), enabled=!actionLoading,onClick={
     scope.launch{
      actionLoading=true
      runCatching{if(completing)repo.completeDeletion(target.id) else repo.decideDeletion(target.id,decision,note)}
@@ -79,9 +80,9 @@ import kotlinx.coroutines.launch
      actionLoading=false
     }
    },colors=ButtonDefaults.buttonColors(containerColor=if(completing)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)){
-    Text(if(actionLoading)"Memproses..." else when(decision){"approved"->"Ya, Setujui";"rejected"->"Ya, Tolak";else->"Hapus permanen"})
+    Text(if(actionLoading)"Memproses..." else when(decision){"approved"->"Ya, Setujui";"rejected"->"Ya, Tolak";else->"Hapus permanen"}, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
    }},
-   dismissButton={TextButton(enabled=!actionLoading,onClick={selected=null}){Text("Batal")}}
+   dismissButton={TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled=!actionLoading,onClick={selected=null}){Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}}
   )
  }
 

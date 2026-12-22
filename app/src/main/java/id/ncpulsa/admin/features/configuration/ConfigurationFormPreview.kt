@@ -42,12 +42,6 @@ internal fun ConfigurationFormPreview(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            TextButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text("Kembali ke $title")
-            }
-            Text("Formulir $title", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
             Text("Contoh tata letak input. Isian hanya berada di memori layar dan tidak disimpan.", fontSize = 12.sp, color = Muted)
         }
         item {
@@ -67,12 +61,12 @@ internal fun ConfigurationFormPreview(
                 }
                 Button(
                     onClick = { showInfo = true },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     shape = RoundedCornerShape(11.dp)
                 ) {
                     Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Tinjau penyimpanan")
+                    Text("Tinjau penyimpanan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }
@@ -87,7 +81,7 @@ internal fun ConfigurationFormPreview(
             title = { Text("Penyimpanan belum tersedia") },
             text = { Text("Formulir $title masih dalam mode desain. Nilai tidak dikirim ke API NcPulsa dan akan hilang saat layar ditutup.") },
             confirmButton = {
-                TextButton(onClick = { showInfo = false }) { Text("Mengerti") }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { showInfo = false }) { Text("Mengerti", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }

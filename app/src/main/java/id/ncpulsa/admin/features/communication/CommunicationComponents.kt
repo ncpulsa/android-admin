@@ -37,6 +37,6 @@ import id.ncpulsa.admin.Muted
             Text(subtitle, color = Muted, fontSize = 10.sp)
         }
         if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-        else TextButton(onClick = onRefresh) { Text("Muat ulang") }
+        else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onRefresh) { Text("Muat ulang", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
     }
 }

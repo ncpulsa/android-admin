@@ -79,6 +79,13 @@ internal fun NcPulsaAdminApp() {
 
     LaunchedEffect(repository) { restore() }
 
+    // FCM token retrieval and push-token registration are best-effort network work.
+    // Run them only after the authenticated UI can already be shown, so a slow
+    // Firebase/API response cannot delay opening the Admin dashboard.
+    LaunchedEffect(admin?.id) {
+        if (admin != null) repository.registerCurrentDevice()
+    }
+
     MaterialTheme(
         colorScheme = androidx.compose.material3.lightColorScheme(
             primary = Teal,

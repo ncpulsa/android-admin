@@ -15,6 +15,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -30,6 +31,7 @@ import java.util.Locale
 internal fun UsersScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminUsersRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminUsersPage?>(null) }
     var query by remember { mutableStateOf("") }
@@ -60,11 +62,11 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
     }
 
     LaunchedEffect(repository) {
-        load(0)
         runCatching { repository.currentAdminRole() }
             .onSuccess { isSuperAdmin = it == "Super Admin" }
             .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
     }
+    LaunchedEffect(repository, reloadSignal) { load(offset) }
 
     val term = query.trim().lowercase(Locale("id", "ID"))
     val visibleUsers = page?.items.orEmpty().filter { user ->
@@ -76,15 +78,6 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Manajemen Pengguna", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Daftar akun dari server NcPulsa", fontSize = 12.sp, color = Muted)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-            else TextButton(onClick = { load(offset) }) { Text("Muat ulang", color = TealDark) }
-        }
-
         OutlinedTextField(
             value = query,
             onValueChange = { query = it },
@@ -137,15 +130,15 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            OutlinedButton(
+            OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0)) },
                 enabled = !loading && offset > 0
-            ) { Text("Sebelumnya") }
+            ) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             Text("${page?.limit ?: 10} akun per halaman", fontSize = 10.sp, color = Muted)
-            Button(
+            Button(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load(offset + (page?.limit ?: 10)) },
                 enabled = !loading && page != null && page!!.items.size == page!!.limit
-            ) { Text("Berikutnya") }
+            ) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
     }
 
@@ -219,11 +212,11 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                             actionLoading = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = if (action == "delete") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
-                ) { Text(if (actionLoading) "Memproses..." else if (action == "delete") "Hapus Permanen" else "Simpan") }
+                    modifier = Modifier.heightIn(min = 48.dp),\n                    colors = ButtonDefaults.buttonColors(containerColor = if (action == "delete") MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
+                ) { Text(if (actionLoading) "Memproses..." else if (action == "delete") "Hapus Permanen" else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(enabled = !actionLoading, onClick = { selectedUser = null }) { Text("Batal") }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading, onClick = { selectedUser = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -257,16 +250,16 @@ private fun UserCard(user: AdminUserData, isSuperAdmin: Boolean, onAction: (Stri
             }
             if (user.isDemo) Text("AKUN DEMO", color = TealDark, fontSize = 9.sp, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = { onAction("edit") }, modifier = Modifier.weight(1f)) { Text("Edit") }
-                OutlinedButton(onClick = { onAction("password") }, modifier = Modifier.weight(1f)) { Text("Reset sandi") }
+                OutlinedButton(onClick = { onAction("edit") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Edit", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                OutlinedButton(onClick = { onAction("password") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Reset sandi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
             if (isSuperAdmin) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f)) { Text("Buka PIN") }
-                    OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f)) { Text("Reset PIN") }
+                    OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Buka PIN", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                    OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Reset PIN", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 }
-                if (!user.isDemo && user.balance == 0L) OutlinedButton(onClick = { onAction("delete") }, modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Akun Permanen") }
+                if (!user.isDemo && user.balance == 0L) OutlinedButton(onClick = { onAction("delete") }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error)) { Text("Hapus Akun Permanen", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         }
     }

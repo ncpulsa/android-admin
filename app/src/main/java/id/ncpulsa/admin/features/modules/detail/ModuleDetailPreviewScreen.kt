@@ -23,14 +23,6 @@ internal fun ModuleDetailPreviewScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         item {
-            TextButton(onClick = onBack) {
-                Icon(Icons.Default.ArrowBack, contentDescription = null)
-                Spacer(Modifier.width(6.dp))
-                Text("Kembali ke $title")
-            }
-        }
-        item {
-            Text("Detail $title", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Ink)
             Text("Tampilan contoh detail. Semua nilai adalah placeholder, bukan data anggota atau transaksi nyata.", fontSize = 12.sp, color = Muted)
         }
         item {

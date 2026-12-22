@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminAdministrationRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.ManagedAdmin
 import id.ncpulsa.admin.data.administration.AdminRole
 import kotlinx.coroutines.launch
@@ -19,6 +20,7 @@ import kotlinx.coroutines.launch
 internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminAdministrationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var admins by remember { mutableStateOf<List<ManagedAdmin>>(emptyList()) }
     var roles by remember { mutableStateOf<List<AdminRole>>(emptyList()) }
@@ -49,14 +51,14 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
     LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
             .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        AdministrationHeader("Manajemen Admin", "Kelola akun, role, dan status admin", loading, ::load)
+        
         if (isSuperAdmin) Button(onClick = {
             creating = true; selected = null; username = ""; displayName = ""; email = ""; password = ""; roleId = roles.firstOrNull()?.id.orEmpty(); status = "active"
-        }, modifier = Modifier.fillMaxWidth()) { Text("Tambah Admin") }
+        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Tambah Admin", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(9.dp)) {
@@ -77,7 +79,7 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
                         if (isSuperAdmin) OutlinedButton(onClick = {
                             selected = a; creating = false; username = a.username; displayName = a.displayName
                             email = a.email; password = ""; roleId = a.roleId; status = a.status
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Role / Status") }
+                        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Ubah Role / Status", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     }
                 }
             }
@@ -123,7 +125,7 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
                 }
             },
             confirmButton = {
-                Button(enabled = !saving && roleId.isNotBlank() && (!isCreate || (username.length >= 3 && displayName.length >= 2 && password.length >= 12)),
+                Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && roleId.isNotBlank() && (!isCreate || (username.length >= 3 && displayName.length >= 2 && password.length >= 12)),
                     onClick = {
                         scope.launch {
                             saving = true
@@ -136,9 +138,9 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
                             }.onFailure { error = it.message ?: "Perubahan admin gagal disimpan." }
                             saving = false
                         }
-                    }) { Text(if (saving) "Menyimpan..." else if (isCreate) "Buat Admin" else "Simpan") }
+                    }) { Text(if (saving) "Menyimpan..." else if (isCreate) "Buat Admin" else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
-            dismissButton = { TextButton(enabled = !saving, onClick = { creating = false; selected = null }) { Text("Batal") } }
+            dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { creating = false; selected = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         )
     }
 }

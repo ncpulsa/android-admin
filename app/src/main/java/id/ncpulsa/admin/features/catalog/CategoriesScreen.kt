@@ -12,6 +12,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
 import id.ncpulsa.admin.TealDark
@@ -24,6 +25,7 @@ import kotlinx.coroutines.launch
 internal fun CategoriesScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminCatalogRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminCatalogPage<AdminCategory>?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -48,18 +50,10 @@ internal fun CategoriesScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load(page?.offset ?: 0) }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Kategori", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Ubah nama, slug, ikon, urutan, dan status kategori", color = Muted, fontSize = 10.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = { load(page?.offset ?: 0) }) { Text("Muat ulang", color = TealDark) }
-        }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -76,15 +70,15 @@ internal fun CategoriesScreen(modifier: Modifier = Modifier) {
                         OutlinedButton(onClick = {
                             selected = item; name = item.name; slug = item.slug; icon = item.icon
                             sortOrder = item.sortOrder.toString(); status = item.status
-                        }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Kategori") }
+                        }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Ubah Kategori", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     }
                 }
             }
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load(((page?.offset ?: 0) - 10).coerceAtLeast(0)) }, enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya") }
+            OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(((page?.offset ?: 0) - 10).coerceAtLeast(0)) }, enabled = !loading && (page?.offset ?: 0) > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             Text("10 kategori per halaman", color = Muted, fontSize = 10.sp)
-            Button(onClick = { load((page?.offset ?: 0) + 10) }, enabled = !loading && (page?.items?.size ?: 0) == 10) { Text("Berikutnya") }
+            Button(modifier = Modifier.heightIn(min = 48.dp), onClick = { load((page?.offset ?: 0) + 10) }, enabled = !loading && (page?.items?.size ?: 0) == 10) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         }
     }
     selected?.let { target ->
@@ -108,7 +102,7 @@ internal fun CategoriesScreen(modifier: Modifier = Modifier) {
             },
             confirmButton = {
                 val order = sortOrder.toIntOrNull()
-                Button(enabled = !saving && name.isNotBlank() && slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*")) && order != null,
+                Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && name.isNotBlank() && slug.matches(Regex("[a-z0-9]+(?:-[a-z0-9]+)*")) && order != null,
                     onClick = {
                         scope.launch {
                             saving = true
@@ -117,9 +111,9 @@ internal fun CategoriesScreen(modifier: Modifier = Modifier) {
                                 .onFailure { error = it.message ?: "Kategori gagal diperbarui." }
                             saving = false
                         }
-                    }) { Text(if (saving) "Menyimpan..." else "Simpan") }
+                    }) { Text(if (saving) "Menyimpan..." else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
-            dismissButton = { TextButton(enabled = !saving, onClick = { selected = null }) { Text("Batal") } }
+            dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { selected = null }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
         )
     }
 }

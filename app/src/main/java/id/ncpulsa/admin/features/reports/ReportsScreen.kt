@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -30,6 +31,7 @@ import java.util.Locale
 internal fun ReportsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminReportsRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboardManager.current
     var exportLoading by remember { mutableStateOf(false) }
@@ -50,21 +52,13 @@ internal fun ReportsScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) { load() }
+    LaunchedEffect(repo, reloadSignal) { load() }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Laporan", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Ringkasan transaksi, deposit, komisi, dan produk", color = Muted, fontSize = 10.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark) }
-        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedTextField(from, { from = it }, Modifier.weight(1f), label = { Text("Dari") }, singleLine = true, placeholder = { Text("YYYY-MM-DD") })
             OutlinedTextField(to, { to = it }, Modifier.weight(1f), label = { Text("Sampai") }, singleLine = true, placeholder = { Text("YYYY-MM-DD") })
         }
-        Button(onClick = ::load, enabled = !loading, modifier = Modifier.fillMaxWidth()) { Text("Tampilkan Laporan") }
+        Button(onClick = ::load, enabled = !loading, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Tampilkan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         OutlinedButton(onClick = {
             if (!from.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) || !to.matches(Regex("\\d{4}-\\d{2}-\\d{2}")) || from > to) {
                 error = "Tanggal ekspor tidak valid."
@@ -76,8 +70,8 @@ internal fun ReportsScreen(modifier: Modifier = Modifier) {
                 }.onFailure { error = it.message ?: "Ekspor CSV gagal." }
                 exportLoading = false
             }
-        }, enabled = !exportLoading, modifier = Modifier.fillMaxWidth()) {
-            Text(if (exportLoading) "Menyiapkan CSV..." else "Salin Ekspor CSV Transaksi")
+        }, enabled = !exportLoading, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+            Text(if (exportLoading) "Menyiapkan CSV..." else "Salin Ekspor CSV Transaksi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }

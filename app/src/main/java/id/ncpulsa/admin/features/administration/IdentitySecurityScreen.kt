@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.administration
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -9,6 +11,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminOperationsStatusRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.IdentitySecurityStatus
 import kotlinx.coroutines.launch
 
@@ -16,6 +19,7 @@ import kotlinx.coroutines.launch
 internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminOperationsStatusRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<IdentitySecurityStatus?>(null) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -37,11 +41,11 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(repository) {
         runCatching { repository.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load()
     }
+    LaunchedEffect(repository, reloadSignal) { load() }
 
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AdministrationHeader("Keamanan Identitas", "Status kunci perlindungan NIK", loading, ::load)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
@@ -64,8 +68,8 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
                 OutlinedTextField(confirmSecret, { if (it.length <= 512) confirmSecret = it },
                     modifier = Modifier.fillMaxWidth(), label = { Text("Ulangi secret HMAC") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                Button(enabled = !saving && secret.length in 32..512 && secret == confirmSecret,
-                    onClick = { confirmInstall = true }, modifier = Modifier.fillMaxWidth()) { Text("Pasang Kunci Sekali Saja") }
+                Button(modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !saving && secret.length in 32..512 && secret == confirmSecret,
+                    onClick = { confirmInstall = true }) { Text("Pasang Kunci Sekali Saja", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             } else if (!isSuperAdmin) {
                 Text("Pengelolaan kunci hanya tersedia untuk Super Admin.", fontSize = 11.sp)
             }
@@ -79,7 +83,7 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
         title = { Text("Konfirmasi pemasangan kunci") },
         text = { Text("Pemasangan ini bersifat satu kali. Backend hanya mengizinkan jika belum ada kunci dan belum ada data verifikasi identitas. Kunci tidak dapat diganti melalui panel setelah tersimpan. Lanjutkan hanya jika secret telah disimpan dengan aman di tempat pengelolaan rahasia.") },
         confirmButton = {
-            Button(enabled = !saving, onClick = {
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = {
                 scope.launch {
                     saving = true; error = null
                     runCatching { repository.setIdentitySecuritySecret(secret) }.onSuccess {
@@ -87,8 +91,8 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
                     }.onFailure { error = it.message ?: "Kunci gagal dipasang." }
                     saving = false
                 }
-            }) { Text(if (saving) "Memasang..." else "Konfirmasi Pasang") }
+            }) { Text(if (saving) "Memasang..." else "Konfirmasi Pasang", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { confirmInstall = false }) { Text("Batal") } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { confirmInstall = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }

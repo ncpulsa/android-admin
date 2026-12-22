@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -32,6 +33,7 @@ import java.util.Locale
 internal fun CommissionsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminCommissionsRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var data by remember { mutableStateOf<AdminCommissionsData?>(null) }
     var tab by remember { mutableStateOf("Riwayat") }
@@ -51,16 +53,8 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repository) { load() }
+    LaunchedEffect(repository, reloadSignal) { load() }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Manajemen Komisi", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Ringkasan, riwayat, penukaran, jaringan, dan pengaturan nominal", color = Muted, fontSize = 10.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark) }
-        }
         data?.let { d ->
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Metric("Jumlah", d.summary.commissionCount.toString(), Modifier.weight(1f))
@@ -102,7 +96,7 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
                         Metric("User", money(d.settings.user), Modifier.fillMaxWidth())
                         Metric("Agen", money(d.settings.agen), Modifier.fillMaxWidth())
                         Metric("Reseller", money(d.settings.reseller), Modifier.fillMaxWidth())
-                        Button(onClick = { userAmount = d.settings.user.toString(); agentAmount = d.settings.agen.toString(); resellerAmount = d.settings.reseller.toString(); editSettings = true }, modifier = Modifier.fillMaxWidth()) { Text("Ubah Nominal Komisi") }
+                        Button(onClick = { userAmount = d.settings.user.toString(); agentAmount = d.settings.agen.toString(); resellerAmount = d.settings.reseller.toString(); editSettings = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Atur Komisi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         Text("Perubahan berlaku untuk perhitungan komisi berikutnya sesuai aturan backend.", color = Muted, fontSize = 10.sp)
                     }
                 }
@@ -120,16 +114,16 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
         } },
         confirmButton = {
             val u = userAmount.toLongOrNull(); val a = agentAmount.toLongOrNull(); val r = resellerAmount.toLongOrNull()
-            Button(enabled = !saving && u != null && a != null && r != null && u in 0..1_000_000_000L && a in 0..1_000_000_000L && r in 0..1_000_000_000L, onClick = {
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && u != null && a != null && r != null && u in 0..1_000_000_000L && a in 0..1_000_000_000L && r in 0..1_000_000_000L, onClick = {
                 scope.launch {
                     saving = true; error = null
                     runCatching { repository.saveSettings(u!!, a!!, r!!) }.onSuccess { message = "Nominal komisi berhasil diperbarui."; editSettings = false; load() }
                         .onFailure { error = it.message ?: "Nominal komisi gagal disimpan." }
                     saving = false
                 }
-            }) { Text(if (saving) "Menyimpan..." else "Simpan") }
+            }) { Text(if (saving) "Menyimpan..." else "Simpan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { editSettings = false }) { Text("Batal") } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving, onClick = { editSettings = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
 @Composable

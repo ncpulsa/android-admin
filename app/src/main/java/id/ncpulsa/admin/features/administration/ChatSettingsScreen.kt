@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.administration
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -10,6 +12,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.administration.AdminOperationsStatusRepository
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.administration.ChatAiStatus
 import kotlinx.coroutines.launch
 
@@ -17,6 +20,7 @@ import kotlinx.coroutines.launch
 internal fun ChatSettingsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminOperationsStatusRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<ChatAiStatus?>(null) }
     var loading by remember { mutableStateOf(false) }
@@ -39,11 +43,11 @@ internal fun ChatSettingsScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(repository) {
         runCatching { repository.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load()
     }
+    LaunchedEffect(repository, reloadSignal) { load() }
 
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        AdministrationHeader("Setelan Chat", "Atur asisten AI Gemini untuk Live Chat", loading, ::load)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
@@ -74,7 +78,7 @@ internal fun ChatSettingsScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Pengaturan AI gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Pengaturan AI") }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (saving) "Menyimpan..." else "Simpan Pengaturan AI", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             OutlinedButton(enabled = !saving && !testing && (status?.configured == true),
                 onClick = {
                     scope.launch {
@@ -83,7 +87,7 @@ internal fun ChatSettingsScreen(modifier: Modifier = Modifier) {
                             .onFailure { error = it.message ?: "Tes koneksi AI gagal." }
                         testing = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (testing) "Menguji..." else "Tes Koneksi AI") }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (testing) "Menguji..." else "Tes Koneksi AI", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         } else {
             Text("Pengubahan dan tes koneksi hanya tersedia untuk Super Admin.", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp)
         }

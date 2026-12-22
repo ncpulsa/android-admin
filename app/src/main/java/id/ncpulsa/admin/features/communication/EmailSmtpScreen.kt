@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.communication
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -9,6 +11,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.communication.AdminCommunicationRepository
 import id.ncpulsa.admin.data.communication.EmailBridgeStatus
 import kotlinx.coroutines.launch
@@ -17,6 +20,7 @@ import kotlinx.coroutines.launch
 internal fun EmailSmtpScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminCommunicationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<EmailBridgeStatus?>(null) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -38,11 +42,11 @@ internal fun EmailSmtpScreen(modifier: Modifier = Modifier) {
     }
     LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load()
     }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
-    Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        CommunicationScreenHeader("Email SMTP", "Konfigurasi mail bridge hosting dan tes pengiriman", loading, ::load)
+    Column(modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         status?.let { data ->
@@ -73,7 +77,7 @@ internal fun EmailSmtpScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Konfigurasi email gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Secret Bridge") }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (saving) "Menyimpan..." else "Simpan Secret Bridge") }
             Divider()
             OutlinedTextField(testTo, { testTo = it.trim() }, modifier = Modifier.fillMaxWidth(),
                 label = { Text("Email tujuan tes") }, singleLine = true)
@@ -85,7 +89,7 @@ internal fun EmailSmtpScreen(modifier: Modifier = Modifier) {
                             .onFailure { error = it.message ?: "Tes email gagal." }
                         testing = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (testing) "Mengirim..." else "Kirim Email Tes") }
+                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (testing) "Mengirim..." else "Kirim Email Tes") }
         } else {
             Text("Perubahan konfigurasi dan tes email hanya tersedia untuk Super Admin.", color = Muted, fontSize = 11.sp)
         }

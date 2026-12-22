@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminProviderRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var info by remember { mutableStateOf<CatalogProviderInfo?>(null) }
     var logs by remember { mutableStateOf<List<ProviderLog>>(emptyList()) }
@@ -51,17 +53,9 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) { load() }
+    LaunchedEffect(repo, reloadSignal) { load() }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("API Katalog Digiflazz", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Kredensial aman dan sinkronisasi daftar harga", color = Muted, fontSize = 10.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(onClick = ::load) { Text("Muat ulang", color = TealDark) }
-        }
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
         info?.let { data ->
@@ -94,7 +88,7 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
                                         }.onFailure { error = it.message ?: "Kredensial gagal disimpan." }
                                         saving = false
                                     }
-                                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial") }
+                                }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -103,8 +97,8 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
                         Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                             Text("Sinkronisasi katalog", style = MaterialTheme.typography.titleMedium)
                             Text("Mengambil daftar harga Digiflazz dan memperbarui katalog produk, kategori, harga, serta status provider. Backend membatasi sinkronisasi seluruh katalog maksimal sekali per 5 menit.", color = Muted, fontSize = 10.sp)
-                            Button(enabled = !syncing && data.configured, onClick = { confirmSync = true }, modifier = Modifier.fillMaxWidth()) {
-                                Text(if (syncing) "Sinkronisasi..." else "Sinkronkan Katalog Sekarang")
+                            Button(enabled = !syncing && data.configured, onClick = { confirmSync = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                                Text(if (syncing) "Sinkronisasi..." else "Sinkronkan Katalog Sekarang", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                             }
                         }
                     }
@@ -122,7 +116,7 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
         title = { Text("Sinkronkan katalog Production?") },
         text = { Text("Proses ini dapat mengubah harga modal, harga jual otomatis, kategori, dan status produk yang berasal dari provider. Produk manual dan riwayat transaksi tetap dipertahankan sesuai aturan backend.") },
         confirmButton = {
-            Button(enabled = !syncing, onClick = {
+            Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !syncing, onClick = {
                 scope.launch {
                     syncing = true; error = null
                     runCatching { repo.syncCatalog() }.onSuccess {
@@ -130,9 +124,9 @@ internal fun CatalogProviderScreen(modifier: Modifier = Modifier) {
                     }.onFailure { error = it.message ?: "Sinkronisasi katalog gagal." }
                     syncing = false
                 }
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(if (syncing) "Memproses..." else "Ya, Sinkronkan") }
+            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(if (syncing) "Memproses..." else "Ya, Sinkronkan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !syncing, onClick = { confirmSync = false }) { Text("Batal") } }
+        dismissButton = { TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled = !syncing, onClick = { confirmSync = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
 

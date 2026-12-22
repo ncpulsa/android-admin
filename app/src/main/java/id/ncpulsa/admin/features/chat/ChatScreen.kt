@@ -48,7 +48,7 @@ private val IncomingBubble = Color.White
 private val OutgoingBubble = Color(0xFFDDF5E8)
 
 @Composable
-internal fun ChatScreen(modifier: Modifier = Modifier) {
+internal fun ChatScreen(modifier: Modifier = Modifier, onBackToDashboard: () -> Unit = {}) {
     val context = LocalContext.current
     val repository = remember(context) { AdminChatRepository(context) }
     val scope = rememberCoroutineScope()
@@ -196,6 +196,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             loading = loading,
             error = error,
             onRefresh = ::refreshTickets,
+            onBackToDashboard = onBackToDashboard,
             onOpen = ::openTicket
         )
     } else {
@@ -228,12 +229,12 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             title = { Text("Tutup percakapan?") },
             text = { Text("Percakapan akan dipindahkan ke status Ditutup. Riwayat pesan tetap tersimpan dan hanya Super Admin yang dapat menghapusnya permanen.") },
             confirmButton = {
-                Button(onClick = ::closeSelectedTicket, enabled = !chatActionLoading) {
-                    Text(if (chatActionLoading) "Menutup..." else "Ya, Tutup")
+                Button(onClick = ::closeSelectedTicket, modifier = Modifier.heightIn(min = 48.dp), enabled = !chatActionLoading) {
+                    Text(if (chatActionLoading) "Menutup..." else "Ya, Tutup", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showCloseConfirmation = false }, enabled = !chatActionLoading) { Text("Batal") }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { showCloseConfirmation = false }, enabled = !chatActionLoading) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -243,14 +244,14 @@ internal fun ChatScreen(modifier: Modifier = Modifier) {
             title = { Text("Hapus percakapan permanen?") },
             text = { Text("Seluruh riwayat pesan percakapan ini akan dihapus dan tidak dapat dipulihkan.") },
             confirmButton = {
-                Button(
+                Button(modifier = Modifier.heightIn(min = 48.dp), 
                     onClick = ::deleteSelectedTicket,
                     enabled = !chatActionLoading,
                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
-                ) { Text(if (chatActionLoading) "Menghapus..." else "Hapus permanen") }
+                ) { Text(if (chatActionLoading) "Menghapus..." else "Hapus permanen", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             dismissButton = {
-                TextButton(onClick = { showDeleteConfirmation = false }, enabled = !chatActionLoading) { Text("Batal") }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { showDeleteConfirmation = false }, enabled = !chatActionLoading) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         )
     }
@@ -267,20 +268,21 @@ private fun ChatInbox(
     loading: Boolean,
     error: String?,
     onRefresh: () -> Unit,
+    onBackToDashboard: () -> Unit,
     onOpen: (AdminChatTicket) -> Unit
 ) {
     Column(modifier.fillMaxSize().background(Color.White)) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().background(Teal).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Column(Modifier.weight(1f)) {
-                Text("Pesan", fontSize = 23.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Percakapan member NcPulsa", fontSize = 11.sp, color = Muted)
+            IconButton(modifier = Modifier.size(48.dp), onClick = onBackToDashboard) {
+                Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke dashboard", tint = Color.White)
             }
-            IconButton(onClick = onRefresh, enabled = !loading) {
-                if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-                else Icon(Icons.Default.Refresh, contentDescription = "Muat ulang", tint = TealDark)
+            Text("Chat", modifier = Modifier.weight(1f), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
+            IconButton(modifier = Modifier.size(48.dp), onClick = onRefresh, enabled = !loading) {
+                if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Color.White)
+                else Icon(Icons.Default.Refresh, contentDescription = "Muat ulang", tint = Color.White)
             }
         }
         OutlinedTextField(
@@ -375,22 +377,22 @@ private fun ChatConversation(
     }
     Column(modifier.fillMaxSize().imePadding().background(ChatCanvas)) {
         Row(
-            Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 6.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().background(Teal).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Ink) }
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Color.White) }
             Box(Modifier.size(39.dp).clip(CircleShape).background(Color(0xFFE4F2EE)), contentAlignment = Alignment.Center) {
                 Text(ticket.name.ifBlank { ticket.username }.take(1).uppercase(), color = TealDark, fontWeight = FontWeight.Bold)
             }
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(ticket.name.ifBlank { ticket.username.ifBlank { "Member NcPulsa" } }, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
-                Text("@${ticket.username} • ${ticket.status}", color = Muted, fontSize = 10.sp)
+                Text(ticket.name.ifBlank { ticket.username.ifBlank { "Member NcPulsa" } }, color = Color.White, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1)
+                Text("@${ticket.username} • ${ticket.status}", color = Color.White.copy(alpha = 0.88f), fontSize = 10.sp)
             }
-            IconButton(onClick = onContactDetails) {
-                Icon(Icons.Default.Info, contentDescription = "Detail kontak", tint = TealDark)
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onContactDetails) {
+                Icon(Icons.Default.Info, contentDescription = "Detail kontak", tint = Color.White)
             }
-            IconButton(onClick = onRefresh, enabled = !loading) {
-                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = TealDark)
+            IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onRefresh, enabled = !loading) {
+                Icon(Icons.Default.Refresh, contentDescription = "Muat ulang pesan", tint = Color.White)
             }
         }
         if (error != null) Text(error, color = MaterialTheme.colorScheme.error, fontSize = 11.sp, modifier = Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp))
@@ -400,18 +402,18 @@ private fun ChatConversation(
                 horizontalArrangement = Arrangement.End
             ) {
                 if (ticket.status == "new") {
-                    TextButton(onClick = onProcess, enabled = !actionLoading) {
-                        Text(if (actionLoading) "Memproses..." else "Tandai Diproses", color = TealDark)
+                    TextButton(onClick = onProcess, modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading) {
+                        Text(if (actionLoading) "Memproses..." else "Proses", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 if (ticket.status == "processing") {
-                    TextButton(onClick = onResolve, enabled = !actionLoading) {
-                        Text("Tandai Selesai", color = TealDark)
+                    TextButton(onClick = onResolve, modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading) {
+                        Text("Selesai", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
                 if (ticket.status == "resolved") {
-                    TextButton(onClick = onClose, enabled = !actionLoading) {
-                        Text(if (actionLoading) "Menutup..." else "Tutup Percakapan", color = TealDark)
+                    TextButton(onClick = onClose, modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading) {
+                        Text(if (actionLoading) "Menutup..." else "Tutup", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -420,8 +422,8 @@ private fun ChatConversation(
                 Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDelete, enabled = !actionLoading) {
-                    Text("Hapus permanen", color = MaterialTheme.colorScheme.error)
+                TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp), enabled = !actionLoading) {
+                    Text("Hapus permanen", color = MaterialTheme.colorScheme.error, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }
@@ -470,7 +472,7 @@ private fun ChatConversation(
                 IconButton(
                     onClick = onSend,
                     enabled = draft.isNotBlank() && !sending,
-                    modifier = Modifier.size(46.dp).clip(CircleShape).background(if (draft.isNotBlank() && !sending) Teal else Color(0xFFD4DDDA))
+                    modifier = Modifier.size(48.dp).clip(CircleShape).background(if (draft.isNotBlank() && !sending) Teal else Color(0xFFD4DDDA)).heightIn(min = 48.dp)
                 ) {
                     if (sending) CircularProgressIndicator(Modifier.size(19.dp), color = Color.White, strokeWidth = 2.dp)
                     else Icon(Icons.Default.Send, contentDescription = "Kirim pesan", tint = Color.White)
@@ -494,7 +496,7 @@ private fun ChatConversation(
                 }
             },
             confirmButton = {
-                TextButton(onClick = onDismissContactDetails) { Text("Tutup", color = TealDark) }
+                TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onDismissContactDetails) { Text("Tutup", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             },
             containerColor = Color.White
         )

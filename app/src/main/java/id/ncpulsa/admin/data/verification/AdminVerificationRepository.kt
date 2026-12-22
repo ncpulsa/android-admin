@@ -25,19 +25,24 @@ internal class AdminVerificationRepository(context: Context) {
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             throw IOException("Dimensi foto identitas tidak valid.")
         }
-        // Avoid decoding a full-resolution camera image into an unnecessarily large bitmap.
-        // This work stays on Dispatchers.IO so image decoding does not block the Compose UI thread.
+        // Keep decoded identity photos small enough for lower-memory Android devices.
+        // Decoding remains on Dispatchers.IO and RGB_565 uses roughly half the pixel memory
+        // of ARGB_8888. The original private image bytes are not written to disk.
         var sampleSize = 1
-        while (bounds.outWidth / sampleSize > 1600 || bounds.outHeight / sampleSize > 1600) {
+        while (bounds.outWidth / sampleSize > 1200 || bounds.outHeight / sampleSize > 1200) {
             sampleSize *= 2
         }
-        BitmapFactory.decodeByteArray(
-            bytes, 0, bytes.size,
-            BitmapFactory.Options().apply {
-                inSampleSize = sampleSize
-                inPreferredConfig = Bitmap.Config.ARGB_8888
-            }
-        ) ?: throw IOException("Foto identitas tidak dapat dibaca.")
+        try {
+            BitmapFactory.decodeByteArray(
+                bytes, 0, bytes.size,
+                BitmapFactory.Options().apply {
+                    inSampleSize = sampleSize
+                    inPreferredConfig = Bitmap.Config.RGB_565
+                }
+            ) ?: throw IOException("Foto identitas tidak dapat dibaca.")
+        } catch (failure: OutOfMemoryError) {
+            throw IOException("Memori tidak cukup untuk membuka foto identitas. Tutup aplikasi lain lalu coba lagi.", failure)
+        }
     }
 
     suspend fun load(status: String = "pending"): List<AdminIdentityVerification> = withContext(Dispatchers.IO) {
