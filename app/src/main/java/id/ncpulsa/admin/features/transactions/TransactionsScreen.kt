@@ -16,6 +16,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -34,6 +35,7 @@ import java.util.Locale
 internal fun TransactionsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminTransactionsRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var page by remember { mutableStateOf<AdminTransactionsPage?>(null) }
     var offset by remember { mutableIntStateOf(0) }
@@ -53,7 +55,7 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    LaunchedEffect(repository) { load(0, status) }
+    LaunchedEffect(repository, reloadSignal) { load(offset, status) }
     val term = query.trim().lowercase(Locale("id", "ID"))
     val visibleItems = page?.items.orEmpty().filter { item ->
         term.isBlank() || listOf(item.id, item.username, item.productName, item.destination)
@@ -64,15 +66,6 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Manajemen Transaksi", fontSize = 21.sp, fontWeight = FontWeight.Bold, color = Ink)
-                Text("Data transaksi langsung dari server • hanya baca", fontSize = 11.sp, color = Muted)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp, color = Teal)
-            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = { load(offset, status) }) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-        }
-
         Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("" to "Semua", "pending" to "Menunggu", "success" to "Sukses", "failed" to "Gagal").forEach { (value, label) ->
                 FilterChip(
