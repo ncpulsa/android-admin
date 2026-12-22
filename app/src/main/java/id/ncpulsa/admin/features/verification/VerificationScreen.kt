@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -37,6 +38,7 @@ import java.util.Locale
 internal fun VerificationScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminVerificationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var records by remember { mutableStateOf<List<AdminIdentityVerification>>(emptyList()) }
     var status by remember { mutableStateOf("pending") }
@@ -65,7 +67,7 @@ internal fun VerificationScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repository) { load(status) }
+    LaunchedEffect(repository, reloadSignal) { load(status) }
 
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp)) {
