@@ -15,8 +15,8 @@ internal fun DepositTransactionContent(title: String) {
             PreviewRecord("Metode", "QRIS / transfer", "Waktu", "— WIB")
             PreviewActionHint("Status Expired ditampilkan terpisah dan tidak dihitung sebagai deposit menunggu.")
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Tolak") }
-                Button(onClick = { }, enabled = false, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Setujui") }
+                OutlinedButton(onClick = { }, enabled = false, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                Button(onClick = { }, enabled = false, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Setujui", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
         }
         "Transaksi" -> PreviewSection("Detail transaksi") {
