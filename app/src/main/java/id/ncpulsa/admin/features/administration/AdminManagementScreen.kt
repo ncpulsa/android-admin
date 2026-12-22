@@ -20,6 +20,7 @@ import kotlinx.coroutines.launch
 internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminAdministrationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var admins by remember { mutableStateOf<List<ManagedAdmin>>(emptyList()) }
     var roles by remember { mutableStateOf<List<AdminRole>>(emptyList()) }
