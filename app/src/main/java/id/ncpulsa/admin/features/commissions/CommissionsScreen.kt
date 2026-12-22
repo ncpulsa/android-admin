@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
@@ -32,6 +33,7 @@ import java.util.Locale
 internal fun CommissionsScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repository = remember(context) { AdminCommissionsRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var data by remember { mutableStateOf<AdminCommissionsData?>(null) }
     var tab by remember { mutableStateOf("Riwayat") }
@@ -51,16 +53,8 @@ internal fun CommissionsScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repository) { load() }
+    LaunchedEffect(repository, reloadSignal) { load() }
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Manajemen Komisi", color = Ink, fontSize = 21.sp, fontWeight = FontWeight.Bold)
-                Text("Ringkasan, riwayat, penukaran, jaringan, dan pengaturan nominal", color = Muted, fontSize = 10.sp)
-            }
-            if (loading) CircularProgressIndicator(Modifier.size(20.dp), color = Teal, strokeWidth = 2.dp)
-            else TextButton(modifier = Modifier.heightIn(min = 48.dp), onClick = ::load) { Text("Muat ulang", color = TealDark, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-        }
         data?.let { d ->
             Row(horizontalArrangement = Arrangement.spacedBy(7.dp)) {
                 Metric("Jumlah", d.summary.commissionCount.toString(), Modifier.weight(1f))
