@@ -209,7 +209,7 @@ private fun AdminTopBar(
         navigationIcon = {
             if (showBack) {
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke dashboard", tint = Ink)
+                    Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke halaman sebelumnya", tint = Ink)
                 }
             } else if (onMenu != null) {
                 IconButton(onClick = onMenu, modifier = Modifier.size(48.dp)) {
