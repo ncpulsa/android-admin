@@ -21,6 +21,11 @@ fun DashboardScreen(
     admin: AdminIdentity,
     onNavigate: (String) -> Unit,
     menuItems: List<String>,
+    digiflazzAmount: Double?,
+    digiflazzMode: String,
+    digiflazzLoading: Boolean,
+    digiflazzError: String?,
+    onRefreshDigiflazz: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -51,7 +56,15 @@ fun DashboardScreen(
         contentPadding = PaddingValues(top = 14.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        item { DashboardDigiflazzCard() }
+        item {
+            DashboardDigiflazzCard(
+                amount = digiflazzAmount,
+                mode = digiflazzMode,
+                loading = digiflazzLoading,
+                error = digiflazzError,
+                onRefresh = onRefreshDigiflazz
+            )
+        }
         item { DashboardMenuGrid(menuItems = menuItems, onNavigate = onNavigate) }
         item {
             Row(verticalAlignment = Alignment.CenterVertically) {
