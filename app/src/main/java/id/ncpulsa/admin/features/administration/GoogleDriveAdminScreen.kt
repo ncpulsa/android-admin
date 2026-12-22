@@ -74,7 +74,7 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Kredensial Google Drive gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial Drive") }
+                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Simpan Kredensial Drive", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
 
             Button(enabled = !saving && !connecting && status?.configured == true,
                 onClick = {
@@ -91,14 +91,14 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                         connecting = false
                     }
                 }, modifier = Modifier.fillMaxWidth()) {
-                Text(if (connecting) "Menyiapkan Google..." else if (status?.connected == true) "Hubungkan Ulang Akun Google" else "Hubungkan Akun Google")
+                Text(if (connecting) "Menyiapkan Google..." else if (status?.connected == true) "Hubungkan Ulang Akun Google" else "Hubungkan Akun Google", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             OutlinedButton(enabled = !loading && !connecting, onClick = ::load, modifier = Modifier.fillMaxWidth()) {
-                Text("Periksa Status Google Drive")
+                Text("Cek Drive", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
             if (status?.connected == true) {
                 OutlinedButton(enabled = !saving, onClick = { disconnectConfirm = true }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Putuskan Akun Google")
+                    Text("Putuskan Akun Google", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         } else Text("Pengaturan Google Drive hanya tersedia untuk Super Admin.", fontSize = 11.sp)
@@ -117,8 +117,8 @@ internal fun GoogleDriveAdminScreen(modifier: Modifier = Modifier) {
                     }.onFailure { error = it.message ?: "Google Drive gagal diputuskan." }
                     saving = false
                 }
-            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Putuskan") }
+            }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text("Putuskan", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         },
-        dismissButton = { TextButton(enabled = !saving, onClick = { disconnectConfirm = false }) { Text("Batal") } }
+        dismissButton = { TextButton(enabled = !saving, onClick = { disconnectConfirm = false }) { Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) } }
     )
 }
