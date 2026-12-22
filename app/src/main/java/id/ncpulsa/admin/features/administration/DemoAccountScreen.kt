@@ -76,7 +76,7 @@ internal fun DemoAccountScreen(modifier: Modifier = Modifier) {
                         }.onFailure { error = it.message ?: "Akun demo gagal disimpan." }
                         saving = false
                     }
-                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Buat / Perbarui Akun Demo") }
+                }, modifier = Modifier.fillMaxWidth()) { Text(if (saving) "Menyimpan..." else "Buat / Perbarui Akun Demo", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
         } else {
             Text("Pengelolaan akun demo hanya tersedia untuk Super Admin.", fontSize = 11.sp)
         }
