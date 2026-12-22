@@ -158,9 +158,11 @@ internal fun AdminShell(
         ) {
             Scaffold(
                 containerColor = PageBg,
-                topBar = { if (safeMenu != "Chat") AdminTopBar(safeMenu, showBack = safeMenu != "Ringkasan", onBack = { safeSelect("Ringkasan") }, onReload = { reloadSignal++ }, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
+                topBar = { if (safeMenu != "Chat") AdminTopBar(safeMenu, showBack = safeMenu != "Ringkasan", onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") }, onReload = { reloadSignal++ }, onNotifications = { notificationSettingsOpen = true }, onProfile = { profileDialogOpen = true }) }
             ) { padding ->
-                AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
+                CompositionLocalProvider(LocalAdminReloadSignal provides reloadSignal) {
+                    AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
+                }
             }
         }
     }
