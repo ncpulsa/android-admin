@@ -69,7 +69,7 @@ internal fun AdminLoginScreen(
         Button(
             onClick = { onLogin(username.trim(), password) },
             enabled = !isLoading && username.isNotBlank() && password.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().height(52.dp),
+            modifier = Modifier.fillMaxWidth().height(52.dp).heightIn(min = 48.dp),
             shape = RoundedCornerShape(12.dp)
         ) {
             if (isLoading) {
