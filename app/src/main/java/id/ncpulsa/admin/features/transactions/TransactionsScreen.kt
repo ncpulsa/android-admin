@@ -108,7 +108,7 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
         }
 
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, enabled = !loading && offset > 0) { Text("Sebelumnya") }
+            OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp), enabled = !loading && offset > 0) { Text("Sebelumnya") }
             Text("Halaman ${offset / (page?.limit ?: 10) + 1}", fontSize = 10.sp, color = Muted)
             Button(
                 onClick = { load(offset + (page?.limit ?: 10), status) },
