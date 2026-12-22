@@ -2,6 +2,7 @@ package id.ncpulsa.admin
 
 import android.app.Activity
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +22,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.text.font.FontWeight
@@ -151,93 +153,93 @@ internal fun AdminShell(
         },
         bottomBar = {
             if (shouldShowBottomNavigation(safeMenu)) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth().height(78.dp),
-                    shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
-                    color = Color(0xFF17A2B8),
-                    shadowElevation = 0.dp
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().height(78.dp).padding(horizontal = 7.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                Box(Modifier.fillMaxWidth().height(70.dp)) {
+                    Surface(
+                        modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(70.dp),
+                        shape = RoundedCornerShape(topStart = 22.dp, topEnd = 22.dp),
+                        color = Color(0xFF17A2B8),
+                        shadowElevation = 0.dp
                     ) {
-                        @Composable
-                        fun androidx.compose.foundation.layout.RowScope.AdminNavEntry(
-                            icon: androidx.compose.ui.graphics.vector.ImageVector,
-                            label: String,
-                            selected: Boolean,
-                            action: () -> Unit
+                        Row(
+                            Modifier.fillMaxWidth().height(70.dp)
+                                .background(Brush.horizontalGradient(listOf(Color(0xFF17A2B8), Color(0xFF17A2B8), Color(0xFF17A2B8))))
+                                .padding(horizontal = 7.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(
-                                modifier = Modifier.weight(1f).fillMaxHeight()
-                                    .clickable(onClick = action).padding(top = 8.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center
+                            @Composable
+                            fun androidx.compose.foundation.layout.RowScope.AdminNavEntry(
+                                icon: androidx.compose.ui.graphics.vector.ImageVector,
+                                label: String,
+                                selected: Boolean,
+                                action: () -> Unit
                             ) {
-                                Icon(
-                                    icon,
-                                    contentDescription = label,
-                                    tint = if (selected) Color.White else Color(0xFFCAC6E8),
-                                    modifier = Modifier.size(25.dp)
-                                )
-                                Spacer(Modifier.height(4.dp))
-                                Text(
-                                    label,
-                                    fontSize = 9.sp,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                                    color = Color.White,
-                                    maxLines = 1
-                                )
-                                if (selected) {
-                                    Spacer(Modifier.height(3.dp))
-                                    Box(
-                                        Modifier.width(30.dp).height(3.dp)
-                                            .background(Color.White, RoundedCornerShape(8.dp))
+                                Column(
+                                    Modifier.weight(1f).fillMaxHeight()
+                                        .clickable(onClick = action).padding(top = 8.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center
+                                ) {
+                                    Icon(
+                                        icon,
+                                        contentDescription = label,
+                                        tint = if (selected) Color.White else Color(0xFFCAC6E8),
+                                        modifier = Modifier.size(25.dp)
                                     )
-                                } else {
-                                    Spacer(Modifier.height(6.dp))
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(
+                                        label,
+                                        fontSize = 9.sp,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                        color = Color.White,
+                                        maxLines = 1
+                                    )
+                                    if (selected) {
+                                        Spacer(Modifier.height(3.dp))
+                                        Box(Modifier.width(30.dp).height(3.dp).background(Color.White, RoundedCornerShape(8.dp)))
+                                    }
                                 }
                             }
-                        }
 
-                        AdminNavEntry(Icons.Default.Home, "Home", safeMenu == "Ringkasan") {
-                            safeSelect("Ringkasan")
+                            AdminNavEntry(Icons.Default.Home, "Home", safeMenu == "Ringkasan") {
+                                safeSelect("Ringkasan")
+                            }
+                            AdminNavEntry(Icons.Default.ReceiptLong, "Transaksi", safeMenu == "Transaksi") {
+                                safeSelect("Transaksi")
+                            }
+                            Spacer(Modifier.weight(1f))
+                            AdminNavEntry(Icons.Default.ChatBubbleOutline, "Live Chat", false) {
+                                safeSelect("Chat")
+                            }
+                            AdminNavEntry(Icons.Default.AccountCircle, "Profil", safeMenu == "Profil") {
+                                safeSelect("Profil")
+                            }
                         }
-                        AdminNavEntry(Icons.Default.ReceiptLong, "Transaksi", safeMenu == "Transaksi") {
-                            safeSelect("Transaksi")
-                        }
-                        Column(
-                            modifier = Modifier.weight(1f).fillMaxHeight()
-                                .clickable { safeSelect("Deposit") },
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center
+                    }
+                    Box(
+                        Modifier.align(Alignment.TopCenter).offset(y = (-26).dp).size(72.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Surface(
+                            onClick = { safeSelect("Deposit") },
+                            shape = RoundedCornerShape(50),
+                            color = Color(0xFF17A2B8),
+                            shadowElevation = 10.dp,
+                            border = BorderStroke(4.dp, Color.White),
+                            modifier = Modifier.size(66.dp)
                         ) {
                             Box(
-                                modifier = Modifier.size(54.dp)
-                                    .background(Color.White, RoundedCornerShape(50)),
+                                Modifier.background(
+                                    Brush.linearGradient(listOf(Color(0xFF17A2B8), Color(0xFF17A2B8)))
+                                ),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     Icons.Default.AccountBalanceWallet,
                                     contentDescription = "Deposit",
-                                    tint = Color(0xFF17A2B8),
+                                    tint = Color.White,
                                     modifier = Modifier.size(29.dp)
                                 )
                             }
-                            Spacer(Modifier.height(3.dp))
-                            Text(
-                                "Deposit",
-                                fontSize = 9.sp,
-                                fontWeight = if (safeMenu == "Deposit") FontWeight.Bold else FontWeight.SemiBold,
-                                color = Color.White,
-                                maxLines = 1
-                            )
-                        }
-                        AdminNavEntry(Icons.Default.ChatBubbleOutline, "Live Chat", safeMenu == "Chat") {
-                            safeSelect("Chat")
-                        }
-                        AdminNavEntry(Icons.Default.AccountCircle, "Profil", safeMenu == "Profil") {
-                            safeSelect("Profil")
                         }
                     }
                 }
