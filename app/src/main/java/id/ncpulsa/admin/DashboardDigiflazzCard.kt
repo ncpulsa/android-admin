@@ -26,17 +26,21 @@ import java.text.NumberFormat
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Dashboard balance card backed by the existing Digiflazz balance API.
- * It performs one read when the dashboard is opened and only reads again
- * when the administrator taps refresh.
+ * It refreshes on dashboard entry and every 60 seconds while this card is active.
+ * Administrators can also request an immediate manual refresh.
  */
 @Composable
 fun DashboardDigiflazzCard() {
     val context = LocalContext.current
     val repository = remember(context) { AdminProviderRepository(context) }
     val scope = rememberCoroutineScope()
+    val refreshMutex = remember { Mutex() }
     var amount by remember { mutableStateOf<Double?>(null) }
     var mode by remember { mutableStateOf("development") }
     var loading by remember { mutableStateOf(false) }
@@ -45,24 +49,31 @@ fun DashboardDigiflazzCard() {
     val refreshBalance: () -> Unit = {
         if (!loading) {
             scope.launch {
-                loading = true
-                error = null
-                try {
-                    val result = repository.digiflazzBalance()
-                    amount = result.amount
-                    mode = result.mode
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (failure: Exception) {
-                    error = failure.message ?: "Saldo Digiflazz gagal dimuat."
-                } finally {
-                    loading = false
+                refreshMutex.withLock {
+                    loading = true
+                    error = null
+                    try {
+                        val result = repository.digiflazzBalance()
+                        amount = result.amount
+                        mode = result.mode
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        error = failure.message ?: "Saldo Digiflazz gagal dimuat."
+                    } finally {
+                        loading = false
+                    }
                 }
             }
         }
     }
 
-    LaunchedEffect(repository) { refreshBalance() }
+    LaunchedEffect(repository) {
+        while (true) {
+            refreshBalance()
+            delay(60_000)
+        }
+    }
 
     val formattedAmount = amount?.let {
         NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
