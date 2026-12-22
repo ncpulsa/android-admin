@@ -143,7 +143,9 @@ internal fun AdminShell(
                 }
             ) { padding ->
                 CompositionLocalProvider(LocalAdminReloadSignal provides reloadSignal) {
+                    CompositionLocalProvider(LocalAdminReloadSignal provides reloadSignal) {
                     AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
+                }
                 }
             }
         }
