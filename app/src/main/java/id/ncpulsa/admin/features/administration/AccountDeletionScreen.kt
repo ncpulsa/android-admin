@@ -44,19 +44,19 @@ import kotlinx.coroutines.launch
     ),"ID permintaan: "+r.id)
     if(isSuperAdmin && r.status=="requested"){
      Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(8.dp)){
-      OutlinedButton(onClick={selected=r;decision="rejected";note=""},modifier=Modifier.weight(1f)){Text("Tolak")}
-      Button(onClick={selected=r;decision="approved";note=""},modifier=Modifier.weight(1f)){Text("Setujui")}
+      OutlinedButton(onClick={selected=r;decision="rejected";note=""},modifier=Modifier.weight(1f)){Text("Tolak", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
+      Button(onClick={selected=r;decision="approved";note=""},modifier=Modifier.weight(1f)){Text("Setujui", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
      }
     } else if(isSuperAdmin && r.status=="approved"){
-     Button(onClick={selected=r;decision="complete"},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Selesaikan penghapusan")}
+     Button(onClick={selected=r;decision="complete"},modifier=Modifier.fillMaxWidth(),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Hapus akun", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
     }
    }
    if(rows.isEmpty()&&!loading&&error==null)item{Text("Tidak ada permintaan pada filter ini.",fontSize=11.sp)}
   }
   Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=androidx.compose.ui.Alignment.CenterVertically){
-   OutlinedButton(onClick={page=(page-1).coerceAtLeast(0)},enabled=page>0&&!loading){Text("Sebelumnya")}
-   Text("Halaman ${page+1}/$pageCount • ${rows.size} permintaan",fontSize=10.sp)
-   Button(onClick={page=(page+1).coerceAtMost(pageCount-1)},enabled=page<pageCount-1&&!loading){Text("Berikutnya")}
+   OutlinedButton(onClick={page=(page-1).coerceAtLeast(0)},enabled=page>0&&!loading){Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
+   Text("${page+1}/$pageCount",fontSize=10.sp)
+   Button(onClick={page=(page+1).coerceAtMost(pageCount-1)},enabled=page<pageCount-1&&!loading){Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
   }
  }
  if(selected!=null){
@@ -79,9 +79,9 @@ import kotlinx.coroutines.launch
      actionLoading=false
     }
    },colors=ButtonDefaults.buttonColors(containerColor=if(completing)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)){
-    Text(if(actionLoading)"Memproses..." else when(decision){"approved"->"Ya, Setujui";"rejected"->"Ya, Tolak";else->"Hapus permanen"})
+    Text(if(actionLoading)"Memproses..." else when(decision){"approved"->"Ya, Setujui";"rejected"->"Ya, Tolak";else->"Hapus permanen"}, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
    }},
-   dismissButton={TextButton(enabled=!actionLoading,onClick={selected=null}){Text("Batal")}}
+   dismissButton={TextButton(enabled=!actionLoading,onClick={selected=null}){Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}}
   )
  }
 
