@@ -377,7 +377,7 @@ private fun ChatConversation(
     }
     Column(modifier.fillMaxSize().imePadding().background(ChatCanvas)) {
         Row(
-            Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 6.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().background(Teal).padding(horizontal = 6.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(modifier = Modifier.heightIn(min = 48.dp), onClick = onBack) { Icon(Icons.Default.ArrowBack, contentDescription = "Kembali", tint = Color.White) }
