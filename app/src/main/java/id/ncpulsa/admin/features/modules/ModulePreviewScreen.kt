@@ -117,7 +117,7 @@ fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
                 OutlinedButton(onClick = { showConfigForm = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Buka formulir pratinjau")
+                    Text("Buka Form", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }
@@ -126,7 +126,7 @@ fun ModulePreviewScreen(title: String, modifier: Modifier = Modifier) {
                 OutlinedButton(onClick = { showDetail = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) {
                     Icon(Icons.Default.OpenInNew, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Lihat contoh detail")
+                    Text("Lihat Detail", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
         }
