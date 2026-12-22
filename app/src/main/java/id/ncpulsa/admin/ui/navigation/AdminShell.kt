@@ -93,7 +93,38 @@ internal fun AdminShell(
         ) {
             Scaffold(
                 containerColor = PageBg,
-                topBar = { AdminTopBar(safeMenu, onMenu = { scope.launch { drawerState.open() } }, onNotifications = { notificationSettingsOpen = true }, onProfile = { logoutConfirmationOpen = true }) }
+                topBar = {
+                    AdminTopBar(
+                        safeMenu,
+                        onMenu = { scope.launch { drawerState.open() } },
+                        onNotifications = { notificationSettingsOpen = true },
+                        onProfile = { logoutConfirmationOpen = true }
+                    )
+                },
+                bottomBar = {
+                    if (safeMenu == "Ringkasan") {
+                        NavigationBar(containerColor = Color.White) {
+                            NavigationBarItem(
+                                selected = true,
+                                onClick = { safeSelect("Ringkasan") },
+                                icon = { Icon(Icons.Default.Menu, contentDescription = "Home") },
+                                label = { Text("Home") }
+                            )
+                            NavigationBarItem(
+                                selected = false,
+                                onClick = { notificationSettingsOpen = true },
+                                icon = { Icon(Icons.Default.NotificationsNone, contentDescription = "Notifikasi") },
+                                label = { Text("Notifikasi") }
+                            )
+                            NavigationBarItem(
+                                selected = false,
+                                onClick = { logoutConfirmationOpen = true },
+                                icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Profil") },
+                                label = { Text("Profil") }
+                            )
+                        }
+                    }
+                }
             ) { padding ->
                 AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
             }
