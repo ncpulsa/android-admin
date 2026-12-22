@@ -50,7 +50,8 @@ internal fun NcPulsaAdminApp() {
 
     // Android 13+ blocks all app notifications until the user grants this runtime permission.
     // Ask once after the admin session is authenticated; the bell/settings screen remains
-    // available if the user declines and wants to enable notifications later.
+    // available if the user declines and wants to enable notifications later. The callback
+    // records the result so a failed launcher invocation can be retried on the next session.
     LaunchedEffect(admin?.id) {
         if (
             admin != null &&
