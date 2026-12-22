@@ -48,10 +48,10 @@ internal fun CategoriesScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo, reloadSignal) {
+    LaunchedEffect(repo) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-        load(page?.offset ?: 0)
     }
+    LaunchedEffect(repo, reloadSignal) { load(page?.offset ?: 0) }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         message?.let { Text(it, color = MaterialTheme.colorScheme.primary, fontSize = 11.sp) }
