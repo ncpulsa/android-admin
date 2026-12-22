@@ -135,12 +135,12 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
             OutlinedButton(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0)) },
                 enabled = !loading && offset > 0
-            ) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            ) { Text("<", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             Text("${page?.limit ?: 10} akun per halaman", fontSize = 10.sp, color = Muted)
             Button(modifier = Modifier.heightIn(min = 48.dp), 
                 onClick = { load(offset + (page?.limit ?: 10)) },
                 enabled = !loading && page != null && page!!.items.size == page!!.limit
-            ) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+            ) { Text(">", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
     }
 
