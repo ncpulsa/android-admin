@@ -64,7 +64,7 @@ internal fun IdentitySecurityScreen(modifier: Modifier = Modifier) {
                 OutlinedTextField(confirmSecret, { if (it.length <= 512) confirmSecret = it },
                     modifier = Modifier.fillMaxWidth(), label = { Text("Ulangi secret HMAC") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                Button(enabled = !saving && secret.length in 32..512 && secret == confirmSecret,
+                Button(modifier = Modifier.heightIn(min = 48.dp), enabled = !saving && secret.length in 32..512 && secret == confirmSecret,
                     onClick = { confirmInstall = true }, modifier = Modifier.fillMaxWidth()) { Text("Pasang Kunci Sekali Saja".heightIn(min = 48.dp), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             } else if (!isSuperAdmin) {
                 Text("Pengelolaan kunci hanya tersedia untuk Super Admin.", fontSize = 11.sp)
