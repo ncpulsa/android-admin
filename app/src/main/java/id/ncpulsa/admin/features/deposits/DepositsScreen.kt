@@ -126,10 +126,10 @@ internal fun DepositsScreen(modifier: Modifier = Modifier) {
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp),
-                enabled = !loading && offset > 0) { Text("Sebelumnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                enabled = !loading && offset > 0) { Text("<", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             Text("Halaman " + (offset / (page?.limit ?: 10) + 1), fontSize = 10.sp, color = Muted)
             Button(onClick = { load(offset + (page?.limit ?: 10), status) }, modifier = Modifier.heightIn(min = 48.dp),
-                enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 10)) { Text("Berikutnya", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                enabled = !loading && page != null && page!!.items.size == (page?.limit ?: 10)) { Text(">", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
         }
         if (selectedDeposit != null) {
             val deposit = selectedDeposit!!
