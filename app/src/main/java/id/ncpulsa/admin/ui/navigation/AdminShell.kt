@@ -5,7 +5,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.LocalOffer
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.NotificationsNone
@@ -106,10 +106,10 @@ internal fun AdminShell(
             if (shouldShowBottomNavigation(safeMenu)) {
                 NavigationBar(containerColor = Color.White) {
                     NavigationBarItem(
-                        selected = safeMenu == "Promo",
-                        onClick = { safeSelect("Promo") },
-                        icon = { Icon(Icons.Default.LocalOffer, contentDescription = "Promo") },
-                        label = { Text("Promo") }
+                        selected = safeMenu == "Ringkasan",
+                        onClick = { safeSelect("Ringkasan") },
+                        icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
+                        label = { Text("Home") }
                     )
                     NavigationBarItem(
                         selected = false,
@@ -221,7 +221,7 @@ private fun AdminTopBar(
     )
 }
 
-private fun shouldShowBottomNavigation(menu: String): Boolean = menu == "Promo"
+private fun shouldShowBottomNavigation(menu: String): Boolean = menu == "Ringkasan"
 
 @Composable
 private fun AdminScreenContent(menu: String, onNavigate: (String) -> Unit, menuItems: List<String>, modifier: Modifier) {
