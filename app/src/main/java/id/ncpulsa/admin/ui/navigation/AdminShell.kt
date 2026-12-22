@@ -1,14 +1,9 @@
 package id.ncpulsa.admin
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Home
-import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.NotificationsNone
@@ -22,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.platform.LocalConfiguration
 import id.ncpulsa.admin.data.network.AdminIdentity
 import id.ncpulsa.admin.features.users.UsersScreen
 import id.ncpulsa.admin.features.transactions.TransactionsScreen
@@ -50,7 +44,6 @@ import id.ncpulsa.admin.features.administration.DemoAccountScreen
 import id.ncpulsa.admin.features.finance.BankAccountsScreen
 import id.ncpulsa.admin.features.finance.PromotionsScreen
 import id.ncpulsa.admin.features.finance.LiveTestingScreen
-import kotlinx.coroutines.launch
 
 internal val LocalAdminReloadSignal = staticCompositionLocalOf { 0 }
 
@@ -65,8 +58,6 @@ internal fun AdminShell(
     var notificationSettingsOpen by remember { mutableStateOf(false) }
     var profileDialogOpen by remember { mutableStateOf(false) }
     var reloadSignal by remember { mutableIntStateOf(0) }
-    val drawerState = rememberDrawerState(DrawerValue.Closed)
-    val scope = rememberCoroutineScope()
     val canOpen: (String) -> Boolean = { menu -> AdminPermissionPolicy.canOpen(admin, menu) }
     val visibleGroups = remember(admin) {
         AdminMenuGroups.all.mapNotNull { group ->
@@ -83,87 +74,50 @@ internal fun AdminShell(
         if (menu == "Pengaturan" && canOpenSettingsHub) onMenuSelected(menu)
         else if (canOpen(menu)) onMenuSelected(menu)
     }
-    val compact = LocalConfiguration.current.screenWidthDp < 600
 
-    val drawerContent: @Composable () -> Unit = {
-        AdminDrawerContent(
-            admin = admin,
-            groups = visibleGroups,
-            activeMenu = safeMenu,
-            onMenuSelected = { menu ->
-                safeSelect(menu)
-                scope.launch { drawerState.close() }
-            },
-            onClose = { scope.launch { drawerState.close() } },
-            showClose = compact,
-        )
-    }
-
-    if (compact) {
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            drawerContent = { ModalDrawerSheet(modifier = Modifier.widthIn(max = 320.dp)) { drawerContent() } },
-            gesturesEnabled = true
-        ) {
-            Scaffold(
-                containerColor = PageBg,
-                topBar = {
-                    if (safeMenu != "Chat") AdminTopBar(
-                        safeMenu,
-                        showBack = safeMenu != "Ringkasan",
-                        onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") },
-                        onMenu = { scope.launch { drawerState.open() } },
-                        onReload = { reloadSignal++ },
-                        onNotifications = { notificationSettingsOpen = true }
+    Scaffold(
+        containerColor = PageBg,
+        topBar = {
+            if (safeMenu != "Chat") AdminTopBar(
+                safeMenu,
+                showBack = safeMenu != "Ringkasan",
+                onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") },
+                onReload = { reloadSignal++ },
+                onNotifications = { notificationSettingsOpen = true }
+            )
+        },
+        bottomBar = {
+            if (shouldShowBottomNavigation(safeMenu)) {
+                NavigationBar(containerColor = Color.White) {
+                    NavigationBarItem(
+                        selected = true,
+                        onClick = { safeSelect("Ringkasan") },
+                        icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
+                        label = { Text("Home") }
                     )
-                },
-                bottomBar = {
-                    if (shouldShowBottomNavigation(safeMenu)) {
-                        NavigationBar(containerColor = Color.White) {
-                            NavigationBarItem(
-                                selected = true,
-                                onClick = { safeSelect("Ringkasan") },
-                                icon = { Icon(Icons.Default.Home, contentDescription = "Home") },
-                                label = { Text("Home") }
-                            )
-                            NavigationBarItem(
-                                selected = false,
-                                onClick = { notificationSettingsOpen = true },
-                                icon = { Icon(Icons.Default.NotificationsNone, contentDescription = "Notifikasi") },
-                                label = { Text("Notifikasi") }
-                            )
-                            NavigationBarItem(
-                                selected = false,
-                                onClick = { profileDialogOpen = true },
-                                icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Profil") },
-                                label = { Text("Profil") }
-                            )
-                        }
-                    }
-                }
-            ) { padding ->
-                CompositionLocalProvider(LocalAdminReloadSignal provides reloadSignal) {
-                    AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = { notificationSettingsOpen = true },
+                        icon = { Icon(Icons.Default.NotificationsNone, contentDescription = "Notifikasi") },
+                        label = { Text("Notifikasi") }
+                    )
+                    NavigationBarItem(
+                        selected = false,
+                        onClick = { profileDialogOpen = true },
+                        icon = { Icon(Icons.Default.AccountCircle, contentDescription = "Profil") },
+                        label = { Text("Profil") }
+                    )
                 }
             }
         }
-    } else {
-        PermanentNavigationDrawer(
-            drawerContent = {
-                PermanentDrawerSheet(
-                    modifier = Modifier.width(248.dp),
-                    drawerContainerColor = Color.White
-                ) { drawerContent() }
-            }
-        ) {
-            Scaffold(
-                containerColor = PageBg,
-                topBar = { if (safeMenu != "Chat") AdminTopBar(safeMenu, showBack = safeMenu != "Ringkasan", onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") }, onReload = { reloadSignal++ }, onNotifications = { notificationSettingsOpen = true }) }
-            ) { padding ->
-                CompositionLocalProvider(LocalAdminReloadSignal provides reloadSignal) {
-                    AdminScreenContent(safeMenu, safeSelect, visibleGroups.flatMap { it.items }, Modifier.padding(padding))
-                }
-            }
+    ) { padding ->
+        CompositionLocalProvider(LocalAdminReloadSignal provides reloadSignal) {
+            AdminScreenContent(
+                safeMenu,
+                safeSelect,
+                visibleGroups.flatMap { it.items },
+                Modifier.padding(padding)
+            )
         }
     }
 
@@ -200,7 +154,6 @@ private fun AdminTopBar(
     title: String,
     showBack: Boolean = false,
     onBack: () -> Unit = {},
-    onMenu: (() -> Unit)? = null,
     onReload: () -> Unit,
     onNotifications: () -> Unit
 ) {
@@ -210,10 +163,7 @@ private fun AdminTopBar(
                 IconButton(onClick = onBack, modifier = Modifier.size(48.dp)) {
                     Icon(Icons.Default.ArrowBack, contentDescription = "Kembali ke halaman sebelumnya", tint = Color.White)
                 }
-            } else if (onMenu != null) {
-                IconButton(onClick = onMenu, modifier = Modifier.size(48.dp)) {
-                    Icon(Icons.Default.Menu, contentDescription = "Buka menu navigasi", tint = Color.White)
-                }
+            }
             }
         },
         title = {
