@@ -12,6 +12,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.data.communication.AdminCommunicationRepository
 import id.ncpulsa.admin.data.communication.WhatsAppOtpProvider
 import kotlinx.coroutines.launch
@@ -20,6 +21,7 @@ import kotlinx.coroutines.launch
 internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminCommunicationRepository(context) }
+    val reloadSignal = LocalAdminReloadSignal.current
     val scope = rememberCoroutineScope()
     var providers by remember { mutableStateOf<List<WhatsAppOtpProvider>>(emptyList()) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -53,13 +55,13 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
             loading = false
         }
     }
-    LaunchedEffect(repo) {
+    LaunchedEffect(repo, reloadSignal) {
         runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
         load()
     }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
-        CommunicationScreenHeader("WhatsApp OTP", "Multi-provider dan urutan failover", loading, ::load)
+        
         if (isSuperAdmin) Button(onClick = {
             selected = null; providerType = "fonnte"; name = "Fonnte"; endpoint = "https://api.fonnte.com/send"
             method = "POST"; token = ""; enabled = true; priority = "100"; authHeader = "Authorization"; authPrefix = ""; contentType = "application/json"; bodyTemplate = "{\"phone\":\"{{phone}}\",\"message\":\"{{message}}\"}"; queryTemplate = "phone={{phone}}&message={{message}}"; dialog = true
