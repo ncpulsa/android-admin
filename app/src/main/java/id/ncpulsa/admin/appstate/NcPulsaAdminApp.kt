@@ -58,7 +58,6 @@ internal fun NcPulsaAdminApp() {
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
             !notificationPermissionPrefs.getBoolean("requested", false)
         ) {
-            notificationPermissionPrefs.edit().putBoolean("requested", true).apply()
             notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
