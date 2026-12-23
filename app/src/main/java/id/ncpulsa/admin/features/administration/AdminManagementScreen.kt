@@ -38,6 +38,7 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
     var password by remember { mutableStateOf("") }
     var roleId by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("active") }
+    var roleMenuExpanded by remember { mutableStateOf(false) }
 
     fun load() {
         scope.launch {
@@ -105,12 +106,42 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
                         Text("Perubahan akun sendiri tidak diizinkan. Gunakan admin Super Admin lain.", style = MaterialTheme.typography.bodySmall)
                     }
                     Text("Role", style = MaterialTheme.typography.labelMedium)
-                    roles.forEach { role ->
-                        Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                            RadioButton(selected = roleId == role.id, onClick = { roleId = role.id })
-                            Column {
-                                Text(role.name)
-                                if (role.description.isNotBlank()) Text(role.description, style = MaterialTheme.typography.bodySmall)
+                    val selectedRole = roles.firstOrNull { it.id == roleId }
+                    ExposedDropdownMenuBox(
+                        expanded = roleMenuExpanded,
+                        onExpandedChange = { roleMenuExpanded = it }
+                    ) {
+                        OutlinedTextField(
+                            value = selectedRole?.name ?: "Pilih role admin",
+                            onValueChange = {},
+                            readOnly = true,
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth().menuAnchor(),
+                            trailingIcon = {
+                                ExposedDropdownMenuDefaults.TrailingIcon(expanded = roleMenuExpanded)
+                            },
+                            colors = ExposedDropdownMenuDefaults.outlinedTextFieldColors()
+                        )
+                        ExposedDropdownMenu(
+                            expanded = roleMenuExpanded,
+                            onDismissRequest = { roleMenuExpanded = false }
+                        ) {
+                            roles.forEach { role ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                            Text(role.name)
+                                            if (role.description.isNotBlank()) {
+                                                Text(role.description, style = MaterialTheme.typography.bodySmall)
+                                            }
+                                        }
+                                    },
+                                    onClick = {
+                                        roleId = role.id
+                                        roleMenuExpanded = false
+                                    },
+                                    contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding
+                                )
                             }
                         }
                     }
