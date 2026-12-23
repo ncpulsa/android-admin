@@ -78,18 +78,21 @@ jobs:
         id: app-version
         shell: bash
         run: |
-          # One monotonically increasing code per workflow run (101-999).
+          # Continue from the latest published APK: v0.6.103 (versionCode 226).
+          # Workflow run #34 therefore reserves v0.6.104 (code 227).
+          # Each new workflow run increments both values monotonically.
           # Retry failed builds by dispatching a NEW workflow run.
           if (( GITHUB_RUN_ATTEMPT != 1 )); then
             echo "::error::Percobaan ulang ditolak. Jalankan workflow baru agar versionCode tetap unik."
             exit 1
           fi
-          VERSION_CODE=$((100 + GITHUB_RUN_NUMBER))
-          if (( VERSION_CODE > 999 )); then
-            echo "::error::Rentang versionCode tiga angka habis. Perlu migrasi versi terencana sebelum build berikutnya."
+          VERSION_CODE=$((193 + GITHUB_RUN_NUMBER))
+          VERSION_PATCH=$((70 + GITHUB_RUN_NUMBER))
+          if (( VERSION_CODE <= 226 || VERSION_CODE > 999 )); then
+            echo "::error::VersionCode tidak valid atau rentang tiga angka habis. Perlu migrasi versi terencana."
             exit 1
           fi
-          VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
+          VERSION_NAME="0.6.${VERSION_PATCH}"
           echo "NCPULSA_VERSION_CODE=$VERSION_CODE" >> "$GITHUB_ENV"
           echo "NCPULSA_VERSION_NAME=$VERSION_NAME" >> "$GITHUB_ENV"
           echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
