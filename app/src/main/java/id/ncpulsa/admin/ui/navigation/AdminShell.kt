@@ -142,7 +142,7 @@ internal fun AdminShell(
     Scaffold(
         containerColor = PageBg,
         topBar = {
-            if (safeMenu != "Chat") AdminTopBar(
+            if (safeMenu != "Chat" && safeMenu != "Ringkasan") AdminTopBar(
                 safeMenu,
                 showBack = safeMenu != "Ringkasan",
                 onBack = { safeSelect(if (safeMenu in settingsItems) "Pengaturan" else "Ringkasan") },
@@ -433,6 +433,7 @@ private fun AdminScreenContent(
             digiflazzLoading = digiflazzLoading,
             digiflazzError = digiflazzError,
             onRefreshDigiflazz = onRefreshDigiflazz,
+            onNotifications = { loginLogsOpen = true },
             modifier = modifier
         )
         "Profil" -> AdminProfileScreen(admin = admin, onLogout = onLogout, modifier = modifier)
