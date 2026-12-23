@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.communication
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -36,6 +38,8 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
     var name by remember { mutableStateOf("") }
     var endpoint by remember { mutableStateOf("https://api.fonnte.com/send") }
     var method by remember { mutableStateOf("POST") }
+    var providerTypeMenu by remember { mutableStateOf(false) }
+    var methodMenu by remember { mutableStateOf(false) }
     var token by remember { mutableStateOf("") }
     var enabled by remember { mutableStateOf(true) }
     var priority by remember { mutableStateOf("100") }
@@ -115,36 +119,78 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
         onDismissRequest = { if (!saving) dialog = false },
         title = { Text(if (selected == null) "Tambah Provider OTP" else "Ubah Provider OTP") },
         text = {
-            Column(Modifier.heightIn(max = 500.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (selected == null) {
-                    listOf("fonnte", "generic_http").forEach { type ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = providerType == type, onClick = {
-                                providerType = type
-                                if (type == "fonnte") { name = "Fonnte"; endpoint = "https://api.fonnte.com/send"; method = "POST" }
-                                else { name = "Provider HTTP"; endpoint = ""; method = "POST" }
-                            }); Text(type)
+                    ExposedDropdownMenuBox(
+                        expanded = providerTypeMenu,
+                        onExpandedChange = { providerTypeMenu = it }
+                    ) {
+                        OutlinedTextField(
+                            value = if (providerType == "fonnte") "Fonnte" else "Generic HTTP",
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier.fillMaxWidth().menuAnchor(),
+                            label = { Text("Jenis provider") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = providerTypeMenu) }
+                        )
+                        ExposedDropdownMenu(
+                            expanded = providerTypeMenu,
+                            onDismissRequest = { providerTypeMenu = false }
+                        ) {
+                            DropdownMenuItem(text = { Text("Fonnte") }, onClick = {
+                                providerType = "fonnte"; name = "Fonnte"
+                                endpoint = "https://api.fonnte.com/send"; method = "POST"
+                                providerTypeMenu = false
+                            })
+                            DropdownMenuItem(text = { Text("Generic HTTP") }, onClick = {
+                                providerType = "generic_http"; name = "Provider HTTP"
+                                endpoint = ""; method = "POST"; providerTypeMenu = false
+                            })
                         }
                     }
                 }
-                OutlinedTextField(name, { name = it }, label = { Text("Nama provider") }, singleLine = true)
+                OutlinedTextField(name, { name = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Nama provider") }, singleLine = true)
                 if (providerType == "generic_http") {
-                    OutlinedTextField(endpoint, { endpoint = it }, label = { Text("Endpoint HTTPS (host harus diizinkan backend)") }, singleLine = true)
-                    listOf("POST", "GET").forEach { value ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = method == value, onClick = { method = value }); Text(value)
+                    OutlinedTextField(endpoint, { endpoint = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Endpoint HTTPS (host harus diizinkan backend)") }, singleLine = true)
+                    ExposedDropdownMenuBox(
+                        expanded = methodMenu,
+                        onExpandedChange = { methodMenu = it }
+                    ) {
+                        OutlinedTextField(
+                            value = method,
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier.fillMaxWidth().menuAnchor(),
+                            label = { Text("Metode HTTP") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = methodMenu) }
+                        )
+                        ExposedDropdownMenu(
+                            expanded = methodMenu,
+                            onDismissRequest = { methodMenu = false }
+                        ) {
+                            DropdownMenuItem(text = { Text("POST") }, onClick = { method = "POST"; methodMenu = false })
+                            DropdownMenuItem(text = { Text("GET") }, onClick = { method = "GET"; methodMenu = false })
                         }
                     }
-                    OutlinedTextField(authHeader, { authHeader = it }, label = { Text("Nama header autentikasi") }, singleLine = true)
-                    OutlinedTextField(authPrefix, { authPrefix = it }, label = { Text("Prefix autentikasi (opsional)") }, singleLine = true)
-                    OutlinedTextField(contentType, { contentType = it }, label = { Text("Content-Type") }, singleLine = true)
-                    if (method == "POST") OutlinedTextField(bodyTemplate, { bodyTemplate = it }, label = { Text("Body template") }, minLines = 3, maxLines = 5)
-                    if (method == "GET") OutlinedTextField(queryTemplate, { queryTemplate = it }, label = { Text("Query template (tanpa token)") }, minLines = 2, maxLines = 3)
+                    OutlinedTextField(authHeader, { authHeader = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Nama header autentikasi") }, singleLine = true)
+                    OutlinedTextField(authPrefix, { authPrefix = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Prefix autentikasi (opsional)") }, singleLine = true)
+                    OutlinedTextField(contentType, { contentType = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Content-Type") }, singleLine = true)
+                    if (method == "POST") OutlinedTextField(bodyTemplate, { bodyTemplate = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Body template") }, minLines = 3, maxLines = 5)
+                    if (method == "GET") OutlinedTextField(queryTemplate, { queryTemplate = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Query template (tanpa token)") }, minLines = 2, maxLines = 3)
                     Text("Placeholder: {{phone}}, {{otp}}, {{message}}. Token/API key dikirim melalui header autentikasi, bukan URL.", color = Muted, fontSize = 10.sp)
                 } else Text("Fonnte memakai endpoint resmi dan metode POST.", color = Muted, fontSize = 11.sp)
-                OutlinedTextField(token, { token = it }, label = { Text(if (selected == null) "Token / API key" else "Token baru (kosong = tidak berubah)") },
+                OutlinedTextField(token, { token = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text(if (selected == null) "Token / API key" else "Token baru (kosong = tidak berubah)") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                OutlinedTextField(priority, { priority = it.filter(Char::isDigit).take(3) }, label = { Text("Prioritas (1–999)") }, singleLine = true)
+                OutlinedTextField(priority, { priority = it.filter(Char::isDigit).take(3) },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Prioritas (1–999)") }, singleLine = true)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(enabled, { enabled = it }); Text("Provider aktif")
                 }
