@@ -1,6 +1,8 @@
 package id.ncpulsa.admin.features.communication
 
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -115,7 +117,7 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
         onDismissRequest = { if (!saving) dialog = false },
         title = { Text(if (selected == null) "Tambah Provider OTP" else "Ubah Provider OTP") },
         text = {
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (selected == null) {
                     listOf("fonnte", "generic_http").forEach { type ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
