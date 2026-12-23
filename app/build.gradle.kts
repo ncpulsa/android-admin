@@ -19,6 +19,20 @@ android {
     }
     buildFeatures { compose = true }
 
+    // Release signing material is injected only by the protected GitHub Actions
+    // workflow. Never commit the keystore or passwords to the repository.
+    signingConfigs {
+        create("release") {
+            storeFile = file(
+                providers.environmentVariable("NCPULSA_ADMIN_KEYSTORE_PATH").get()
+            )
+            storeType = "PKCS12"
+            storePassword = providers.environmentVariable("NCPULSA_ADMIN_STORE_PASSWORD").get()
+            keyAlias = providers.environmentVariable("NCPULSA_ADMIN_KEY_ALIAS").get()
+            keyPassword = providers.environmentVariable("NCPULSA_ADMIN_KEY_PASSWORD").get()
+        }
+    }
+
     // Keep the delivered APK lean with R8 and resource shrinking.
     buildTypes {
         debug {
@@ -31,20 +45,6 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.getByName("release")
-        }
-    }
-
-    // Release signing material is injected only by the protected GitHub Actions
-    // workflow. Never commit the keystore or passwords to the repository.
-    signingConfigs {
-        create("release") {
-            storeFile = file(
-                providers.environmentVariable("NCPULSA_ADMIN_KEYSTORE_PATH").get()
-            )
-            storeType = "PKCS12"
-            storePassword = providers.environmentVariable("NCPULSA_ADMIN_STORE_PASSWORD").get()
-            keyAlias = providers.environmentVariable("NCPULSA_ADMIN_KEY_ALIAS").get()
-            keyPassword = providers.environmentVariable("NCPULSA_ADMIN_KEY_PASSWORD").get()
         }
     }
 
