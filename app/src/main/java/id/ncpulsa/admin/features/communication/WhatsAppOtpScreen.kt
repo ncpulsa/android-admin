@@ -20,6 +20,7 @@ import id.ncpulsa.admin.data.communication.AdminCommunicationRepository
 import id.ncpulsa.admin.data.communication.WhatsAppOtpProvider
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
