@@ -1,6 +1,5 @@
 package id.ncpulsa.admin
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -23,6 +22,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/**
+ * Admin shortcuts styled after the Member home cards.
+ * Uses built-in vector icons only: no extra image assets, libraries or network work.
+ */
 @Composable
 internal fun DashboardMenuGrid(
     menuItems: List<String>,
@@ -41,27 +44,57 @@ internal fun DashboardMenuGrid(
     val orderedItems = preferredOrder.filter { it != "Pengaturan" && it in menuItems } +
         if (menuItems.any { it in settingsMenus }) listOf("Pengaturan") else emptyList()
 
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.width(5.dp).height(30.dp).background(Color(0xFF17A2B8), RoundedCornerShape(8.dp))
-            )
-            Spacer(Modifier.width(9.dp))
-            Text("Menu Utama", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
-        }
-        orderedItems.chunked(4).forEach { rowItems ->
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                rowItems.forEach { menu ->
-                    DashboardMenuTile(
-                        menu = menu,
-                        modifier = Modifier.weight(1f),
-                        onClick = { onNavigate(menu) }
+                Modifier.fillMaxWidth()
+                    .background(
+                        Brush.horizontalGradient(
+                            listOf(Color(0xFF17A2B8), Color(0xFF1596B0))
+                        ),
+                        RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
                     )
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    Icons.Default.Dashboard,
+                    contentDescription = null,
+                    tint = Color.White,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(Modifier.width(9.dp))
+                Text(
+                    "Menu Utama",
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White
+                )
+            }
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp).padding(bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                orderedItems.chunked(4).forEach { rowItems ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        rowItems.forEach { menu ->
+                            DashboardMenuTile(
+                                menu = menu,
+                                modifier = Modifier.weight(1f),
+                                onClick = { onNavigate(menu) }
+                            )
+                        }
+                        repeat(4 - rowItems.size) { Spacer(Modifier.weight(1f)) }
+                    }
                 }
-                repeat(4 - rowItems.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -78,32 +111,27 @@ private fun DashboardMenuTile(
         modifier = modifier.height(108.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        border = BorderStroke(1.dp, Color(0xFFE2EEF5))
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .background(
-                    Brush.linearGradient(
-                        listOf(Color.White, Color(0xFFF2FAFB))
-                    )
+                    Brush.linearGradient(listOf(Color.White, Color(0xFFF2FAFB)))
                 )
-                .padding(horizontal = 4.dp, vertical = 8.dp),
+                .padding(horizontal = 3.dp, vertical = 7.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterVertically)
         ) {
             Box(
-                modifier = Modifier
-                    .size(50.dp)
-                    .background(Color(0xFFE4F7F9), CircleShape),
+                Modifier.size(58.dp).background(Color(0xFFE4F7F9), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
                     icon,
                     contentDescription = null,
                     tint = Color(0xFF17A2B8),
-                    modifier = Modifier.size(27.dp)
+                    modifier = Modifier.size(31.dp)
                 )
             }
             Text(
