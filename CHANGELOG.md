@@ -1,3 +1,12 @@
+## 2026-12-23 — penyegaran dashboard Admin mengikuti gaya APK Member
+
+- Header Ringkasan diganti dengan sapaan admin, identitas NcPulsa, tombol notifikasi riwayat login, dan tombol muat ulang.
+- Kartu saldo Digiflazz tetap memakai data provider dan aksi refresh yang sudah ada.
+- Lengkungan header teal dibuat lebih landai dan simetris, dengan titik tengah tepat di bawah bagian tengah kartu saldo.
+- Judul Menu Utama memakai teks gelap dan aksen teal; kartu menu diperbesar dengan ikon yang lebih jelas.
+- Seluruh daftar menu, izin akses, navigasi, ringkasan bisnis, aktivitas, API, dan bottom navigation dipertahankan.
+- Perubahan berada di branch fitur; belum build, belum menjalankan test, dan belum membuat APK.
+
 ## 2026-12-22 — aturan versi unik untuk setiap build APK
 
 - Baseline Gradle dinaikkan dari `0.1.0-design (1)` menjadi `0.1.1-design (2)`.
