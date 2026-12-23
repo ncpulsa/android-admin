@@ -24,7 +24,7 @@ internal class AdminNavigationBadgeRepository(context: Context) {
     }
 
     suspend fun newChatTicketCount(): Int = withContext(Dispatchers.IO) {
-        val payload = api.chatTickets(limit = 1, status = "new")
+        val payload = api.chatTickets(limit = 100, status = "new")
         val total = payload.optInt("total", -1)
         if (total >= 0) total else payload.optJSONArray("items")?.length() ?: 0
     }
