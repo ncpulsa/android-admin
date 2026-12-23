@@ -115,7 +115,7 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
         onDismissRequest = { if (!saving) dialog = false },
         title = { Text(if (selected == null) "Tambah Provider OTP" else "Ubah Provider OTP") },
         text = {
-            Column(Modifier.heightIn(max = 500.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (selected == null) {
                     listOf("fonnte", "generic_http").forEach { type ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -127,24 +127,33 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
                         }
                     }
                 }
-                OutlinedTextField(name, { name = it }, label = { Text("Nama provider") }, singleLine = true)
+                OutlinedTextField(name, { name = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Nama provider") }, singleLine = true)
                 if (providerType == "generic_http") {
-                    OutlinedTextField(endpoint, { endpoint = it }, label = { Text("Endpoint HTTPS (host harus diizinkan backend)") }, singleLine = true)
+                    OutlinedTextField(endpoint, { endpoint = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Endpoint HTTPS (host harus diizinkan backend)") }, singleLine = true)
                     listOf("POST", "GET").forEach { value ->
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             RadioButton(selected = method == value, onClick = { method = value }); Text(value)
                         }
                     }
-                    OutlinedTextField(authHeader, { authHeader = it }, label = { Text("Nama header autentikasi") }, singleLine = true)
-                    OutlinedTextField(authPrefix, { authPrefix = it }, label = { Text("Prefix autentikasi (opsional)") }, singleLine = true)
-                    OutlinedTextField(contentType, { contentType = it }, label = { Text("Content-Type") }, singleLine = true)
-                    if (method == "POST") OutlinedTextField(bodyTemplate, { bodyTemplate = it }, label = { Text("Body template") }, minLines = 3, maxLines = 5)
-                    if (method == "GET") OutlinedTextField(queryTemplate, { queryTemplate = it }, label = { Text("Query template (tanpa token)") }, minLines = 2, maxLines = 3)
+                    OutlinedTextField(authHeader, { authHeader = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Nama header autentikasi") }, singleLine = true)
+                    OutlinedTextField(authPrefix, { authPrefix = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Prefix autentikasi (opsional)") }, singleLine = true)
+                    OutlinedTextField(contentType, { contentType = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Content-Type") }, singleLine = true)
+                    if (method == "POST") OutlinedTextField(bodyTemplate, { bodyTemplate = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Body template") }, minLines = 3, maxLines = 5)
+                    if (method == "GET") OutlinedTextField(queryTemplate, { queryTemplate = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Query template (tanpa token)") }, minLines = 2, maxLines = 3)
                     Text("Placeholder: {{phone}}, {{otp}}, {{message}}. Token/API key dikirim melalui header autentikasi, bukan URL.", color = Muted, fontSize = 10.sp)
                 } else Text("Fonnte memakai endpoint resmi dan metode POST.", color = Muted, fontSize = 11.sp)
-                OutlinedTextField(token, { token = it }, label = { Text(if (selected == null) "Token / API key" else "Token baru (kosong = tidak berubah)") },
+                OutlinedTextField(token, { token = it },
+                    modifier = Modifier.fillMaxWidth(), label = { Text(if (selected == null) "Token / API key" else "Token baru (kosong = tidak berubah)") },
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                OutlinedTextField(priority, { priority = it.filter(Char::isDigit).take(3) }, label = { Text("Prioritas (1–999)") }, singleLine = true)
+                OutlinedTextField(priority, { priority = it.filter(Char::isDigit).take(3) },
+                    modifier = Modifier.fillMaxWidth(), label = { Text("Prioritas (1–999)") }, singleLine = true)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Checkbox(enabled, { enabled = it }); Text("Provider aktif")
                 }
