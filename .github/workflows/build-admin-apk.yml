@@ -79,15 +79,15 @@ jobs:
         shell: bash
         run: |
           # Continue from the latest published APK: v0.6.103 (versionCode 226).
-          # Workflow run #34 therefore reserves v0.6.104 (code 227).
+          # The next workflow run #35 reserves v0.6.104 (code 227).
           # Each new workflow run increments both values monotonically.
           # Retry failed builds by dispatching a NEW workflow run.
           if (( GITHUB_RUN_ATTEMPT != 1 )); then
             echo "::error::Percobaan ulang ditolak. Jalankan workflow baru agar versionCode tetap unik."
             exit 1
           fi
-          VERSION_CODE=$((193 + GITHUB_RUN_NUMBER))
-          VERSION_PATCH=$((70 + GITHUB_RUN_NUMBER))
+          VERSION_CODE=$((192 + GITHUB_RUN_NUMBER))
+          VERSION_PATCH=$((69 + GITHUB_RUN_NUMBER))
           if (( VERSION_CODE <= 226 || VERSION_CODE > 999 )); then
             echo "::error::VersionCode tidak valid atau rentang tiga angka habis. Perlu migrasi versi terencana."
             exit 1
