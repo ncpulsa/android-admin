@@ -4,6 +4,7 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -23,6 +24,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,7 +53,11 @@ fun DashboardDigiflazzCard(
         }.format(it)
     } ?: if (loading) "Memuat saldo…" else "Belum tersedia"
 
-    Card(
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Card(
         modifier = Modifier
             .fillMaxWidth()
             .animateContentSize(
@@ -210,6 +218,23 @@ fun DashboardDigiflazzCard(
                     }
                 }
             }
+        }
+        }
+        Canvas(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(12.dp)
+        ) {
+            val centerX = size.width / 2f
+            val curve = Path().apply {
+                moveTo(centerX - 38.dp.toPx(), 0f)
+                quadraticTo(centerX, 16.dp.toPx(), centerX + 38.dp.toPx(), 0f)
+            }
+            drawPath(
+                path = curve,
+                color = Color(0xFF17A2B8),
+                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+            )
         }
     }
 }
