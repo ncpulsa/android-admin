@@ -38,6 +38,8 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
     var name by remember { mutableStateOf("") }
     var endpoint by remember { mutableStateOf("https://api.fonnte.com/send") }
     var method by remember { mutableStateOf("POST") }
+    var providerTypeMenu by remember { mutableStateOf(false) }
+    var methodMenu by remember { mutableStateOf(false) }
     var token by remember { mutableStateOf("") }
     var enabled by remember { mutableStateOf(true) }
     var priority by remember { mutableStateOf("100") }
@@ -119,13 +121,31 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
         text = {
             Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 if (selected == null) {
-                    listOf("fonnte", "generic_http").forEach { type ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = providerType == type, onClick = {
-                                providerType = type
-                                if (type == "fonnte") { name = "Fonnte"; endpoint = "https://api.fonnte.com/send"; method = "POST" }
-                                else { name = "Provider HTTP"; endpoint = ""; method = "POST" }
-                            }); Text(type)
+                    ExposedDropdownMenuBox(
+                        expanded = providerTypeMenu,
+                        onExpandedChange = { providerTypeMenu = it }
+                    ) {
+                        OutlinedTextField(
+                            value = if (providerType == "fonnte") "Fonnte" else "Generic HTTP",
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier.fillMaxWidth().menuAnchor(),
+                            label = { Text("Jenis provider") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = providerTypeMenu) }
+                        )
+                        ExposedDropdownMenu(
+                            expanded = providerTypeMenu,
+                            onDismissRequest = { providerTypeMenu = false }
+                        ) {
+                            DropdownMenuItem(text = { Text("Fonnte") }, onClick = {
+                                providerType = "fonnte"; name = "Fonnte"
+                                endpoint = "https://api.fonnte.com/send"; method = "POST"
+                                providerTypeMenu = false
+                            })
+                            DropdownMenuItem(text = { Text("Generic HTTP") }, onClick = {
+                                providerType = "generic_http"; name = "Provider HTTP"
+                                endpoint = ""; method = "POST"; providerTypeMenu = false
+                            })
                         }
                     }
                 }
@@ -134,9 +154,24 @@ internal fun WhatsAppOtpScreen(modifier: Modifier = Modifier) {
                 if (providerType == "generic_http") {
                     OutlinedTextField(endpoint, { endpoint = it },
                     modifier = Modifier.fillMaxWidth(), label = { Text("Endpoint HTTPS (host harus diizinkan backend)") }, singleLine = true)
-                    listOf("POST", "GET").forEach { value ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            RadioButton(selected = method == value, onClick = { method = value }); Text(value)
+                    ExposedDropdownMenuBox(
+                        expanded = methodMenu,
+                        onExpandedChange = { methodMenu = it }
+                    ) {
+                        OutlinedTextField(
+                            value = method,
+                            onValueChange = {},
+                            readOnly = true,
+                            modifier = Modifier.fillMaxWidth().menuAnchor(),
+                            label = { Text("Metode HTTP") },
+                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = methodMenu) }
+                        )
+                        ExposedDropdownMenu(
+                            expanded = methodMenu,
+                            onDismissRequest = { methodMenu = false }
+                        ) {
+                            DropdownMenuItem(text = { Text("POST") }, onClick = { method = "POST"; methodMenu = false })
+                            DropdownMenuItem(text = { Text("GET") }, onClick = { method = "GET"; methodMenu = false })
                         }
                     }
                     OutlinedTextField(authHeader, { authHeader = it },
