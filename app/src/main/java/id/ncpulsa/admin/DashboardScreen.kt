@@ -6,6 +6,17 @@ import id.ncpulsa.admin.data.network.AdminIdentity
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
+import androidx.compose.foundation.draw.clip
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.NotificationsNone
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Surface
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -31,6 +42,7 @@ internal fun DashboardScreen(
     digiflazzLoading: Boolean,
     digiflazzError: String?,
     onRefreshDigiflazz: () -> Unit,
+    onNotifications: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -70,31 +82,33 @@ internal fun DashboardScreen(
                 drawRect(
                     brush = Brush.verticalGradient(
                         colors = listOf(
-                            Color(0xFFD9EFF8),
-                            Color(0xFFCBE7F4),
-                            Color(0xFFD4ECF6)
+                            Color(0xFFDDF5FA),
+                            Color(0xFFCBEAF4),
+                            Color(0xFFD8EFF7)
                         )
                     )
                 )
-                val headerHeight = 218.dp.toPx()
-                val curveDepth = 54.dp.toPx()
+                // The shallow curve is centered beneath the balance card, like the
+                // Member home screen, while keeping the Menu Utama title on light ground.
+                val headerHeight = 230.dp.toPx()
+                val curveDepth = 34.dp.toPx()
                 val headerPath = Path().apply {
                     moveTo(0f, 0f)
                     lineTo(size.width, 0f)
                     lineTo(size.width, headerHeight - curveDepth)
                     cubicTo(
-                        size.width,
-                        headerHeight - 18.dp.toPx(),
-                        size.width - 52.dp.toPx(),
+                        size.width * 0.88f,
+                        headerHeight + 2.dp.toPx(),
+                        size.width * 0.68f,
                         headerHeight,
                         size.width / 2f,
                         headerHeight
                     )
                     cubicTo(
-                        52.dp.toPx(),
+                        size.width * 0.32f,
                         headerHeight,
-                        0f,
-                        headerHeight - 18.dp.toPx(),
+                        size.width * 0.12f,
+                        headerHeight + 2.dp.toPx(),
                         0f,
                         headerHeight - curveDepth
                     )
@@ -106,7 +120,7 @@ internal fun DashboardScreen(
                         listOf(Color(0xFF17A2B8), Color(0xFF1596B0))
                     )
                 )
-                val dot = Color(0xFF087FA5).copy(alpha = 0.18f)
+                val dot = Color(0xFF087FA5).copy(alpha = 0.16f)
                 for (row in 0..12) {
                     for (column in 0..7) {
                         drawCircle(
@@ -121,8 +135,14 @@ internal fun DashboardScreen(
                 }
             }
     ) {
+        DashboardWelcomeHeader(
+            adminName = admin.displayName,
+            onNotifications = onNotifications,
+            onRefresh = { refreshDashboard(); onRefreshDigiflazz() }
+        )
+
         Box(
-            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp)
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 8.dp)
         ) {
             DashboardDigiflazzCard(
                 amount = digiflazzAmount,
@@ -140,7 +160,7 @@ internal fun DashboardScreen(
             contentPadding = PaddingValues(
                 start = 16.dp,
                 end = 16.dp,
-                top = 4.dp,
+                top = 8.dp,
                 bottom = 24.dp
             ),
             verticalArrangement = Arrangement.spacedBy(16.dp)
@@ -179,6 +199,48 @@ internal fun DashboardScreen(
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun DashboardWelcomeHeader(
+    adminName: String,
+    onNotifications: () -> Unit,
+    onRefresh: () -> Unit
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, top = 8.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            Modifier.size(46.dp).clip(RoundedCornerShape(13.dp))
+                .background(Color.White.copy(alpha = 0.16f)),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("N", color = Color.White, fontSize = 34.sp, fontWeight = FontWeight.ExtraBold)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                "Halo, $adminName",
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1
+            )
+            Text(
+                "Selamat datang kembali di NcPulsa Admin",
+                color = Color.White.copy(alpha = 0.88f),
+                fontSize = 10.sp,
+                maxLines = 1
+            )
+        }
+        IconButton(onClick = onNotifications, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Default.NotificationsNone, contentDescription = "Riwayat login admin", tint = Color.White)
+        }
+        IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp)) {
+            Icon(Icons.Default.Refresh, contentDescription = "Muat ulang dashboard", tint = Color.White)
         }
     }
 }
