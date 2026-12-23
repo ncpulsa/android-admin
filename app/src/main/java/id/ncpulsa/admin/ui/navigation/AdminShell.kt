@@ -272,7 +272,8 @@ internal fun AdminShell(
                 digiflazzMode,
                 digiflazzLoading,
                 digiflazzError,
-                refreshDigiflazzBalance
+                refreshDigiflazzBalance,
+                { loginLogsOpen = true }
             )
         }
     }
@@ -408,7 +409,8 @@ private fun AdminScreenContent(
     digiflazzMode: String,
     digiflazzLoading: Boolean,
     digiflazzError: String?,
-    onRefreshDigiflazz: () -> Unit
+    onRefreshDigiflazz: () -> Unit,
+    onNotifications: () -> Unit
 ) {
     when (menu) {
         "Akses Ditolak" -> Column(
@@ -433,7 +435,7 @@ private fun AdminScreenContent(
             digiflazzLoading = digiflazzLoading,
             digiflazzError = digiflazzError,
             onRefreshDigiflazz = onRefreshDigiflazz,
-            onNotifications = { loginLogsOpen = true },
+            onNotifications = onNotifications,
             modifier = modifier
         )
         "Profil" -> AdminProfileScreen(admin = admin, onLogout = onLogout, modifier = modifier)
