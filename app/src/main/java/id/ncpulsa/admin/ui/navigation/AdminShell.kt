@@ -29,6 +29,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.network.AdminIdentity
+import id.ncpulsa.admin.data.navigation.AdminNavigationBadgeRepository
+import id.ncpulsa.admin.data.navigation.AdminNavigationBadgeCounts
 import id.ncpulsa.admin.data.provider.AdminProviderRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
@@ -79,6 +81,8 @@ internal fun AdminShell(
     var digiflazzError by remember(admin) { mutableStateOf<String?>(null) }
     val context = LocalContext.current
     val providerRepository = remember(context) { AdminProviderRepository(context) }
+    val badgeRepository = remember(context) { AdminNavigationBadgeRepository(context) }
+    var navigationBadgeCounts by remember(admin) { mutableStateOf(AdminNavigationBadgeCounts()) }
     val scope = rememberCoroutineScope()
     val refreshDigiflazzBalance: () -> Unit = {
         if (!digiflazzLoading) {
@@ -121,6 +125,16 @@ internal fun AdminShell(
         activeMenu == "Pengaturan" && canOpenSettingsHub -> "Pengaturan"
         canOpen(activeMenu) -> activeMenu
         else -> AdminPermissionPolicy.firstAllowedMenu(admin, AdminMenuGroups.all.flatMap { it.items }) ?: "Akses Ditolak"
+    }
+    LaunchedEffect(admin, safeMenu, reloadSignal) {
+        val depositCount = runCatching { badgeRepository.depositPendingCount() }.getOrNull()
+        val transactionCount = runCatching { badgeRepository.transactionPendingCount() }.getOrNull()
+        val chatCount = runCatching { badgeRepository.newChatTicketCount() }.getOrNull()
+        navigationBadgeCounts = navigationBadgeCounts.copy(
+            depositPending = depositCount ?: navigationBadgeCounts.depositPending,
+            transactionPending = transactionCount ?: navigationBadgeCounts.transactionPending,
+            newChatTickets = chatCount ?: navigationBadgeCounts.newChatTickets
+        )
     }
     val safeSelect: (String) -> Unit = { menu ->
         when {
@@ -171,6 +185,7 @@ internal fun AdminShell(
                                 icon: androidx.compose.ui.graphics.vector.ImageVector,
                                 label: String,
                                 selected: Boolean,
+                                badgeCount: Int = 0,
                                 action: () -> Unit
                             ) {
                                 Column(
@@ -179,12 +194,21 @@ internal fun AdminShell(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.Center
                                 ) {
-                                    Icon(
-                                        icon,
-                                        contentDescription = label,
-                                        tint = if (selected) Color.White else Color(0xFFCAC6E8),
-                                        modifier = Modifier.size(25.dp)
-                                    )
+                                    BadgedBox(
+                                        badge = {
+                                            if (badgeCount > 0) Badge(
+                                                containerColor = Color(0xFFD92D20),
+                                                contentColor = Color.White
+                                            ) { Text(if (badgeCount > 99) "99+" else badgeCount.toString(), fontSize = 9.sp) }
+                                        }
+                                    ) {
+                                        Icon(
+                                            icon,
+                                            contentDescription = label,
+                                            tint = if (selected) Color.White else Color(0xFFCAC6E8),
+                                            modifier = Modifier.size(25.dp)
+                                        )
+                                    }
                                     Spacer(Modifier.height(4.dp))
                                     Text(
                                         label,
@@ -208,7 +232,7 @@ internal fun AdminShell(
                                 Spacer(Modifier.weight(1f).fillMaxHeight())
                             }
                             if (canOpen("Transaksi")) {
-                                AdminNavEntry(Icons.Default.ReceiptLong, "Transaksi", safeMenu == "Transaksi") {
+                                AdminNavEntry(Icons.Default.ReceiptLong, "Transaksi", safeMenu == "Transaksi", navigationBadgeCounts.transactionPending) {
                                     safeSelect("Transaksi")
                                 }
                             } else {
@@ -216,7 +240,7 @@ internal fun AdminShell(
                             }
                             Spacer(Modifier.weight(1f))
                             if (canOpen("Chat")) {
-                                AdminNavEntry(Icons.Default.ChatBubbleOutline, "Live Chat", false) {
+                                AdminNavEntry(Icons.Default.ChatBubbleOutline, "Live Chat", false, navigationBadgeCounts.newChatTickets) {
                                     safeSelect("Chat")
                                 }
                             } else {
@@ -246,12 +270,24 @@ internal fun AdminShell(
                                     ),
                                     contentAlignment = Alignment.Center
                                 ) {
-                                    Icon(
-                                        Icons.Default.AccountBalanceWallet,
-                                        contentDescription = "Deposit",
-                                        tint = Color.White,
-                                        modifier = Modifier.size(29.dp)
-                                    )
+                                    BadgedBox(
+                                        badge = {
+                                            if (navigationBadgeCounts.depositPending > 0) Badge(
+                                                containerColor = Color(0xFFD92D20),
+                                                contentColor = Color.White
+                                            ) {
+                                                val count = navigationBadgeCounts.depositPending
+                                                Text(if (count > 99) "99+" else count.toString(), fontSize = 9.sp)
+                                            }
+                                        }
+                                    ) {
+                                        Icon(
+                                            Icons.Default.AccountBalanceWallet,
+                                            contentDescription = "Deposit",
+                                            tint = Color.White,
+                                            modifier = Modifier.size(29.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
