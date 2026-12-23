@@ -42,7 +42,13 @@ internal fun DashboardMenuGrid(
         if (menuItems.any { it in settingsMenus }) listOf("Pengaturan") else emptyList()
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Menu Utama", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.width(5.dp).height(30.dp).background(Color(0xFF17A2B8), RoundedCornerShape(8.dp))
+            )
+            Spacer(Modifier.width(9.dp))
+            Text("Menu Utama", fontSize = 18.sp, fontWeight = FontWeight.Bold, color = Ink)
+        }
         orderedItems.chunked(4).forEach { rowItems ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -69,7 +75,7 @@ private fun DashboardMenuTile(
 ) {
     val (label, icon) = menuPresentation(menu)
     Card(
-        modifier = modifier.height(100.dp).clickable(onClick = onClick),
+        modifier = modifier.height(108.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color.White),
         elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
@@ -89,7 +95,7 @@ private fun DashboardMenuTile(
         ) {
             Box(
                 modifier = Modifier
-                    .size(46.dp)
+                    .size(50.dp)
                     .background(Color(0xFFE4F7F9), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
@@ -97,7 +103,7 @@ private fun DashboardMenuTile(
                     icon,
                     contentDescription = null,
                     tint = Color(0xFF17A2B8),
-                    modifier = Modifier.size(25.dp)
+                    modifier = Modifier.size(27.dp)
                 )
             }
             Text(
