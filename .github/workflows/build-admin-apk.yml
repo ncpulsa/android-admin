@@ -48,6 +48,11 @@ jobs:
     # Configure this GitHub Environment with the repository owner as a required reviewer.
     environment:
       name: admin-apk-build-approval
+    env:
+      NCPULSA_ADMIN_KEYSTORE_BASE64: ${{ secrets.NCPULSA_ADMIN_KEYSTORE_BASE64 }}
+      NCPULSA_ADMIN_STORE_PASSWORD: ${{ secrets.NCPULSA_ADMIN_STORE_PASSWORD }}
+      NCPULSA_ADMIN_KEY_ALIAS: ${{ secrets.NCPULSA_ADMIN_KEY_ALIAS }}
+      NCPULSA_ADMIN_KEY_PASSWORD: ${{ secrets.NCPULSA_ADMIN_KEY_PASSWORD }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v4
@@ -90,6 +95,24 @@ jobs:
           echo "name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
           echo "code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "Building NcPulsa Admin $VERSION_NAME (code $VERSION_CODE)"
+
+      - name: Validate signing secrets and decode keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ -n "$NCPULSA_ADMIN_KEYSTORE_BASE64" ]] || { echo "::error::Secret NCPULSA_ADMIN_KEYSTORE_BASE64 belum diatur."; exit 1; }
+          [[ -n "$NCPULSA_ADMIN_STORE_PASSWORD" ]] || { echo "::error::Secret NCPULSA_ADMIN_STORE_PASSWORD belum diatur."; exit 1; }
+          [[ -n "$NCPULSA_ADMIN_KEY_ALIAS" ]] || { echo "::error::Secret NCPULSA_ADMIN_KEY_ALIAS belum diatur."; exit 1; }
+          [[ -n "$NCPULSA_ADMIN_KEY_PASSWORD" ]] || { echo "::error::Secret NCPULSA_ADMIN_KEY_PASSWORD belum diatur."; exit 1; }
+          KEYSTORE_PATH="$RUNNER_TEMP/ncpulsa-admin-release.p12"
+          printf '%s' "$NCPULSA_ADMIN_KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          chmod 600 "$KEYSTORE_PATH"
+          echo "NCPULSA_ADMIN_KEYSTORE_PATH=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+          keytool -list -storetype PKCS12 -keystore "$KEYSTORE_PATH" \
+            -storepass "$NCPULSA_ADMIN_STORE_PASSWORD" \
+            -alias "$NCPULSA_ADMIN_KEY_ALIAS" > /dev/null
+          echo "Keystore PKCS12 berhasil diverifikasi."
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
@@ -112,19 +135,19 @@ jobs:
       - name: Run unit tests
         run: gradle testDebugUnitTest
 
-      - name: Build debug APK
-        run: gradle assembleDebug
+      - name: Build signed release APK
+        run: gradle assembleRelease
 
       - name: Rename APK with version
         shell: bash
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/NcPulsa-Admin-v${{ steps.app-version.outputs.name }}-code${{ steps.app-version.outputs.code }}-debug.apk"
+          cp app/build/outputs/apk/release/app-release.apk "dist/NcPulsa-Admin-v${{ steps.app-version.outputs.name }}-code${{ steps.app-version.outputs.code }}-release.apk"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: NcPulsa-Admin-v${{ steps.app-version.outputs.name }}-code${{ steps.app-version.outputs.code }}-debug
+          name: NcPulsa-Admin-v${{ steps.app-version.outputs.name }}-code${{ steps.app-version.outputs.code }}-release
           path: dist/*.apk
           if-no-files-found: error
           retention-days: 7
