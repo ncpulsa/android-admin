@@ -223,7 +223,7 @@ fun DashboardDigiflazzCard(
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(12.dp)
+                .height(20.dp)
         ) {
             val centerX = size.width / 2f
             val curve = Path().apply {
