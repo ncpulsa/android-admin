@@ -17,6 +17,7 @@ import id.ncpulsa.admin.data.administration.ManagedAdmin
 import id.ncpulsa.admin.data.administration.AdminRole
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
