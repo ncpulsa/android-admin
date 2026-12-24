@@ -8,7 +8,8 @@ internal data class DigiflazzStatus(
 internal data class ProviderCheck(val name: String, val passed: Boolean)
 internal data class ProviderLog(
     val id: String, val status: String, val reference: String,
-    val httpStatus: Int, val durationMs: Long, val createdAt: String, val summary: String
+    val httpStatus: Int, val durationMs: Long, val createdAt: String, val summary: String,
+    val depositStatus: String = "", val depositResolvedAt: String = ""
 )
 internal data class CatalogProviderInfo(
     val username: String, val configured: Boolean, val mode: String, val endpoint: String
