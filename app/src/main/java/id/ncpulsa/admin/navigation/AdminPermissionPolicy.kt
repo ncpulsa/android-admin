@@ -18,6 +18,7 @@ internal object AdminPermissionPolicy {
         "Transaksi" to "transactions.manage",
         "Testing Live" to "transactions.manage",
         "Deposit" to "deposits.manage",
+        "Deposit Digiflazz" to "provider.manage",
         "Rekening Bank" to "deposits.manage",
         "Wallet" to "wallet.manage",
         "Laporan" to "reports.read",
