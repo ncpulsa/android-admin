@@ -34,7 +34,7 @@ internal fun AdminSettingsHubScreen(
 ) {
     val settingsOrder = listOf(
         "Provider", "Katalog Provider", "Keamanan Identitas", "Email SMTP",
-        "WhatsApp OTP", "WhatsApp CS", "Google Drive", "Manajemen Admin",
+        "WhatsApp OTP", "WhatsApp CS", "Server WhatsApp", "Google Drive", "Manajemen Admin",
         "Permintaan Hapus Akun", "Akun Demo Play Store"
     )
     val available = settingsOrder.filter { it in menuItems }
