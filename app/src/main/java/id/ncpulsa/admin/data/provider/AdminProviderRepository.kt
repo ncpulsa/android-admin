@@ -25,6 +25,9 @@ internal class AdminProviderRepository(context: Context) {
     suspend fun createDigiflazzDeposit(amount: Long, accountType: String, bank: String, ownerName: String): JSONObject =
         withContext(Dispatchers.IO) { api.createDigiflazzDeposit(amount, accountType, bank, ownerName) }
 
+    suspend fun setDigiflazzDepositStatus(refId: String, status: String): JSONObject =
+        withContext(Dispatchers.IO) { api.setDigiflazzDepositStatus(refId, status) }
+
     suspend fun digiflazzBalance(): DigiflazzBalance = withContext(Dispatchers.IO) {
         val payload = api.digiflazzBalance()
         // Worker GET /api/provider/digiflazz/balance returns `balance` (not `deposit`).
@@ -96,8 +99,10 @@ internal class AdminProviderRepository(context: Context) {
         val rows = json.optJSONArray("items")
         return rows?.let { arr -> (0 until arr.length()).mapNotNull { i ->
             val row = arr.optJSONObject(i) ?: return@mapNotNull null
-            ProviderLog(row.optString("id"), row.optString("mode"), row.optString("request_ref"),
-                row.optInt("http_status"), row.optLong("duration_ms"), row.optString("created_at"), "")
+            val requestRef = row.optString("request_ref")
+            ProviderLog(row.optString("id"), row.optString("mode"), requestRef.substringAfterLast(':'),
+                row.optInt("http_status"), row.optLong("duration_ms"), row.optString("created_at"), "",
+                row.optString("deposit_status"), row.optString("deposit_resolved_at"))
         } }?.take(50).orEmpty()
     }
 
