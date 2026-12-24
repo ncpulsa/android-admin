@@ -427,6 +427,18 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun createDigiflazzDeposit(amount: Long, accountType: String, bank: String, ownerName: String, refId: String): JSONObject {
+        require(amount in 10_000L..1_000_000_000L)
+        require(accountType in setOf("individual", "company"))
+        val allowedBanks = if (accountType == "individual") setOf("Flip", "ShopeePay") else setOf("BCA", "MANDIRI", "BRI", "BNI")
+        require(bank in allowedBanks && ownerName.trim().isNotEmpty())
+        require(refId.matches(Regex("[A-Za-z0-9._-]{3,50}")))
+        val body = JSONObject().put("amount", amount).put("account_type", accountType)
+            .put("bank", bank).put("owner_name", ownerName.trim()).put("ref_id", refId)
+        val response = execute("/api/provider/digiflazz/deposit", "POST", body.toString(), true)
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun saveCatalogCredentials(username:String,apiKey:String):JSONObject {
         require(username.matches(Regex("[A-Za-z0-9_.-]{3,100}")) && (apiKey.isBlank() || apiKey.length in 8..256))
         val body=JSONObject().put("username",username.trim())
