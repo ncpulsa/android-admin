@@ -428,7 +428,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     fun createDigiflazzDeposit(amount: Long, accountType: String, bank: String, ownerName: String): JSONObject {
-        require(amount in 10_000L..1_000_000_000L)
+        require(amount in 200_000L..1_000_000_000L)
         require(accountType in setOf("individual", "company"))
         val allowedBanks = if (accountType == "individual") setOf("Flip", "ShopeePay") else setOf("BCA", "MANDIRI", "BRI", "BNI")
         require(bank in allowedBanks && ownerName.trim().isNotEmpty())
