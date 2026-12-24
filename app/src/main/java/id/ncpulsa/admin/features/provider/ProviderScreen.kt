@@ -45,7 +45,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
     var confirmProduction by remember { mutableStateOf<Boolean?>(null) }
     var depositAccountType by remember { mutableStateOf("individual") }
     var depositBank by remember { mutableStateOf("Flip") }
-    var depositAmount by remember { mutableStateOf("100000") }
+    var depositAmount by remember { mutableStateOf("200000") }
     var depositOwner by remember { mutableStateOf("") }
     var depositResult by remember { mutableStateOf<org.json.JSONObject?>(null) }
 
@@ -147,10 +147,9 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Nominal deposit (Rp)") }, singleLine = true)
                             OutlinedTextField(depositOwner, { if (it.length <= 100) depositOwner = it },
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Nama pemilik rekening / akun") }, singleLine = true)
-                            Text("Ref ID dibuat otomatis oleh server: nc + 5 angka, contoh nc12345.", color = Muted, fontSize = 10.sp)
-                                modifier = Modifier.fillMaxWidth(), label = { Text("Ref ID unik") }, singleLine = true)
+                            Text("Minimal deposit Buyer Digiflazz Rp200.000. Ref ID otomatis: nc + 5 angka, contoh nc12345.", color = Muted, fontSize = 10.sp)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Button(enabled = !actionLoading && (depositAmount.toLongOrNull()?.let { it in 10_000L..1_000_000_000L } == true) &&
+                                Button(enabled = !actionLoading && (depositAmount.toLongOrNull()?.let { it in 200_000L..1_000_000_000L } == true) &&
                                     depositOwner.isNotBlank(),
                                     onClick = {
                                         scope.launch {
@@ -167,8 +166,27 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                             depositResult?.optJSONObject("data")?.let { ticket ->
                                 InfoCard("Ref ID", depositResult?.optString("ref_id", "-") ?: "-")
                                 InfoCard("Metode", ticket.optString("payment_method", depositBank))
-                                InfoCard("Tujuan transfer", ticket.optString("bank", depositBank) + " • " + ticket.optString("account_no", "-"))
-                                InfoCard("Nominal yang harus ditransfer", "Rp " + ticket.optLong("amount").toString())
+                                val accountNo = ticket.optString("account_no", "-")
+                                val finalAmount = ticket.optLong("amount")
+                                InfoCard("Bank tujuan", ticket.optString("bank", depositBank))
+                                Text("Nomor rekening / VA", color = Muted, fontSize = 11.sp)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text(accountNo, modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                    OutlinedButton(onClick = {
+                                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Nomor rekening", accountNo))
+                                        android.widget.Toast.makeText(context, "Nomor rekening disalin", android.widget.Toast.LENGTH_SHORT).show()
+                                    }, enabled = accountNo != "-") { Text("Salin") }
+                                }
+                                Text("Jumlah bayar", color = Muted, fontSize = 11.sp)
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("Rp " + String.format(java.util.Locale("id", "ID"), "%,d", finalAmount).replace(',', '.'), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+                                    OutlinedButton(onClick = {
+                                        val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                        clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Jumlah bayar", finalAmount.toString()))
+                                        android.widget.Toast.makeText(context, "Jumlah bayar disalin", android.widget.Toast.LENGTH_SHORT).show()
+                                    }, enabled = finalAmount > 0) { Text("Salin") }
+                                }
                                 InfoCard("Catatan transfer", ticket.optString("notes", "-"))
                                 Text("Transfer tepat sesuai nominal akhir dan catatan yang diberikan Digiflazz. Jika permintaan timeout atau hasil belum pasti, periksa Riwayat API sebelum mencoba lagi.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
                             }
