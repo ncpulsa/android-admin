@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
@@ -46,8 +47,9 @@ internal fun WhatsAppServerScreen(modifier: Modifier = Modifier) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.PhoneAndroid, contentDescription = null, tint = Teal)
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        "  Server WhatsApp — OTP Cadangan",
+                        "Server WhatsApp — OTP Cadangan",
                         color = Ink,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp
@@ -55,7 +57,7 @@ internal fun WhatsAppServerScreen(modifier: Modifier = Modifier) {
                 }
                 Text("Belum dikonfigurasi", color = Color(0xFF9A6700), fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Halaman ini disiapkan khusus untuk provider OTP cadangan yang berjalan melalui perangkat Android. Belum ada koneksi atau pengiriman yang diaktifkan.",
+                    "Provider cadangan belum terhubung ke API dan belum dapat mengirim OTP. Halaman ini hanya menampilkan status persiapan; tidak ada pengiriman yang diaktifkan.",
                     color = Muted,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -73,7 +75,8 @@ internal fun WhatsAppServerScreen(modifier: Modifier = Modifier) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.Security, contentDescription = null, tint = Teal)
-                    Text("  Aturan penggunaan cadangan", color = Ink, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.width(8.dp))
+                    Text("Aturan penggunaan cadangan", color = Ink, fontWeight = FontWeight.SemiBold)
                 }
                 Text("• OTP utama yang sekarang berjalan tetap menjadi jalur utama.", color = Ink, fontSize = 13.sp)
                 Text("• Pengalihan ke WhatsApp cadangan dilakukan manual oleh admin pada tahap awal.", color = Ink, fontSize = 13.sp)
@@ -92,7 +95,7 @@ internal fun WhatsAppServerScreen(modifier: Modifier = Modifier) {
                 verticalAlignment = Alignment.Top
             ) {
                 Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFF17445A))
-                Spacer(Modifier.padding(start = 4.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(
                     "Provider WhatsApp OTP existing (termasuk Fonnte dan HTTP fallback), konfigurasi, kredensial, urutan failover, serta alur verifikasinya tidak disentuh oleh fitur ini. Pairing QR dan tombol aktif baru akan ditambahkan setelah transport yang aman dan kompatibel tersedia.",
                     color = Color(0xFF17445A),
