@@ -35,6 +35,24 @@ APK Admin tetap menjadi aplikasi Android native. Pisahkan empat komponen agar mu
 
 Jika di masa depan dipilih transport lokal yang sah, proses latar Android perlu menggunakan Foreground Service dengan notifikasi permanen, deklarasi tipe service sesuai target Android, penanganan boot/reconnect yang sesuai izin, serta panduan pengecualian optimasi baterai. Android tetap dapat menghentikan proses; jangan menjanjikan uptime 100%.
 
+
+## Persyaratan proses latar Android yang ringan
+
+Keputusan operasional tambahan:
+- Layanan WhatsApp harus tetap berjalan ketika Activity/layar APK Admin ditutup atau aplikasi diminimalkan; proses tidak boleh bergantung pada composable atau layar yang sedang terlihat.
+- Gunakan Android Foreground Service yang terpisah dari UI, dengan notifikasi permanen yang jelas (misalnya "NcPulsa WhatsApp Server — Aktif"). Pengguna dapat menghentikannya secara eksplisit dari APK Admin/notifikasi.
+- Jangan menjalankan loop polling rapat. Utamakan koneksi event-driven/push dari transport yang dipilih, reconnect dengan exponential backoff + jitter, dan batas percobaan agar hemat baterai/data.
+- Jangan memuat katalog penuh, riwayat, atau media ke memori. Ambil data seperlunya, gunakan pagination, batasi cache, dan jangan menyimpan media.
+- Layanan hanya aktif ketika pengguna menyalakan toggle Server WhatsApp. Toggle Bot Transaksi dan OTP menjadi kontrol terpisah; mematikan bot tidak harus memutus pairing jika pengguna memilih mempertahankan koneksi.
+- Saat tidak ada pesan, CPU harus idle; hindari wakelock permanen. Gunakan wakelock hanya untuk operasi singkat yang benar-benar diperlukan.
+- Tangani network callback, reconnect, dan state koneksi tanpa polling. Terapkan retry bertahap ketika HP offline dan hentikan retry agresif.
+- Simpan status konfigurasi minimum di storage lokal privat; rahasia sesi hanya di Android Keystore/encrypted storage yang sesuai. Jangan log token, OTP, isi pesan sensitif, atau kredensial.
+- Layanan harus menangani reboot sesuai batasan Android dan izin yang berlaku; jangan menjanjikan auto-start jika sistem/versi Android melarangnya. Tampilkan status "Perlu dibuka ulang" bila service tidak dapat dipulihkan.
+- Minta pengecualian optimasi baterai secara edukatif/opsional, bukan memaksa. Jelaskan bahwa vendor Android dapat tetap membatasi proses.
+- Foreground Service meningkatkan keberlangsungan proses, bukan jaminan uptime. Android dapat menghentikan proses karena force-stop, pembatasan sistem, baterai habis, atau pengguna menekan Stop.
+- Uji pada Oppo Reno 5 (Android 13) dan Redmi 12 dengan skenario layar mati, aplikasi ditutup dari recent apps, Doze, jaringan putus/sambung, reboot, dan penghentian paksa.
+- Tetap jangan mengimplementasikan transport WhatsApp tidak resmi/reverse engineering. Kebutuhan berjalan di latar belakang tidak mengubah keputusan keamanan transport di bagian sebelumnya.
+
 ## Aturan otorisasi member
 
 Pada setiap awal percakapan dan setiap tindakan yang berpengaruh pada saldo/transaksi:
