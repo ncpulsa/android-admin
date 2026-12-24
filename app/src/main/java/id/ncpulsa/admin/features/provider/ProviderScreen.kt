@@ -47,7 +47,6 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
     var depositBank by remember { mutableStateOf("Flip") }
     var depositAmount by remember { mutableStateOf("100000") }
     var depositOwner by remember { mutableStateOf("") }
-    var depositRef by remember { mutableStateOf("") }
     var depositResult by remember { mutableStateOf<org.json.JSONObject?>(null) }
 
     fun load() {
@@ -148,27 +147,25 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Nominal deposit (Rp)") }, singleLine = true)
                             OutlinedTextField(depositOwner, { if (it.length <= 100) depositOwner = it },
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Nama pemilik rekening / akun") }, singleLine = true)
-                            OutlinedTextField(depositRef, { if (it.length <= 50) depositRef = it },
+                            Text("Ref ID dibuat otomatis oleh server: nc + 5 angka, contoh nc12345.", color = Muted, fontSize = 10.sp)
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Ref ID unik") }, singleLine = true)
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(enabled = !actionLoading, onClick = {
-                                    depositRef = "NP" + java.util.UUID.randomUUID().toString().replace("-", "").take(16).uppercase()
-                                }) { Text("Buat Ref ID") }
                                 Button(enabled = !actionLoading && (depositAmount.toLongOrNull()?.let { it in 10_000L..1_000_000_000L } == true) &&
-                                    depositOwner.isNotBlank() && depositRef.matches(Regex("[A-Za-z0-9._-]{3,50}")),
+                                    depositOwner.isNotBlank(),
                                     onClick = {
                                         scope.launch {
                                             actionLoading = true; error = null; depositResult = null
-                                            runCatching { repo.createDigiflazzDeposit(depositAmount.toLong(), depositAccountType, depositBank, depositOwner, depositRef) }
+                                            runCatching { repo.createDigiflazzDeposit(depositAmount.toLong(), depositAccountType, depositBank, depositOwner) }
                                                 .onSuccess { result ->
                                                     depositResult = result
-                                                    message = "Tiket deposit berhasil diminta. Periksa nominal akhir dan catatan transfer."
+                                                    message = "Tiket deposit berhasil diminta. Periksa Ref ID, nominal akhir dan catatan transfer."
                                                 }.onFailure { error = it.message ?: "Tiket deposit gagal dibuat." }
                                             actionLoading = false
                                         }
                                     }) { Text(if (actionLoading) "Memproses…" else "Buat tiket deposit") }
                             }
                             depositResult?.optJSONObject("data")?.let { ticket ->
+                                InfoCard("Ref ID", depositResult?.optString("ref_id", "-") ?: "-")
                                 InfoCard("Metode", ticket.optString("payment_method", depositBank))
                                 InfoCard("Tujuan transfer", ticket.optString("bank", depositBank) + " • " + ticket.optString("account_no", "-"))
                                 InfoCard("Nominal yang harus ditransfer", "Rp " + ticket.optLong("amount").toString())
