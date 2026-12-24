@@ -106,7 +106,7 @@ internal fun TransactionsScreen(modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(onClick = { load((offset - (page?.limit ?: 10)).coerceAtLeast(0), status) }, modifier = Modifier.heightIn(min = 48.dp), enabled = !loading && offset > 0) { Text("<", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
             Text("Halaman ${offset / (page?.limit ?: 10) + 1}", fontSize = 10.sp, color = Muted)
-            Button(modifier = Modifier.heightIn(min = 48.dp), 
+            Button(modifier = Modifier.heightIn(min = 48.dp),
                 onClick = { load(offset + (page?.limit ?: 10), status) },
                 enabled = !loading && page != null && offset + page!!.items.size < page!!.total
             ) { Text(">", fontSize = 20.sp, fontWeight = FontWeight.Bold) }
@@ -149,26 +149,25 @@ private fun TransactionCard(item: AdminTransactionData) {
             OutlinedButton(
                 onClick = {
                     val statusLabel = when (item.status.lowercase()) {
-                        "success" -> "Sukses"
-                        "failed" -> "Gagal"
-                        "pending" -> "Menunggu"
-                        else -> item.status.ifBlank { "Tidak diketahui" }
+                        "success" -> "Transaksi sukses"
+                        "failed" -> "Transaksi gagal"
+                        "pending" -> "Transaksi menunggu"
+                        else -> "Status transaksi: ${item.status.ifBlank { "Tidak diketahui" }}"
                     }
-                    val complaint = """
-                        KOMPLAIN TRANSAKSI NCPULSA
-                        ID Transaksi: ${item.id.ifBlank { "Belum tersedia" }}
-                        Nomor Tujuan: ${item.destination.ifBlank { "Belum tersedia" }}
-                        Tanggal/Jam: ${item.createdAt.takeIf { it.isNotBlank() }?.let(::formatWib) ?: "Belum tersedia"}
-                        Serial Number (SN): ${item.serialNumber.ifBlank { "Belum tersedia" }}
+                    val summary = """
+                        Produk: ${item.productName.ifBlank { "Belum tersedia" }}
+                        Nomor tujuan: ${item.destination.ifBlank { "Belum tersedia" }}
+                        Harga: ${formatRupiah(item.sellingPrice)} harga jual
+                        Serial number: ${item.serialNumber.ifBlank { "Belum tersedia" }}
                         Status: $statusLabel
                     """.trimIndent()
                     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    clipboard.setPrimaryClip(ClipData.newPlainText("Detail Komplain Transaksi NcPulsa", complaint))
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Detail Transaksi NcPulsa", summary))
                     Toast.makeText(context, "Detail transaksi berhasil disalin", Toast.LENGTH_SHORT).show()
                 },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp)
             ) {
-                Text("Salin Detail untuk Komplain", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text("Salin Transaksi", fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
             }
         }
     }
