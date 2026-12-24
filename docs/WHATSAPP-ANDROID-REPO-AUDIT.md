@@ -2,7 +2,8 @@
 
 Tanggal audit: 2026-12-25
 Branch yang diperiksa: `feature/whatsapp-local-bot-design`
-Commit saat audit: `d2e005169298674e7298acabe5ae36f52fc3e672`
+Commit aplikasi saat audit awal: `d2e005169298674e7298acabe5ae36f52fc3e672`
+Commit audit dokumen: `78fe88c12027b06898e2bda21a27e6f07c45dd27`
 
 ## Hasil audit konfigurasi saat ini
 
@@ -35,12 +36,35 @@ Kesimpulan: belum ada lifecycle service lokal. Penambahan service harus dirancan
 
 Kesimpulan: jika JNI diputuskan, toolchain NDK/CMake dan validasi checksum runtime harus ditambahkan dalam workflow terpisah/terkontrol terlebih dahulu. Jangan jalankan workflow build APK sebagai jalan pintas.
 
+## Verifikasi sumber runtime lanjutan
+
+- Halaman rilis upstream `fogtape/nodejs-mobile` untuk tag `v24.22.1-0` berhasil dibuka.
+- Rilis menandainya sebagai prerelease dan menyatakan basisnya adalah security release resmi Node.js `v24.22.1`, dengan tujuh perbaikan CVE pada lini tersebut.
+- Rilis menyatakan ABI Android arm64-v8a, armeabi-v7a dan x86_64 tersedia, serta menyebut full/lite archive dengan headers dan file `SHA256SUMS`.
+- Release page juga menjelaskan bahwa Android mempertahankan JIT dan native WebAssembly; hal ini relevan untuk uji dependency Baileys.
+- GitHub UI pada halaman rilis gagal memuat daftar asset ketika diperiksa melalui browser. Konektor GitHub dapat membaca metadata asset, tetapi endpoint fetch yang tersedia menolak transfer bytes biner. Karena itu ZIP dan `SHA256SUMS` belum diunduh ke workspace.
+- Digest dari metadata asset GitHub yang dicatat di dokumen rencana adalah `d6fd9f610fe5d81fede8f0d400c5a62723247725a19831835f15abf4f0604250`. Ini belum diverifikasi secara independen dari arsip atau dibandingkan dengan isi manifest SHA256SUMS. Jangan menyebut checksum arsip sudah lolos.
+- Dokumentasi upstream yang ditemukan menyebut penggunaan NDK r24 pada proyek nodejs-mobile generasi sebelumnya. Itu bukan bukti bahwa r24 adalah toolchain yang tepat untuk tag `v24.22.1-0`; versi NDK/CMake untuk rilis ini harus diambil dari recipe/build workflow yang tepat setelah sumber build diverifikasi.
+
+Sumber:
+- `https://github.com/fogtape/nodejs-mobile/releases/tag/v24.22.1-0`
+- `https://github.com/fogtape/nodejs-mobile/blob/recipe/docs/EMBEDDING.md`
+- `https://developer.android.com/ndk/guides/cmake`
+
+## Status Pull Request saat audit lanjutan
+
+- PR #45 masih Open dan Draft.
+- GitHub melaporkan `mergeable=false` pada pemeriksaan terakhir. Penyebab konflik belum berhasil dipastikan dari endpoint yang tersedia; jangan merge atau menganggap branch siap merge.
+- Head PR pada pemeriksaan terakhir: `78fe88c12027b06898e2bda21a27e6f07c45dd27`.
+- Tidak ada workflow run pada commit dokumentasi audit tersebut.
+- Tidak ada merge, APK build, deployment, atau perubahan pada OTP existing.
+
 ## Blocker yang wajib ditutup sebelum implementasi JNI
 
-1. Unduh full archive upstream `nodejs-mobile-android-24.22.1-0.zip` dari URL yang dipatok.
+1. Dapatkan full archive upstream `nodejs-mobile-android-24.22.1-0.zip` melalui jalur unduh yang benar-benar mengembalikan bytes.
 2. Cocokkan hash hasil unduhan dengan GitHub asset digest dan isi file upstream `SHA256SUMS`; catat hasil independen.
 3. Periksa struktur ZIP, ABI `arm64-v8a`, `libnode.so`, header `node.h`/V8, dan seluruh file pendukung.
-4. Tentukan NDK/CMake version yang kompatibel dengan archive/toolchain; pin versinya. Jangan menebak.
+4. Baca recipe/build workflow untuk menentukan NDK/CMake yang benar-benar dipakai menghasilkan rilis tersebut; jangan menebak dari dokumentasi versi lama.
 5. Buat JNI bridge minimal di modul terisolasi dan uji hanya pemanggilan runtime/version tanpa Baileys atau pengiriman pesan.
 6. Jalankan smoke test pada perangkat fisik arm64 sebelum menambah service/QR.
 7. Baru setelah runtime boot stabil, uji Baileys ESM dan dependensi Rust/WASM pada runtime persis tersebut.
