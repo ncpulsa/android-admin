@@ -429,9 +429,9 @@ private fun AdminTopBar(
     )
 }
 
-// Full-screen workspaces such as Live Chat keep the entire vertical area.
+// Keep bottom navigation on the main dashboard only; work pages use the full screen.
 private fun shouldShowBottomNavigation(menu: String): Boolean =
-    menu in setOf("Ringkasan", "Transaksi", "Deposit", "Profil")
+    menu == "Ringkasan"
 
 @Composable
 private fun AdminScreenContent(
