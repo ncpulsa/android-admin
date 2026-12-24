@@ -55,10 +55,19 @@ Sumber:
 
 - PR #45 masih Open dan Draft.
 - GitHub melaporkan `mergeable=false` pada pemeriksaan terakhir. Penyebab konflik belum berhasil dipastikan dari endpoint yang tersedia; jangan merge atau menganggap branch siap merge.
-- Head PR pada pemeriksaan terakhir: `78fe88c12027b06898e2bda21a27e6f07c45dd27`.
-- Tidak ada workflow run pada commit dokumentasi audit tersebut.
+- Head PR pada pemeriksaan terakhir: `c2fc8d66d7f0a6aaf5bb3818afe40069b8075c13`.
+- Compare terhadap base PR menunjukkan 30 commit ahead dan 0 commit behind. Namun endpoint PR tetap melaporkan `mergeable=false`; status mergeability belum dianggap beres sampai GitHub mengonfirmasi ulang.
+- Tidak ada workflow run pada commit dokumentasi audit terbaru.
 - Tidak ada merge, APK build, deployment, atau perubahan pada OTP existing.
 
+
+## Review statis UI dan navigasi (pemeriksaan lanjutan)
+
+- Menu Server WhatsApp berada di Pengaturan dan dibatasi untuk Super Admin melalui `superAdminOnly`.
+- Halaman hanya menyatakan provider cadangan belum dikonfigurasi/tidak terhubung; tidak ada tombol kirim, pairing QR, atau status online palsu.
+- Routing `AdminShell` memetakan menu Server WhatsApp ke layar terpisah. Perubahan import/routing tidak mengubah layar `WhatsAppOtpScreen`.
+- Compare PR terhadap base menunjukkan hanya 8 file: 5 file UI/navigation dan 3 dokumen. Tidak ada file provider/repository OTP, endpoint, API, Worker, D1, atau APK Member dalam diff.
+- Pemeriksaan ini statis saja; belum membuktikan kompilasi, permission enforcement server, atau runtime.
 
 ## Verifikasi build recipe upstream (pemeriksaan lanjutan)
 
