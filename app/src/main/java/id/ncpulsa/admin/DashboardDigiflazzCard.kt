@@ -19,6 +19,11 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,8 +49,19 @@ fun DashboardDigiflazzCard(
     loading: Boolean,
     error: String?,
     compact: Boolean = false,
-    onRefresh: () -> Unit
+    showDepositButton: Boolean = true,
+    onRefresh: () -> Unit,
+    onDeposit: () -> Unit = {}
 ) {
+    val context = LocalContext.current
+    val copyBalance: () -> Unit = {
+        amount?.let { value ->
+            val rawAmount = value.toLong().toString()
+            val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Saldo Digiflazz", rawAmount))
+            android.widget.Toast.makeText(context, "Saldo Digiflazz disalin", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
     val formattedAmount = amount?.let {
         NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
             maximumFractionDigits = 0
@@ -134,6 +150,16 @@ fun DashboardDigiflazzCard(
                                 )
                             }
                         }
+                        if (amount != null && !loading) {
+                            IconButton(onClick = copyBalance, modifier = Modifier.size(30.dp)) {
+                                Icon(Icons.Default.ContentCopy, contentDescription = "Salin saldo Digiflazz", tint = Color.White, modifier = Modifier.size(16.dp))
+                            }
+                        }
+                        if (showDepositButton) {
+                            TextButton(onClick = onDeposit, contentPadding = PaddingValues(horizontal = 5.dp, vertical = 0.dp)) {
+                                Text("Deposit", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                            }
+                        }
                         if (loading) {
                             CircularProgressIndicator(
                                 modifier = Modifier.size(19.dp),
@@ -141,7 +167,7 @@ fun DashboardDigiflazzCard(
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
+                            IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) {
                                 Icon(
                                     Icons.Default.Refresh,
                                     contentDescription = "Refresh saldo Digiflazz",
@@ -234,6 +260,29 @@ fun DashboardDigiflazzCard(
                         }
                         if (error != null) {
                             Text(error, color = Color(0xFFFFE1DE), fontSize = 11.sp)
+                        }
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (amount != null) {
+                                TextButton(onClick = copyBalance, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)) {
+                                    Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color.White)
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Salin saldo", color = Color.White, fontSize = 10.sp)
+                                }
+                            }
+                            if (showDepositButton) {
+                                OutlinedButton(
+                                    onClick = onDeposit,
+                                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.9f)),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 4.dp)
+                                ) {
+                                    Text("Deposit", fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                                }
+                            }
                         }
                     }
                 }
