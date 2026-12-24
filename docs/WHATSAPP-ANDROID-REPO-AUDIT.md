@@ -59,6 +59,27 @@ Sumber:
 - Tidak ada workflow run pada commit dokumentasi audit tersebut.
 - Tidak ada merge, APK build, deployment, atau perubahan pada OTP existing.
 
+
+## Verifikasi build recipe upstream (pemeriksaan lanjutan)
+
+Dokumentasi recipe branch upstream berhasil dibaca langsung dari repository:
+
+- `docs/BUILDING.md` menetapkan Android build pada host Linux, bukan macOS.
+- Versi NDK yang dipatok recipe saat ini adalah **r27d / 27.3.13750724**; contoh perintah memakai Android SDK minimum 24 dan helper `tools/android_build.sh`.
+- Output ABI yang diharapkan adalah `armeabi-v7a`, `arm64-v8a`, dan `x86_64`.
+- `docs/TESTING.md` juga mengonfirmasi NDK r27d, JDK 17 dan Linux untuk pengujian Android. CI upstream memakai emulator x86_64 untuk curated test; physical-device smoke upstream hanya tersedia pada jalur rilis dan memakai perangkat Android arm64 melalui BrowserStack. Itu bukan bukti pengujian di Oppo Reno 5 milik pengguna.
+- `docs/EMBEDDING.md` menetapkan `TMPDIR=getCacheDir()`, data persisten/device-bound di `getNoBackupFilesDir()`, dan HOME di direktori aplikasi yang sesuai. `getFilesDir()` tidak cocok untuk session device-bound karena dapat ikut auto-backup.
+- FAQ upstream menyatakan hanya satu instance Node yang didukung dalam satu proses. Ini mendukung keputusan satu runtime Node per proses Android; jangan membuat beberapa instance atau restart runtime di proses yang sama.
+- Recipe build Android memakai NDK r27d. Dokumentasi lama yang menyebut NDK r24 berasal dari project nodejs-mobile generasi sebelumnya dan **tidak boleh dipakai** untuk menetapkan toolchain rilis ini.
+
+Rujukan upstream yang dibaca:
+- `https://github.com/fogtape/nodejs-mobile/blob/recipe/docs/BUILDING.md`
+- `https://github.com/fogtape/nodejs-mobile/blob/recipe/docs/TESTING.md`
+- `https://github.com/fogtape/nodejs-mobile/blob/recipe/docs/EMBEDDING.md`
+- `https://github.com/fogtape/nodejs-mobile/blob/recipe/docs/FAQ.md`
+
+Catatan: ini menetapkan versi NDK recipe upstream, bukan berarti konfigurasi JNI NcPulsa sudah dibuat atau diuji. ZIP runtime tetap belum diunduh dan belum diverifikasi hash-nya.
+
 ## Blocker yang wajib ditutup sebelum implementasi JNI
 
 1. Dapatkan full archive upstream `nodejs-mobile-android-24.22.1-0.zip` melalui jalur unduh yang benar-benar mengembalikan bytes.
