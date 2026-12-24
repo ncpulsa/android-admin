@@ -127,6 +127,36 @@ Layar ini harus native Compose dan mengikuti tema teal NcPulsa. Jangan mengubah 
 6. Uji nomor tidak terdaftar, akun nonaktif, tombol Kembali/Batal, harga berubah, saldo kurang, pesan duplikat, timeout, reconnect, dan pembersihan tengah malam.
 7. Tidak ada merge PR, build APK, perubahan Worker/D1/produksi, atau tindakan finansial tanpa persetujuan yang sesuai.
 
+
+## Audit awal APK Admin (read-only)
+
+Diperiksa dari branch `main` sebelum implementasi:
+
+- Aplikasi memakai Kotlin + Jetpack Compose.
+- `minSdk = 24`, `compileSdk = 35`, `targetSdk = 35`, Java 17.
+- Manifest saat ini sudah meminta `INTERNET` dan `POST_NOTIFICATIONS`, tetapi belum mendeklarasikan izin Foreground Service atau service WhatsApp.
+- `MainActivity` membuat kanal notifikasi NcPulsa yang sudah ada; jangan mengganti kanal FCM.
+- Menu **WhatsApp OTP** saat ini mengelola provider OTP melalui backend; menu **WhatsApp CS** hanya mengelola nomor kontak CS dan menyatakan gateway WhatsApp lama dihentikan.
+- Kedua menu lama harus tetap dipertahankan. Fitur **Server WhatsApp** harus menjadi menu terpisah dan tidak boleh mengambil alih provider OTP yang sedang berjalan.
+- Repository Admin API saat ini adalah klien aplikasi untuk backend NcPulsa; belum ditemukan kontrak transport WhatsApp lokal yang dapat dipakai tanpa integrasi baru.
+- Karena belum ada transport lokal yang nyata dan teruji, service yang tampak "Online" tanpa benar-benar dapat menerima pesan akan menyesatkan. Jangan menampilkan status Online palsu.
+
+## Batas tahap implementasi berikutnya
+
+Yang dapat disiapkan secara aman sebelum adapter transport tersedia:
+- Menu native **Server WhatsApp** dengan status eksplisit "Belum dikonfigurasi" / "Transport belum tersedia".
+- Model status dan pengaturan lokal (toggle tidak boleh mengklaim bot berjalan).
+- Menu engine percakapan murni dan unit test dengan fake transport.
+- Pembersihan SQLite lokal pukul 00:00 Asia/Jakarta dan pengujian retensi.
+- Foreground Service hanya boleh diaktifkan setelah adapter transport nyata tersedia, sehingga notifikasi permanen selalu mencerminkan pekerjaan nyata, bukan service kosong.
+
+Tidak boleh:
+- Mengendalikan aplikasi WhatsApp konsumen melalui Accessibility/UI automation.
+- Reverse engineer, menyalin, atau mengimplementasikan protokol privat WhatsApp Web.
+- Menyimpan token/OTP dalam source code atau log.
+- Menampilkan QR palsu atau status koneksi palsu.
+- Mengubah provider OTP Fonnte/HTTP yang ada, kecuali ada keputusan migrasi terpisah.
+
 ## Referensi
 
 - Meta, Cloud API vs. On-Premises API: https://developers.facebook.com/docs/whatsapp/cloud-vs-onprem/
