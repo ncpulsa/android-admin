@@ -150,7 +150,9 @@ internal fun DashboardScreen(
                 loading = digiflazzLoading,
                 error = digiflazzError,
                 compact = compactBalance,
-                onRefresh = onRefreshDigiflazz
+                showDepositButton = menuItems.contains("Deposit Digiflazz"),
+                onRefresh = onRefreshDigiflazz,
+                onDeposit = { onNavigate("Deposit Digiflazz") }
             )
         }
 
