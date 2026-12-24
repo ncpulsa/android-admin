@@ -47,6 +47,7 @@ import id.ncpulsa.admin.features.catalog.ProductsScreen
 import id.ncpulsa.admin.features.catalog.CategoriesScreen
 import id.ncpulsa.admin.features.catalog.PricingScreen
 import id.ncpulsa.admin.features.provider.ProviderScreen
+import id.ncpulsa.admin.features.provider.DigiflazzDepositScreen
 import id.ncpulsa.admin.features.provider.CatalogProviderScreen
 import id.ncpulsa.admin.features.communication.WhatsAppOtpScreen
 import id.ncpulsa.admin.features.communication.WhatsAppCsScreen
@@ -484,6 +485,7 @@ private fun AdminScreenContent(
         "Keamanan Identitas" -> IdentitySecurityScreen(modifier = modifier)
         "Akun Demo Play Store" -> DemoAccountScreen(modifier = modifier)
         "Deposit" -> DepositsScreen(modifier = modifier)
+        "Deposit Digiflazz" -> DigiflazzDepositScreen(modifier = modifier)
         "Wallet" -> WalletScreen(modifier = modifier)
         "Komisi" -> CommissionsScreen(modifier = modifier)
         "Laporan" -> ReportsScreen(modifier = modifier)
