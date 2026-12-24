@@ -289,7 +289,7 @@ private fun ChatInbox(
         OutlinedTextField(
             value = search,
             onValueChange = onSearch,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(top = 8.dp),
             singleLine = true,
             shape = RoundedCornerShape(24.dp),
             placeholder = { Text("Cari nama atau pesan", fontSize = 13.sp) },
