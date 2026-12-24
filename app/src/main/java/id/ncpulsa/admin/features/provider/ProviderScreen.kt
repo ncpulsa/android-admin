@@ -45,9 +45,8 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
     var confirmProduction by remember { mutableStateOf<Boolean?>(null) }
     var depositAccountType by remember { mutableStateOf("individual") }
     var depositBank by remember { mutableStateOf("Flip") }
-    var depositAmount by remember { mutableStateOf("100000") }
+    var depositAmount by remember { mutableStateOf("200000") }
     var depositOwner by remember { mutableStateOf("") }
-    var depositRef by remember { mutableStateOf("") }
     var depositResult by remember { mutableStateOf<org.json.JSONObject?>(null) }
 
     fun load() {
@@ -118,63 +117,6 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                         actionLoading = false
                                     }
                                 }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Tes Ping Webhook", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-                        }
-                    }
-                }
-                if (privileged) item {
-                    Card {
-                        Column(Modifier.fillMaxWidth().padding(13.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Deposit saldo Digiflazz", style = MaterialTheme.typography.titleMedium)
-                            Text("Buat tiket untuk menambah saldo akun Buyer Digiflazz. Ini bukan deposit member NcPulsa.", color = Muted, fontSize = 11.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                FilterChip(selected = depositAccountType == "individual", onClick = {
-                                    depositAccountType = "individual"; depositBank = "Flip"; depositResult = null
-                                }, label = { Text("Perorangan") })
-                                FilterChip(selected = depositAccountType == "company", onClick = {
-                                    depositAccountType = "company"; depositBank = "BCA"; depositResult = null
-                                }, label = { Text("Perusahaan") })
-                            }
-                            Text("Metode pembayaran", color = Muted, fontSize = 11.sp)
-                            val methods = if (depositAccountType == "individual") listOf("Flip", "ShopeePay") else listOf("BCA", "MANDIRI", "BRI", "BNI")
-                            methods.chunked(2).forEach { methodRow ->
-                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    methodRow.forEach { method ->
-                                        FilterChip(selected = depositBank == method, onClick = { depositBank = method; depositResult = null },
-                                            label = { Text(method) })
-                                    }
-                                }
-                            }
-                            OutlinedTextField(depositAmount, { value -> if (value.length <= 12 && value.all(Char::isDigit)) depositAmount = value },
-                                modifier = Modifier.fillMaxWidth(), label = { Text("Nominal deposit (Rp)") }, singleLine = true)
-                            OutlinedTextField(depositOwner, { if (it.length <= 100) depositOwner = it },
-                                modifier = Modifier.fillMaxWidth(), label = { Text("Nama pemilik rekening / akun") }, singleLine = true)
-                            OutlinedTextField(depositRef, { if (it.length <= 50) depositRef = it },
-                                modifier = Modifier.fillMaxWidth(), label = { Text("Ref ID unik") }, singleLine = true)
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(enabled = !actionLoading, onClick = {
-                                    depositRef = "NP" + java.util.UUID.randomUUID().toString().replace("-", "").take(16).uppercase()
-                                }) { Text("Buat Ref ID") }
-                                Button(enabled = !actionLoading && (depositAmount.toLongOrNull()?.let { it in 10_000L..1_000_000_000L } == true) &&
-                                    depositOwner.isNotBlank() && depositRef.matches(Regex("[A-Za-z0-9._-]{3,50}")),
-                                    onClick = {
-                                        scope.launch {
-                                            actionLoading = true; error = null; depositResult = null
-                                            runCatching { repo.createDigiflazzDeposit(depositAmount.toLong(), depositAccountType, depositBank, depositOwner, depositRef) }
-                                                .onSuccess { result ->
-                                                    depositResult = result
-                                                    message = "Tiket deposit berhasil diminta. Periksa nominal akhir dan catatan transfer."
-                                                }.onFailure { error = it.message ?: "Tiket deposit gagal dibuat." }
-                                            actionLoading = false
-                                        }
-                                    }) { Text(if (actionLoading) "Memproses…" else "Buat tiket deposit") }
-                            }
-                            depositResult?.optJSONObject("data")?.let { ticket ->
-                                InfoCard("Metode", ticket.optString("payment_method", depositBank))
-                                InfoCard("Tujuan transfer", ticket.optString("bank", depositBank) + " • " + ticket.optString("account_no", "-"))
-                                InfoCard("Nominal yang harus ditransfer", "Rp " + ticket.optLong("amount").toString())
-                                InfoCard("Catatan transfer", ticket.optString("notes", "-"))
-                                Text("Transfer tepat sesuai nominal akhir dan catatan yang diberikan Digiflazz. Jika permintaan timeout atau hasil belum pasti, periksa Riwayat API sebelum mencoba lagi.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
-                            }
                         }
                     }
                 }
