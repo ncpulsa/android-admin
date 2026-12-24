@@ -135,11 +135,13 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                 }, label = { Text("Perusahaan") })
                             }
                             Text("Metode pembayaran", color = Muted, fontSize = 11.sp)
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                val methods = if (depositAccountType == "individual") listOf("Flip", "ShopeePay") else listOf("BCA", "MANDIRI", "BRI", "BNI")
-                                methods.forEach { method ->
-                                    FilterChip(selected = depositBank == method, onClick = { depositBank = method; depositResult = null },
-                                        label = { Text(method) })
+                            val methods = if (depositAccountType == "individual") listOf("Flip", "ShopeePay") else listOf("BCA", "MANDIRI", "BRI", "BNI")
+                            methods.chunked(2).forEach { methodRow ->
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    methodRow.forEach { method ->
+                                        FilterChip(selected = depositBank == method, onClick = { depositBank = method; depositResult = null },
+                                            label = { Text(method) })
+                                    }
                                 }
                             }
                             OutlinedTextField(depositAmount, { value -> if (value.length <= 12 && value.all(Char::isDigit)) depositAmount = value },
@@ -152,7 +154,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                 OutlinedButton(enabled = !actionLoading, onClick = {
                                     depositRef = "NP" + java.util.UUID.randomUUID().toString().replace("-", "").take(16).uppercase()
                                 }) { Text("Buat Ref ID") }
-                                Button(enabled = !actionLoading && depositAmount.toLongOrNull() in 10_000L..1_000_000_000L &&
+                                Button(enabled = !actionLoading && (depositAmount.toLongOrNull()?.let { it in 10_000L..1_000_000_000L } == true) &&
                                     depositOwner.isNotBlank() && depositRef.matches(Regex("[A-Za-z0-9._-]{3,50}")),
                                     onClick = {
                                         scope.launch {
