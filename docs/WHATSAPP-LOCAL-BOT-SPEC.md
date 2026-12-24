@@ -157,6 +157,39 @@ Tidak boleh:
 - Menampilkan QR palsu atau status koneksi palsu.
 - Mengubah provider OTP Fonnte/HTTP yang ada, kecuali ada keputusan migrasi terpisah.
 
+
+## Standar kerapian UI dan efisiensi (wajib)
+
+### Tampilan
+- Gunakan satu halaman ringkas dengan hierarki jelas: status server di bagian atas, kontrol utama di bawahnya, lalu pengaturan dan riwayat.
+- Prioritaskan kartu sederhana, jarak konsisten, teks singkat, ikon yang sudah tersedia di proyek, dan warna teal/putih NcPulsa. Hindari gradien berat, animasi dekoratif, grafik, serta elemen berulang.
+- Tampilkan status dengan teks yang jelas: **Aktif**, **Terhenti**, **Menghubungkan**, **Perlu tindakan**, atau **Transport belum tersedia**. Warna tidak boleh menjadi satu-satunya pembeda.
+- Tombol utama hanya satu aksi paling penting sesuai keadaan. Aksi berisiko seperti Putuskan Server harus meminta konfirmasi; jangan menumpuk tombol yang jarang dipakai di halaman utama.
+- Gunakan komponen Compose yang sudah ada dan pola popup/alert NcPulsa. Jangan menambahkan library UI baru hanya untuk tampilan.
+- Layout harus responsif pada layar kecil; tidak boleh ada teks terpotong, tombol bertumpuk, atau halaman yang memerlukan scroll horizontal.
+- Aksesibilitas: ukuran sentuh memadai, contentDescription untuk ikon, kontras teks terbaca, dan dukungan font scale Android.
+
+### Efisiensi aplikasi dan layanan
+- Hindari dependency baru kecuali benar-benar diperlukan dan disetujui setelah audit.
+- Tidak ada polling berkala untuk status atau pesan. Gunakan callback/event transport; retry hanya saat diperlukan dengan exponential backoff dan jitter.
+- Jangan menjalankan pekerjaan jaringan, parsing katalog, atau query riwayat pada main thread.
+- Batasi riwayat yang ditampilkan (misalnya 20 item terbaru per halaman); baca dari database secara paginated.
+- Jangan memuat seluruh katalog/percakapan ke memori. Cache hanya data kecil yang masih berlaku dan batasi ukurannya.
+- Hindari animasi tak perlu, timer UI yang terus memperbarui layar, service ganda, wakelock permanen, serta proses yang hidup ketika server OFF.
+- Saat Server OFF, tidak boleh ada foreground service, koneksi jaringan bot, atau pekerjaan retry bot yang terus berjalan.
+- Saat tidak ada pesan, layanan harus idle tanpa loop aktif; notifikasi status diperbarui hanya saat state berubah, bukan setiap detik.
+- Database riwayat lokal memakai indeks seperlunya dan retensi 24 jam; jangan menyimpan media atau payload besar.
+- Pisahkan lifecycle UI dari lifecycle service agar membuka/menutup halaman tidak membuat koneksi ulang.
+
+### Kriteria penerimaan sebelum rilis
+- UI diuji pada lebar layar sekitar 360 dp dan font scale besar.
+- Tidak ada crash saat membuka/menutup halaman, menyalakan/mematikan server, kehilangan jaringan, atau logout admin.
+- Ketika OFF, tidak ada service atau retry bot aktif.
+- Ketika idle, tidak ada loop polling dan penggunaan CPU harus mendekati idle normal aplikasi.
+- Uji penggunaan RAM, baterai, dan jaringan pada Oppo Reno 5 Android 13 serta Redmi 12; bandingkan kondisi server OFF, server ON idle, dan saat menerima pesan.
+- Semua menu/fitur lama tetap tersedia dan berfungsi; tidak boleh ada regresi WhatsApp OTP, WhatsApp CS, FCM, login, atau navigasi.
+- Build APK Admin hanya Release dan hanya setelah izin build eksplisit. APK Member tidak disentuh.
+
 ## Referensi
 
 - Meta, Cloud API vs. On-Premises API: https://developers.facebook.com/docs/whatsapp/cloud-vs-onprem/
