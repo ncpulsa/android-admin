@@ -9,9 +9,17 @@ Pinned experiment inputs:
 - Runtime project: `fogtape/nodejs-mobile`
 - Runtime line: Node.js 24 LTS, upstream base tag `v24.22.1`
 - Runtime release tag: `v24.22.1-0` (prerelease)
+- Runtime source recipe commit: `d4aedf536d035bf4eeab7a7a6e18b73d154d0ea5`
+- Android full archive: [nodejs-mobile-android-24.22.1-0.zip](https://github.com/fogtape/nodejs-mobile/releases/download/v24.22.1-0/nodejs-mobile-android-24.22.1-0.zip)
+- GitHub release asset ID: `666076243`
+- Archive size reported by GitHub: `112853733` bytes
+- Expected SHA-256 reported by GitHub release asset metadata: `d6fd9f610fe5d81fede8f0d400c5a62723247725a19831835f15abf4f0604250`
+- SHA256SUMS asset ID: `666076249` (410 bytes)
 - Baileys package: `@whiskeysockets/baileys`
 - Baileys version candidate: `7.3.0` (exact pin only; re-check advisory status before installation)
 - Baileys minimum engine: Node.js 20.0.0
+
+The SHA-256 above is the digest exposed by GitHub's release asset metadata. The archive has **not yet been downloaded and independently hashed in this workspace**, and the text contents of `SHA256SUMS` have not yet been retrieved. Do not treat this as completed archive verification or integrate the binary until a downloaded archive independently matches this digest and the upstream checksum manifest.
 
 Do not use Baileys versions 7.1.1 through 7.2.1 because the upstream project warns of a critical vulnerability. Do not use floating `latest`, semver ranges, GitHub edge builds, or an unreviewed transitive dependency update.
 
@@ -23,13 +31,12 @@ Baileys requires Node.js 20 or newer. The approved mobile runtime line is Node.j
 
 Before adding any runtime binary to the APK:
 
-1. Select the full Android runtime archive for `v24.22.1-0`; do not use the lite flavor without a separate feature audit.
-2. Download only from the upstream GitHub release.
-3. Verify the archive against the upstream `SHA256SUMS` file.
-4. Record the exact asset URL, archive SHA-256, extracted library SHA-256, release tag and source commit in the build manifest.
-5. Reject missing checksum, mismatch, unexpected ABI, missing headers, or unrecognized archive layout.
-6. Keep binary artifacts out of source control. Fetch the pinned and verified artifact in a dedicated build step or store it in an approved immutable artifact location.
-7. Initially validate `arm64-v8a`, matching the primary Android test device. Do not claim `armeabi-v7a` or `x86_64` support until each ABI is packaged and tested.
+1. Download only the pinned full Android archive from the upstream GitHub release.
+2. Retrieve and verify the archive against the upstream `SHA256SUMS` file and the expected SHA-256 recorded above.
+3. Record the exact asset URL, archive SHA-256, extracted library SHA-256, release tag and source commit in the build manifest.
+4. Reject missing checksum, mismatch, unexpected ABI, missing headers, or unrecognized archive layout.
+5. Keep binary artifacts out of source control. Fetch the pinned and verified artifact in a dedicated build step or store it in an approved immutable artifact location.
+6. Initially validate `arm64-v8a`, matching the primary Android test device. Do not claim `armeabi-v7a` or `x86_64` support until each ABI is packaged and tested.
 
 The runtime is prerelease. It must be treated as experimental even if upstream labels the Node.js line LTS.
 
@@ -58,7 +65,7 @@ The runtime is prerelease. It must be treated as experimental even if upstream l
 
 ## Required spike tests
 
-1. Verify runtime archive checksums and inspect packaged ABIs.
+1. Independently verify runtime archive checksum and inspect packaged ABIs.
 2. Verify the native bridge uses the matching `node.h`/V8 headers and exactly one runtime instance; exercise controlled shutdown and fatal-error handling.
 3. Boot embedded Node in the Admin process on a physical Android arm64 device.
 4. Verify exact `process.version` and the mobile build identifier.
