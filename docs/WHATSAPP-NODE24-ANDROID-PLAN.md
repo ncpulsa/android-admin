@@ -7,7 +7,7 @@ The user approved using a prerelease Android Node.js 24 runtime for development 
 Pinned experiment inputs:
 
 - Runtime project: `fogtape/nodejs-mobile`
-- Runtime line: Node.js 24 LTS
+- Runtime line: Node.js 24 LTS, upstream base tag `v24.22.1`
 - Runtime release tag: `v24.22.1-0` (prerelease)
 - Baileys package: `@whiskeysockets/baileys`
 - Baileys version candidate: `7.3.0` (exact pin only; re-check advisory status before installation)
@@ -17,7 +17,7 @@ Do not use Baileys versions 7.1.1 through 7.2.1 because the upstream project war
 
 ## Why this combination
 
-Baileys requires Node.js 20 or newer. The approved mobile runtime line is Node.js 24 LTS and therefore satisfies the major-version requirement in principle. This is not proof that the native Android runtime can load every Baileys dependency: the Baileys core includes Rust/WASM components, so an actual Android arm64 runtime smoke test is mandatory.
+Baileys requires Node.js 20 or newer. The approved mobile runtime line is Node.js 24 LTS, rebased onto the official Node.js `v24.22.1` security release, and therefore satisfies the major-version requirement in principle. The mobile release itself remains marked prerelease. This is not proof that the native Android runtime can load every Baileys dependency: the Baileys core includes Rust/WASM components, so an actual Android arm64 runtime smoke test is mandatory.
 
 ## Runtime artifact policy
 
@@ -33,7 +33,7 @@ Before adding any runtime binary to the APK:
 
 The runtime is prerelease. It must be treated as experimental even if upstream labels the Node.js line LTS.
 
-## Proposed architecture
+## Embedding constraints from upstream documentation\n\n- The upstream project describes Node as an embeddable native library (`libnode.so` plus headers), with Android ABIs arm64-v8a, armeabi-v7a and x86_64, and 16 KB page-size support.\n- Node must be started in-process through the native embedding API; it is not a shell command and the app must not spawn a child Node executable.\n- Only one Node instance per Android app process is supported. The service/controller must own a single runtime lifecycle.\n- Before startup, set `TMPDIR` to `getCacheDir()`, set `HOME` to a private writable app directory, set working directory to an app-private path, and keep device-bound auth state under `getNoBackupFilesDir()`. Never place auth state in auto-backed-up `getFilesDir()`.\n- Keep V8 heap bounded with `NODE_OPTIONS=--max-old-space-size-percentage=...`; tune only after memory profiling on the target phone. Set `NODE_COMPILE_CACHE` only inside cache storage.\n- Baileys v7 is ESM-only. Package its ESM dependency graph using a reproducible bundle or explicit ESM loader strategy; do not assume CommonJS `require()` will work.\n- Validate Baileys Rust/WASM loading on the exact Android runtime build. A Node version check alone is insufficient.\n\n## Proposed architecture
 
 - Android Admin owns the UI and starts/stops a dedicated foreground service only after explicit admin action.
 - The service hosts the embedded Node runtime in-process through a native/JNI bridge; do not shell out to Termux.
