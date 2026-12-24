@@ -14,6 +14,6 @@ internal object AdminMenuGroups {
         AdminMenuGroup("Transaksi & Keuangan", listOf("Transaksi", "Testing Live", "Deposit", "Rekening Bank", "Wallet", "Laporan")),
         AdminMenuGroup("Promosi", listOf("Promo")),
         AdminMenuGroup("Sistem", listOf("Audit Log")),
-        AdminMenuGroup("Pengaturan", listOf("Provider", "Katalog Provider", "Keamanan Identitas", "Email SMTP", "WhatsApp OTP", "WhatsApp CS", "Google Drive", "Manajemen Admin", "Permintaan Hapus Akun", "Akun Demo Play Store"))
+        AdminMenuGroup("Pengaturan", listOf("Provider", "Katalog Provider", "Keamanan Identitas", "Email SMTP", "WhatsApp OTP", "WhatsApp CS", "Server WhatsApp", "Google Drive", "Manajemen Admin", "Permintaan Hapus Akun", "Akun Demo Play Store"))
     )
 }
