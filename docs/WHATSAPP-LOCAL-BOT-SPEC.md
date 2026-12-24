@@ -1,0 +1,116 @@
+# Rancangan Bot WhatsApp NcPulsa Berbasis Android
+
+Status: rancangan dan keputusan teknis awal; belum ada koneksi WhatsApp, pengiriman pesan, transaksi, OTP, atau perubahan backend yang diaktifkan.
+
+## Tujuan pengguna
+
+- Pengelolaan dari APK Admin NcPulsa native Android.
+- Tidak memakai BSP/penyedia gateway WhatsApp pihak ketiga.
+- Pengguna ingin HP host online = bot aktif; HP host offline = bot ikut offline.
+- Admin memasukkan nomor WhatsApp dan memindai QR untuk memasangkan akun.
+- Hanya nomor yang cocok dengan nomor HP member NcPulsa dan akun yang aktif yang boleh memakai transaksi.
+- Pengalaman bot memakai daftar/tombol bertingkat, bukan mengharuskan pengguna mengetik nama operator.
+- Riwayat pesan masuk/keluar dibersihkan setiap hari pukul 00:00 WIB.
+- APK Member, Admin Panel web, API produksi, Worker, dan database produksi tidak boleh diubah tanpa persetujuan terpisah.
+
+## Keputusan kompatibilitas WhatsApp
+
+Persyaratan "bot WhatsApp resmi, berjalan sepenuhnya di HP, dipasangkan dengan QR, dan otomatis berhenti ketika HP offline" tidak dapat dipenuhi sekaligus melalui API resmi WhatsApp saat ini.
+
+- WhatsApp Business Platform Cloud API adalah API resmi untuk otomasi pesan, termasuk interactive messages, tetapi infrastruktur API di-host oleh Meta; bukan proses bot yang berjalan di HP pengguna.
+- WhatsApp On-Premises API lama telah dihentikan dan versi terakhirnya kedaluwarsa pada 23 Oktober 2025. Itu bukan opsi untuk membangun server mandiri baru.
+- Otomasi dengan mengendalikan aplikasi WhatsApp/WhatsApp Web atau memakai protokol tidak resmi bukan jalur integrasi resmi; berisiko sesi terputus dan akun dibatasi. Jangan mengimplementasikan reverse engineering, scraping, atau otomasi UI WhatsApp sebagai transport produksi.
+- Tidak memakai BSP pihak ketiga masih memungkinkan melalui integrasi langsung ke Meta Cloud API, tetapi itu tetap memakai infrastruktur Meta dan tidak akan ikut offline ketika HP host mati.
+
+Karena itu, jangan mengklaim fitur QR, pairing, pesan masuk/keluar, tombol interaktif, atau bot lokal sudah tersedia sebelum metode transport yang sah dipilih dan diuji. Jangan menaruh token Meta atau kredensial lain di APK.
+
+## Arsitektur aplikasi yang dituju setelah metode transport disetujui
+
+APK Admin tetap menjadi aplikasi Android native. Pisahkan empat komponen agar mudah diaudit:
+
+1. **WhatsApp connection/status** — menampilkan nomor, status, waktu koneksi terakhir, dan status metode transport. QR hanya ditampilkan bila metode resmi yang dipilih memang menyediakan proses pairing QR.
+2. **Bot menu engine** — mengelola state percakapan, menu, navigasi Kembali/Menu Utama/Batal, batas waktu sesi, dan pencegahan perintah ganda.
+3. **NcPulsa transaction adapter** — berkomunikasi dengan API NcPulsa yang sudah ada. API/server tetap menjadi sumber kebenaran harga, saldo, izin, dan hasil transaksi.
+4. **Local message history** — SQLite lokal untuk riwayat operasional sementara, terpisah dari data transaksi dan sesi autentikasi.
+
+Jika di masa depan dipilih transport lokal yang sah, proses latar Android perlu menggunakan Foreground Service dengan notifikasi permanen, deklarasi tipe service sesuai target Android, penanganan boot/reconnect yang sesuai izin, serta panduan pengecualian optimasi baterai. Android tetap dapat menghentikan proses; jangan menjanjikan uptime 100%.
+
+## Aturan otorisasi member
+
+Pada setiap awal percakapan dan setiap tindakan yang berpengaruh pada saldo/transaksi:
+
+- Normalisasi nomor telepon ke format kanonis E.164 (nomor Indonesia menjadi +62; jangan sekadar membandingkan teks mentah).
+- Cocokkan nomor pengirim dengan nomor HP akun NcPulsa melalui endpoint API yang diautentikasi/dirancang khusus.
+- Tolak nomor yang tidak terdaftar, akun nonaktif, atau akun diblokir.
+- Jangan percaya nama profil WhatsApp atau nomor yang diketik pengguna sebagai bukti identitas.
+- Jangan mengembalikan saldo, data akun, atau status transaksi sebelum otorisasi berhasil.
+- Validasi saldo, harga, produk aktif, batas transaksi, dan izin di sisi server pada saat konfirmasi; jangan hanya mengandalkan hasil katalog yang pernah dikirim.
+- Gunakan idempotency key untuk mencegah transaksi ganda ketika pesan diulang atau status jaringan tidak pasti.
+- Simpan kode OTP hanya selama kebutuhan verifikasi; jangan pernah menulis kode OTP ke log pesan.
+
+Endpoint baru atau perubahan API tidak termasuk pekerjaan dokumen ini dan harus diaudit serta disetujui tersendiri.
+
+## Struktur menu percakapan
+
+Pesan masuk apa pun dari nomor yang sudah terdaftar dan aktif dapat membuka menu utama (dengan rate limit agar tidak membanjiri pengguna):
+
+- Pulsa
+- Paket Data
+- Token PLN
+- E-Wallet
+- Voucher Game
+- Cek Transaksi
+- Cek Saldo
+
+Contoh alur:
+
+1. Menu utama → Pulsa.
+2. Pulsa → pilih operator dari tombol/list: Telkomsel, by.U, XL, AXIS, Indosat, Tri, Smartfren.
+3. Operator → daftar produk/nominal aktif yang diambil dari katalog API NcPulsa.
+4. Produk → minta nomor tujuan.
+5. Bot menampilkan ringkasan tujuan, produk, dan harga terbaru.
+6. Member menekan Konfirmasi atau Batal.
+7. Server NcPulsa memvalidasi ulang saldo/harga/akun dan memproses transaksi melalui alur transaksi yang sudah ada.
+8. Bot mengirim hasil final dari status server, bukan mengasumsikan transaksi sukses hanya karena permintaan diterima.
+
+Navigasi yang selalu tersedia: Kembali (satu tingkat), Menu Utama, dan Batal. Untuk daftar panjang, paginasi/kelompokkan pilihan sesuai batas interaktif resmi WhatsApp. Label dan ID tombol harus pendek dan stabil; jangan mengandalkan teks bebas sebagai otorisasi.
+
+## Retensi riwayat pesan
+
+- Simpan pesan masuk/keluar hanya di database lokal aplikasi.
+- Hapus seluruh baris riwayat pesan dan log operasional bot setiap hari pada pukul 00:00 zona waktu `Asia/Jakarta` (WIB), bukan memakai UTC atau zona perangkat yang tidak diverifikasi.
+- Pembersihan menghapus isi pesan, nomor pengirim/tujuan, metadata pesan, dan log error operasional yang terkait.
+- Pembersihan TIDAK menghapus sesi pairing/otentikasi yang sah, pengaturan, konfigurasi bot, token yang disimpan aman, data member, saldo, transaksi, ledger, atau catatan audit server.
+- Gunakan WorkManager untuk pekerjaan pembersihan terjadwal yang tahan proses mati/reboot, lalu lakukan pemeriksaan pembersihan saat aplikasi/layanan dimulai kembali. WorkManager bersifat eksekusi tertunda dan bukan jaminan tepat detik 00:00; jika tepat pada tengah malam wajib, perlu mekanisme alarm yang sesuai izin Android dan tetap fallback saat aplikasi dibuka kembali.
+- Jangan menyimpan media, foto, video, atau lampiran.
+- Riwayat OTP tidak boleh menyimpan kode OTP; cukup status, tujuan yang disamarkan, dan waktu jika kebijakan log mengizinkan.
+
+## Layar APK Admin yang direncanakan
+
+Menu baru **Server WhatsApp** dengan bagian:
+- Nomor WhatsApp / status transport.
+- Hubungkan / putuskan koneksi (hanya bila metode resmi mendukung).
+- Status layanan dan waktu koneksi terakhir.
+- Bot Transaksi ON/OFF.
+- OTP WhatsApp ON/OFF.
+- Pratinjau pohon menu dan pengaturan teks sambutan.
+- Riwayat pesan 24 jam (akan dibersihkan pukul 00:00 WIB).
+- Tombol uji hanya untuk environment non-production; tidak ada transaksi finansial uji di produksi.
+
+Layar ini harus native Compose dan mengikuti tema teal NcPulsa. Jangan mengubah atau menghilangkan menu yang sudah ada.
+
+## Tahapan implementasi aman
+
+1. Selesaikan keputusan transport WhatsApp yang sah dan sesuai kebutuhan offline.
+2. Audit API member, katalog, harga, saldo, transaksi, dan OTP secara read-only.
+3. Buat UI status/kontrol lokal tanpa berpura-pura terhubung.
+4. Implementasikan menu engine dan pengujian unit memakai fake transport.
+5. Implementasikan adapter transport hanya setelah persetujuan eksplisit dan kontrak API jelas.
+6. Uji nomor tidak terdaftar, akun nonaktif, tombol Kembali/Batal, harga berubah, saldo kurang, pesan duplikat, timeout, reconnect, dan pembersihan tengah malam.
+7. Tidak ada merge PR, build APK, perubahan Worker/D1/produksi, atau tindakan finansial tanpa persetujuan yang sesuai.
+
+## Referensi
+
+- Meta, Cloud API vs. On-Premises API: https://developers.facebook.com/docs/whatsapp/cloud-vs-onprem/
+- Meta, On-Premises API sunset: https://developers.facebook.com/docs/whatsapp/on-premises/sunset
+- WhatsApp Terms of Service: https://www.whatsapp.com/legal/terms-of-service
