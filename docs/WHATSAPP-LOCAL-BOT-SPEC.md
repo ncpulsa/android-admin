@@ -25,6 +25,19 @@ Provider OTP utama yang sudah berjalan tetap menjadi jalur utama dan tidak boleh
 5. Pairing QR, tombol koneksi, toggle aktif, dan pengiriman uji tidak boleh ditampilkan sebagai fungsi aktif sebelum adapter transport nyata, aman, dan kompatibel tersedia.
 6. Jangan mengandalkan otomasi UI WhatsApp/Accessibility atau reverse engineering protokol privat sebagai transport produksi. Solusi tidak resmi berisiko memutus sesi atau membatasi akun.
 
+## Transport yang disetujui untuk tahap pengembangan
+
+- Library kandidat: `@whiskeysockets/baileys`, dipatok ke versi stabil yang ditinjau secara eksplisit. Pada saat keputusan ini dibuat, rilis npm terbaru yang ditemukan adalah 7.3.0. Jangan memakai rentang versi mengambang atau edge build.
+- Baileys mensyaratkan Node.js 20.0.0 atau lebih baru. Jangan memasang Baileys pada runtime Node.js 18.
+- Runtime Android yang disetujui untuk eksperimen: `fogtape/nodejs-mobile`, Node.js 24 LTS line, rilis mobile `v24.22.1-0` (prerelease). Persetujuan ini hanya untuk pengembangan dan pengujian, bukan persetujuan produksi.
+- Pin tag runtime, URL artefak, ABI, dan SHA-256 secara eksplisit. Jangan mengunduh artefak tanpa verifikasi checksum. Jika checksum/artefak tidak tersedia atau tidak cocok, hentikan integrasi.
+- Mulai dari Android arm64-v8a yang sesuai perangkat uji; dukungan armeabi-v7a dan x86_64 harus dibuktikan terpisah sebelum dinyatakan tersedia.
+- Gunakan runtime full, bukan lite, kecuali audit fitur membuktikan seluruh kebutuhan Baileys dan dependensinya tersedia pada lite.
+- Baileys membawa core Rust/WASM. Uji pemuatan modul dan handshake nyata pada runtime tertanam; keberhasilan menjalankan `node --version` saja tidak cukup.
+- Node runtime dan Baileys harus menjadi modul terisolasi. Tidak boleh membuka port jaringan ke LAN/public; komunikasi UI-native ke runtime dibatasi ke loopback/IPC yang diautentikasi.
+- Tahap pertama hanya membuktikan runtime boot, dependency load, QR pairing dan reconnect. Pengiriman OTP belum boleh diaktifkan sampai kontrak integrasi, idempotency, penyimpanan sesi dan regression test OTP terpisah disetujui.
+- Karena runtime masih prerelease dan transport tidak resmi, jangan tandai fitur sebagai siap produksi walaupun smoke test lolos.
+
 ## Android dan efisiensi
 
 - Jalankan service latar hanya setelah transport resmi/kompatibel tersedia dan admin mengaktifkannya.
