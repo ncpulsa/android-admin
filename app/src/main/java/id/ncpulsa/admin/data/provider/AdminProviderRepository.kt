@@ -100,9 +100,10 @@ internal class AdminProviderRepository(context: Context) {
         return rows?.let { arr -> (0 until arr.length()).mapNotNull { i ->
             val row = arr.optJSONObject(i) ?: return@mapNotNull null
             val requestRef = row.optString("request_ref")
+            if (requestRef.startsWith("deposit-reservation:")) return@mapNotNull null
             ProviderLog(row.optString("id"), row.optString("mode"), requestRef.substringAfterLast(':'),
                 row.optInt("http_status"), row.optLong("duration_ms"), row.optString("created_at"), "",
-                row.optString("deposit_status"), row.optString("deposit_resolved_at"))
+                row.optString("deposit_status"), row.optString("deposit_resolved_at"), row.optString("deposit_failure_stage"))
         } }?.take(50).orEmpty()
     }
 
