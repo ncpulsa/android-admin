@@ -173,7 +173,7 @@ internal fun ProviderScreen(modifier: Modifier = Modifier) {
                                 InfoCard("Tujuan transfer", ticket.optString("bank", depositBank) + " • " + ticket.optString("account_no", "-"))
                                 InfoCard("Nominal yang harus ditransfer", "Rp " + ticket.optLong("amount").toString())
                                 InfoCard("Catatan transfer", ticket.optString("notes", "-"))
-                                Text("Transfer tepat sesuai nominal akhir dan catatan yang diberikan Digiflazz.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                                Text("Transfer tepat sesuai nominal akhir dan catatan yang diberikan Digiflazz. Jika permintaan timeout atau hasil belum pasti, periksa Riwayat API sebelum mencoba lagi.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
                             }
                         }
                     }
