@@ -50,6 +50,7 @@ import id.ncpulsa.admin.features.provider.ProviderScreen
 import id.ncpulsa.admin.features.provider.CatalogProviderScreen
 import id.ncpulsa.admin.features.communication.WhatsAppOtpScreen
 import id.ncpulsa.admin.features.communication.WhatsAppCsScreen
+import id.ncpulsa.admin.features.communication.WhatsAppServerScreen
 import id.ncpulsa.admin.features.communication.EmailSmtpScreen
 import id.ncpulsa.admin.features.administration.GoogleDriveAdminScreen
 import id.ncpulsa.admin.features.administration.AdminManagementScreen
@@ -495,6 +496,7 @@ private fun AdminScreenContent(
         "Katalog Provider" -> CatalogProviderScreen(modifier = modifier)
         "WhatsApp OTP" -> WhatsAppOtpScreen(modifier = modifier)
         "WhatsApp CS" -> WhatsAppCsScreen(modifier = modifier)
+        "Server WhatsApp" -> WhatsAppServerScreen(modifier = modifier)
         "Email SMTP" -> EmailSmtpScreen(modifier = modifier)
         "Google Drive" -> GoogleDriveAdminScreen(modifier = modifier)
         "Manajemen Admin" -> AdminManagementScreen(modifier = modifier)
