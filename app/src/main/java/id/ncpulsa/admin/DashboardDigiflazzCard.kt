@@ -57,106 +57,91 @@ fun DashboardDigiflazzCard(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize(
-                animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioNoBouncy,
-                    stiffness = Spring.StiffnessMediumLow
-                )
-            ),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF17A2B8)),
-        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Box(
-            Modifier.background(
-                Brush.linearGradient(listOf(Color(0xFF17A2B8), Color(0xFF1596B0)))
-            )
-        ) {
-            if (compact) {
-                Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Icon(
-                        Icons.Default.AccountBalanceWallet,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(19.dp)
-                    )
-                    Spacer(Modifier.width(9.dp))
-                    Column(
-                        Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(1.dp)
-                    ) {
-                        Text(
-                            "SALDO DIGIFLAZZ",
-                            color = Color.White.copy(alpha = 0.82f),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        if (loading) {
-                            CircularProgressIndicator(
-                                color = Color.White,
-                                modifier = Modifier.size(17.dp),
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Text(
-                                formattedAmount,
-                                color = Color.White,
-                                fontSize = 17.sp,
-                                fontWeight = FontWeight.ExtraBold,
-                                maxLines = 1,
-                                softWrap = false
-                            )
-                        }
-                    }
-                    if (loading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(19.dp),
-                            color = Color.White,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
-                            Icon(
-                                Icons.Default.Refresh,
-                                contentDescription = "Refresh saldo Digiflazz",
-                                tint = Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
-                        }
-                    }
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Canvas(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = 14.dp)
+                    .fillMaxWidth()
+                    .height(20.dp)
+            ) {
+                val centerX = size.width / 2f
+                val curve = Path().apply {
+                    moveTo(centerX - 38.dp.toPx(), 0f)
+                    quadraticTo(centerX, 16.dp.toPx(), centerX + 38.dp.toPx(), 0f)
                 }
-            } else {
-                Column(
-                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
+                drawPath(
+                    path = curve,
+                    color = Color(0xFF17A2B8),
+                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
+                )
+            }
+            Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessMediumLow
+                    )
+                ),
+            shape = RoundedCornerShape(20.dp),
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF17A2B8)),
+            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.85f)),
+            elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+            Box(
+                Modifier.background(
+                    Brush.linearGradient(listOf(Color(0xFF17A2B8), Color(0xFF1596B0)))
+                )
+            ) {
+                if (compact) {
                     Row(
-                        Modifier.fillMaxWidth(),
+                        Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             Icons.Default.AccountBalanceWallet,
                             contentDescription = null,
-                            tint = Color.White.copy(alpha = 0.92f),
-                            modifier = Modifier.size(18.dp)
+                            tint = Color.White,
+                            modifier = Modifier.size(19.dp)
                         )
-                        Spacer(Modifier.width(7.dp))
-                        Text(
-                            "SALDO DIGIFLAZZ",
-                            color = Color.White.copy(alpha = 0.88f),
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.weight(1f))
-                        if (!loading) {
-                            IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) {
+                        Spacer(Modifier.width(9.dp))
+                        Column(
+                            Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                        ) {
+                            Text(
+                                "SALDO DIGIFLAZZ",
+                                color = Color.White.copy(alpha = 0.82f),
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                            if (loading) {
+                                CircularProgressIndicator(
+                                    color = Color.White,
+                                    modifier = Modifier.size(17.dp),
+                                    strokeWidth = 2.dp
+                                )
+                            } else {
+                                Text(
+                                    formattedAmount,
+                                    color = Color.White,
+                                    fontSize = 17.sp,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    softWrap = false
+                                )
+                            }
+                        }
+                        if (loading) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(19.dp),
+                                color = Color.White,
+                                strokeWidth = 2.dp
+                            )
+                        } else {
+                            IconButton(onClick = onRefresh, modifier = Modifier.size(32.dp)) {
                                 Icon(
                                     Icons.Default.Refresh,
                                     contentDescription = "Refresh saldo Digiflazz",
@@ -164,77 +149,96 @@ fun DashboardDigiflazzCard(
                                     modifier = Modifier.size(18.dp)
                                 )
                             }
-                        } else {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(19.dp),
-                                color = Color.White,
-                                strokeWidth = 2.dp
-                            )
                         }
-                        Icon(
-                            Icons.Default.VerifiedUser,
-                            contentDescription = "Koneksi provider",
-                            tint = Color.White.copy(alpha = 0.9f),
-                            modifier = Modifier.size(16.dp)
-                        )
                     }
-                    Text(
-                        formattedAmount,
-                        color = Color.White,
-                        fontSize = 23.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 1,
-                        softWrap = false
-                    )
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
+                } else {
+                    Column(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        Column(
-                            Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp)
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                "Saldo provider Digiflazz",
-                                color = Color.White.copy(alpha = 0.8f),
-                                fontSize = 10.sp
+                            Icon(
+                                Icons.Default.AccountBalanceWallet,
+                                contentDescription = null,
+                                tint = Color.White.copy(alpha = 0.92f),
+                                modifier = Modifier.size(18.dp)
                             )
+                            Spacer(Modifier.width(7.dp))
                             Text(
-                                "Mode ${mode.replaceFirstChar { it.uppercase() }}",
-                                color = Color.White,
+                                "SALDO DIGIFLAZZ",
+                                color = Color.White.copy(alpha = 0.88f),
                                 fontSize = 10.sp,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.Bold
+                            )
+                            Spacer(Modifier.weight(1f))
+                            if (!loading) {
+                                IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) {
+                                    Icon(
+                                        Icons.Default.Refresh,
+                                        contentDescription = "Refresh saldo Digiflazz",
+                                        tint = Color.White,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            } else {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(19.dp),
+                                    color = Color.White,
+                                    strokeWidth = 2.dp
+                                )
+                            }
+                            Icon(
+                                Icons.Default.VerifiedUser,
+                                contentDescription = "Koneksi provider",
+                                tint = Color.White.copy(alpha = 0.9f),
+                                modifier = Modifier.size(16.dp)
                             )
                         }
                         Text(
-                            "Provider aktif",
+                            formattedAmount,
                             color = Color.White,
-                            fontSize = 10.sp,
-                            fontWeight = FontWeight.Bold
+                            fontSize = 23.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            maxLines = 1,
+                            softWrap = false
                         )
-                    }
-                    if (error != null) {
-                        Text(error, color = Color(0xFFFFE1DE), fontSize = 11.sp)
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(
+                                Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(1.dp)
+                            ) {
+                                Text(
+                                    "Saldo provider Digiflazz",
+                                    color = Color.White.copy(alpha = 0.8f),
+                                    fontSize = 10.sp
+                                )
+                                Text(
+                                    "Mode ${mode.replaceFirstChar { it.uppercase() }}",
+                                    color = Color.White,
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Text(
+                                "Provider aktif",
+                                color = Color.White,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                        if (error != null) {
+                            Text(error, color = Color(0xFFFFE1DE), fontSize = 11.sp)
+                        }
                     }
                 }
             }
-        }
-        }
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(20.dp)
-        ) {
-            val centerX = size.width / 2f
-            val curve = Path().apply {
-                moveTo(centerX - 38.dp.toPx(), 0f)
-                quadraticTo(centerX, 16.dp.toPx(), centerX + 38.dp.toPx(), 0f)
             }
-            drawPath(
-                path = curve,
-                color = Color(0xFF17A2B8),
-                style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-            )
         }
     }
 }
