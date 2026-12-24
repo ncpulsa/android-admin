@@ -62,7 +62,7 @@ internal class WhatsAppBotConversationEngine(private val catalog: BotCatalog) {
         val selected = select(mainOptions, input) ?: return mainMenu(BotConversation(), "Pilihan tidak dikenali. ")
         if (selected.key == "transactions") return BotReply(BotConversation(), "Permintaan cek transaksi menunggu validasi akun.", intent = BotIntent.CheckTransactions)
         if (selected.key == "balance") return BotReply(BotConversation(), "Permintaan cek saldo menunggu validasi akun.", intent = BotIntent.CheckBalance)
-        val category = BotProductCategory.entries.first { it.key == selected.key }
+        val category = BotProductCategory.values().first { it.key == selected.key }
         val operators = catalog.operators(category).distinct().filter(String::isNotBlank)
         if (operators.isNotEmpty()) return BotReply(
             BotConversation(stage = BotStage.OPERATOR, category = category),
@@ -120,7 +120,8 @@ internal class WhatsAppBotConversationEngine(private val catalog: BotCatalog) {
             intent = BotIntent.CreateTransaction(category, current.operator, product, destination))
     }
 
-    private fun goBack(current: BotConversation): BotReply = when (current.stage) {
+    private fun goBack(current: BotConversation): BotReply {
+        return when (current.stage) {
         BotStage.MAIN_MENU, BotStage.OPERATOR -> mainMenu(BotConversation())
         BotStage.PRODUCT -> {
             val category = current.category ?: return mainMenu(BotConversation())
@@ -136,7 +137,8 @@ internal class WhatsAppBotConversationEngine(private val catalog: BotCatalog) {
         BotStage.CONFIRMATION -> BotReply(current.copy(stage = BotStage.DESTINATION, destination = null), "Masukkan kembali tujuan transaksi.")
     }
 
-    private fun promptAgain(current: BotConversation): BotReply = when (current.stage) {
+    private fun promptAgain(current: BotConversation): BotReply {
+        return when (current.stage) {
         BotStage.MAIN_MENU -> mainMenu(current, "Pilihan tidak valid. ")
         BotStage.OPERATOR -> {
             val category = current.category ?: return mainMenu(BotConversation())
