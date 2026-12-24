@@ -1,31 +1,51 @@
+# Server WhatsApp — OTP Cadangan NcPulsa
 
+## Tujuan dan batas ruang lingkup
 
-## Isolasi mutlak WhatsApp OTP (aturan implementasi)
+Fitur ini hanya disiapkan sebagai **provider cadangan untuk mengirim OTP**. Tidak ada bot transaksi, katalog, cek saldo, cek transaksi, menu member, atau eksekusi transaksi melalui WhatsApp.
 
-Fitur WhatsApp OTP yang sudah berjalan adalah sistem existing dan tidak termasuk ruang lingkup bot transaksi. Aturan ini mengikat seluruh implementasi dan review:
+Provider OTP utama yang sudah berjalan tetap menjadi jalur utama dan tidak boleh terganggu. Pada tahap awal, perpindahan ke provider cadangan harus dilakukan **secara manual oleh admin**. Otomatisasi failover hanya boleh dipertimbangkan setelah pengujian terpisah membuktikan tidak ada pengiriman ganda dan tidak ada perubahan perilaku OTP utama.
 
-- Jangan mengubah file, class, repository, endpoint, DTO, konfigurasi provider, credential, maupun alur yang dipakai menu WhatsApp OTP.
-- Jangan mengubah Fonnte, HTTP fallback, urutan failover, format request/response, template pesan, mekanisme verifikasi, maupun penyimpanan konfigurasi OTP.
-- Server WhatsApp bot transaksi tidak boleh membaca, menulis, menginisialisasi ulang, atau mematikan konfigurasi/provider OTP.
-- Jangan berbagi lifecycle service, koneksi, session, token, database table, atau state runtime antara bot transaksi dan OTP. Integrasi bersama hanya boleh berupa komponen platform yang memang sudah umum dan terbukti tidak mengubah perilaku OTP.
-- Toggle Bot Transaksi hanya mengendalikan bot transaksi. Toggle/konfigurasi OTP yang ada tetap pada tempat dan perilaku saat ini; jangan menambahkan toggle baru yang mengambil alih OTP.
-- Perubahan bot harus memiliki test terpisah. Sebelum PR bot dinyatakan siap, jalankan regression test yang sudah tersedia untuk OTP dan verifikasi secara read-only bahwa konfigurasi/provider OTP tidak berubah.
-- Jika suatu implementasi membutuhkan perubahan pada jalur OTP, hentikan perubahan tersebut dan desain ulang bot agar terisolasi. Migrasi OTP memerlukan permintaan dan persetujuan terpisah dari pengguna.
+## Isolasi mutlak OTP existing
 
-**Kriteria lulus:** bot transaksi dapat dinyalakan/dimatikan dan diuji tanpa perubahan atau ketergantungan pada WhatsApp OTP. Jika hal ini belum dapat dibuktikan, pekerjaan tidak boleh digabungkan.
+- Jangan mengubah file, class, repository, endpoint, DTO, konfigurasi provider, credential, template, atau alur yang dipakai OTP existing.
+- Jangan mengubah Fonnte, HTTP fallback, urutan failover existing, format request/response, verifikasi OTP, atau penyimpanan konfigurasinya.
+- Server WhatsApp cadangan memiliki konfigurasi, lifecycle, koneksi, session, token, dan status yang terpisah. Jangan berbagi state runtime dengan provider OTP existing.
+- Jangan menonaktifkan atau mengambil alih toggle/provider OTP existing.
+- OTP tidak boleh ditulis ke log atau riwayat pesan. Simpan hanya status pengiriman dan identitas penerima yang dimasking jika memang diperlukan.
+- Terapkan rate limit, cooldown pengiriman ulang, masa berlaku singkat, batas percobaan, single-use, dan idempotency per permintaan.
+- Jika integrasi membutuhkan perubahan pada jalur OTP existing, hentikan dan desain ulang. Migrasi OTP existing memerlukan permintaan dan persetujuan terpisah.
 
-## Audit kontrak API untuk integrasi transaksi (read-only)
+## Perilaku provider cadangan
 
-Audit terhadap `ncpulsa/ncpulsa-admin-panel` branch `main` menemukan:
-- Endpoint member `/api/member/auth/me`, `/api/member/products`, `/api/member/transactions`, dan `/api/member/transactions` memakai autentikasi sesi member melalui `Authorization: Bearer`.
-- Middleware autentikasi memeriksa sesi dan hanya menerima akun member dengan status `active`.
-- Katalog member menghitung harga jual efektif berdasarkan user price dan aturan harga akun; bot tidak boleh menggunakan harga publik atau menghitung harga sendiri untuk transaksi.
-- Pembuatan transaksi prabayar pada `POST /api/member/transactions` membutuhkan `product_id`, `destination`, `idempotency_key`, dan PIN transaksi. Server juga memeriksa production gate, saldo, harga, lalu menyimpan transaksi dan ledger secara atomik.
-- Cek transaksi member hanya mengembalikan transaksi milik member yang terautentikasi.
+1. Admin dapat melihat status provider cadangan: belum dikonfigurasi, siap, online, offline, atau error — hanya jika status tersebut benar-benar berasal dari transport.
+2. Pada tahap awal, admin mengaktifkan provider cadangan secara manual setelah memastikan provider utama tidak digunakan untuk permintaan tersebut.
+3. Satu permintaan OTP hanya boleh memiliki satu pengiriman yang berhasil dijadwalkan. Jangan mengirim ke provider kedua secara paralel atau mengulang pengiriman tanpa idempotency.
+4. Jika perangkat Android mati, dihentikan paksa, atau kehilangan internet, provider cadangan harus dilaporkan tidak tersedia. Jangan menampilkan status online palsu.
+5. Pairing QR, tombol koneksi, toggle aktif, dan pengiriman uji tidak boleh ditampilkan sebagai fungsi aktif sebelum adapter transport nyata, aman, dan kompatibel tersedia.
+6. Jangan mengandalkan otomasi UI WhatsApp/Accessibility atau reverse engineering protokol privat sebagai transport produksi. Solusi tidak resmi berisiko memutus sesi atau membatasi akun.
 
-Konsekuensi desain:
-- Nomor WhatsApp yang terlihat pada pesan masuk bukan pengganti sesi member Bearer dan tidak cukup untuk memanggil endpoint member yang ada.
-- Jangan menyimpan, meminta, atau menebak password/PIN/OTP member di bot. Jangan menggunakan sesi member lain atau kredensial admin.
-- Sebelum integrasi produksi, diperlukan rancangan autentikasi khusus WhatsApp yang memverifikasi identitas pengirim dari transport dan mengikatnya secara aman ke akun member aktif. Rancangan ini harus memiliki rate limit, pencegahan takeover/replay, audit, dan revocation.
-- Jika perlu endpoint khusus, perubahan backend harus dikerjakan terpisah, diuji, dan disinkronkan ke repository mirror sesuai aturan proyek. Tidak ada endpoint backend yang diubah pada PR ini.
+## Android dan efisiensi
 
+- Jalankan service latar hanya setelah transport resmi/kompatibel tersedia dan admin mengaktifkannya.
+- Jika memakai foreground service, tampilkan notifikasi permanen yang jelas. Jangan menjanjikan uptime 100%; Android tetap dapat menghentikan proses.
+- Hindari polling rapat, wakelock permanen, proses berat, penyimpanan media, dan sinkronisasi yang tidak diperlukan.
+- Gunakan reconnect dengan exponential backoff dan jitter.
+- Kredensial/session harus disimpan aman menggunakan Android Keystore atau mekanisme setara; jangan ditanam di APK atau dicatat ke log.
+
+## Tampilan Admin
+
+Menu **Server WhatsApp** berada terpisah dari menu **WhatsApp OTP**. Halaman hanya menampilkan status cadangan dan aturan penggunaannya sampai transport tersedia. Jangan menampilkan QR, nomor terhubung, atau status online palsu.
+
+## Pengujian wajib sebelum integrasi
+
+- Regression test untuk seluruh alur OTP existing: kirim, verifikasi, salah, kedaluwarsa, pemakaian ulang, batas percobaan, cooldown, dan kondisi bersamaan.
+- Pastikan konfigurasi/provider existing tidak berubah.
+- Uji permintaan yang sama agar tidak terkirim dua kali.
+- Uji perangkat offline, jaringan putus, service dihentikan, reconnect, dan status error.
+- Pastikan OTP dan kredensial tidak muncul di log.
+- Uji provider cadangan secara terpisah sebelum ada perubahan backend atau aktivasi produksi.
+
+## Batas perubahan PR ini
+
+PR ini hanya mengubah tampilan status dan dokumentasi Server WhatsApp cadangan pada APK Admin. Tidak mengubah provider OTP existing, API/backend, Worker, D1, APK Member, atau deployment produksi. Tidak ada build APK dalam pekerjaan ini.
