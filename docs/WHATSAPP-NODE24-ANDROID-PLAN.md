@@ -33,8 +33,18 @@ Before adding any runtime binary to the APK:
 
 The runtime is prerelease. It must be treated as experimental even if upstream labels the Node.js line LTS.
 
-## Embedding constraints from upstream documentation\n\n- The upstream project describes Node as an embeddable native library (`libnode.so` plus headers), with Android ABIs arm64-v8a, armeabi-v7a and x86_64, and 16 KB page-size support.\n- Node must be started in-process through the native embedding API; it is not a shell command and the app must not spawn a child Node executable.\n- Only one Node instance per Android app process is supported. The service/controller must own a single runtime lifecycle; restarting Node inside the same process is not supported as a normal recovery path.
-- Node's C++ embedder API is not covered by normal Node.js semver stability guarantees; major Node upgrades may break the JNI bridge. Keep the native bridge isolated and pin it to the exact runtime headers.\n- Before startup, set `TMPDIR` to `getCacheDir()`, set `HOME` to a private writable app directory, set working directory to an app-private path, and keep device-bound auth state under `getNoBackupFilesDir()`. Never place auth state in auto-backed-up `getFilesDir()`.\n- Keep V8 heap bounded with `NODE_OPTIONS=--max-old-space-size-percentage=...`; tune only after memory profiling on the target phone. Set `NODE_COMPILE_CACHE` only inside cache storage.\n- Baileys v7 is ESM-only. Package its ESM dependency graph using a reproducible bundle or explicit ESM loader strategy; do not assume CommonJS `require()` will work.\n- Validate Baileys Rust/WASM loading on the exact Android runtime build. A Node version check alone is insufficient.\n\n## Proposed architecture
+## Embedding constraints from upstream documentation
+
+- The upstream project describes Node as an embeddable native library (`libnode.so` plus headers), with Android ABIs arm64-v8a, armeabi-v7a and x86_64, and 16 KB page-size support.
+- Node must be started in-process through the native embedding API; it is not a shell command and the app must not spawn a child Node executable.
+- Only one Node instance per Android app process is supported. The service/controller must own a single runtime lifecycle; restarting Node inside the same process is not supported as a normal recovery path.
+- Node's C++ embedder API is not covered by normal Node.js semver stability guarantees; major Node upgrades may break the JNI bridge. Keep the native bridge isolated and pin it to the exact runtime headers.
+- Before startup, set `TMPDIR` to `getCacheDir()`, set `HOME` to a private writable app directory, set working directory to an app-private path, and keep device-bound auth state under `getNoBackupFilesDir()`. Never place auth state in auto-backed-up `getFilesDir()`.
+- Keep V8 heap bounded with `NODE_OPTIONS=--max-old-space-size-percentage=...`; tune only after memory profiling on the target phone. Set `NODE_COMPILE_CACHE` only inside cache storage.
+- Baileys v7 is ESM-only. Package its ESM dependency graph using a reproducible bundle or explicit ESM loader strategy; do not assume CommonJS `require()` will work.
+- Validate Baileys Rust/WASM loading on the exact Android runtime build. A Node version check alone is insufficient.
+
+## Proposed architecture
 
 - Android Admin owns the UI and starts/stops a dedicated foreground service only after explicit admin action.
 - The service hosts the embedded Node runtime in-process through a native/JNI bridge using the pinned Node 24 embedding API; do not shell out to Termux. The blocking Node event loop must run on a dedicated thread, never the Android main thread.
