@@ -22,8 +22,8 @@ internal class AdminProviderRepository(context: Context) {
     suspend fun saveCatalogCredentials(username:String,key:String) = withContext(Dispatchers.IO) { api.saveCatalogCredentials(username,key) }
     suspend fun syncCatalog():String = withContext(Dispatchers.IO) { api.syncCatalog().optString("message","Sinkronisasi katalog selesai.") }
 
-    suspend fun createDigiflazzDeposit(amount: Long, accountType: String, bank: String, ownerName: String, refId: String): JSONObject =
-        withContext(Dispatchers.IO) { api.createDigiflazzDeposit(amount, accountType, bank, ownerName, refId) }
+    suspend fun createDigiflazzDeposit(amount: Long, accountType: String, bank: String, ownerName: String): JSONObject =
+        withContext(Dispatchers.IO) { api.createDigiflazzDeposit(amount, accountType, bank, ownerName) }
 
     suspend fun digiflazzBalance(): DigiflazzBalance = withContext(Dispatchers.IO) {
         val payload = api.digiflazzBalance()
