@@ -427,6 +427,15 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
+    fun setDigiflazzDepositStatus(refId: String, status: String): JSONObject {
+        require(refId.matches(Regex("(?i)nc\\d{5}")) && status in setOf("success", "failed"))
+        val body = JSONObject().put("status", status)
+        val response = execute(
+            "/api/provider/digiflazz/deposit-tickets/$refId/status", "PATCH", body.toString(), true
+        )
+        return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
+    }
+
     fun createDigiflazzDeposit(amount: Long, accountType: String, bank: String, ownerName: String): JSONObject {
         require(amount in 200_000L..1_000_000_000L)
         require(accountType in setOf("individual", "company"))

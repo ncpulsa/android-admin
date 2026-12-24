@@ -41,6 +41,7 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
     var result by remember { mutableStateOf<JSONObject?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
+    var statusAction by remember { mutableStateOf<Pair<String, String>?>(null) }
     fun load() { scope.launch {
         loading = true
         runCatching { repo.digiflazzSnapshot() }.onSuccess { snapshot = it }
@@ -54,6 +55,39 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
     }
     val methods = if (type == "individual") listOf("Flip", "ShopeePay") else listOf("BCA", "MANDIRI", "BRI", "BNI")
     Column(modifier.fillMaxSize().padding(16.dp)) {
+        statusAction?.let { (refId, newStatus) ->
+            AlertDialog(
+                onDismissRequest = { statusAction = null },
+                title = { Text(if (newStatus == "success") "Konfirmasi deposit berhasil" else "Konfirmasi deposit gagal") },
+                text = {
+                    Text(
+                        if (newStatus == "success")
+                            "Tandai $refId berhasil hanya jika pembayaran benar-benar diterima dan saldo Buyer Digiflazz sudah bertambah. Pembuatan tiket saja bukan bukti pembayaran."
+                        else
+                            "Tandai $refId gagal hanya setelah dipastikan pembayaran tidak berhasil. Status akhir tidak dapat diubah kembali."
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        statusAction = null
+                        scope.launch {
+                            working = true
+                            error = null
+                            runCatching { repo.setDigiflazzDepositStatus(refId, newStatus) }
+                                .onSuccess {
+                                    message = "Status $refId diperbarui menjadi $newStatus."
+                                    load()
+                                }
+                                .onFailure { error = it.message ?: "Status deposit gagal diperbarui." }
+                            working = false
+                        }
+                    }) { Text("Konfirmasi") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { statusAction = null }) { Text("Batal") }
+                }
+            )
+        }
         Text(
             "Khusus pengisian saldo Buyer Digiflazz, terpisah dari deposit member.",
             color = Muted,
@@ -179,9 +213,33 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                 if (history.isEmpty()) item { Text("Belum ada riwayat deposit.", color = Muted, fontSize = 11.sp) }
                 items(history, key = { it.id }) { log ->
                     Card(shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
-                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(log.reference, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
                             Text("HTTP ${log.httpStatus} • ${log.createdAt} • ${log.durationMs} ms", color = Muted, fontSize = 9.sp)
+                            if (log.depositStatus.isNotBlank()) {
+                                val statusLabel = when (log.depositStatus) {
+                                    "pending" -> "Menunggu verifikasi pembayaran"
+                                    "success" -> "Berhasil • saldo Buyer terverifikasi"
+                                    "failed" -> if (log.depositFailureStage == "ticket_creation") "Gagal • tiket tidak berhasil dibuat" else "Gagal • pembayaran terverifikasi gagal"
+                                    else -> log.depositStatus
+                                }
+                                Text("Status: $statusLabel", color = if (log.depositStatus == "failed") MaterialTheme.colorScheme.error else TealDark, fontSize = 10.sp)
+                                if (log.depositStatus == "pending" && privileged) {
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        TextButton(enabled = !working, onClick = { statusAction = log.reference to "success" }) {
+                                            Text("Tandai berhasil")
+                                        }
+                                        TextButton(enabled = !working, onClick = { statusAction = log.reference to "failed" }) {
+                                            Text("Tandai gagal", color = MaterialTheme.colorScheme.error)
+                                        }
+                                    }
+                                }
+                                if (log.depositResolvedAt.isNotBlank()) {
+                                    Text("Diverifikasi: ${log.depositResolvedAt}", color = Muted, fontSize = 9.sp)
+                                }
+                            } else {
+                                Text("Status tiket belum tercatat (riwayat lama).", color = Muted, fontSize = 10.sp)
+                            }
                         }
                     }
                 }
