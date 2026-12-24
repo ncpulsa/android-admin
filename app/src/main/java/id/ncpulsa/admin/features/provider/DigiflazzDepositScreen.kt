@@ -122,7 +122,7 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                                     val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                     clip.setPrimaryClip(android.content.ClipData.newPlainText("Nomor rekening", account))
                                     android.widget.Toast.makeText(context, "Nomor rekening disalin", android.widget.Toast.LENGTH_SHORT).show()
-                                }) { Text("Salin") }
+                                }) { Text("Salin rekening") }
                             }
                             Text("Jumlah bayar", color = Muted, fontSize = 10.sp)
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -131,7 +131,7 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                                     val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                     clip.setPrimaryClip(android.content.ClipData.newPlainText("Jumlah bayar", finalAmount.toString()))
                                     android.widget.Toast.makeText(context, "Jumlah bayar disalin", android.widget.Toast.LENGTH_SHORT).show()
-                                }) { Text("Salin") }
+                                }) { Text("Salin nominal") }
                             }
                             DepositInfo("Catatan transfer", ticket.optString("notes", "-"))
                         }
