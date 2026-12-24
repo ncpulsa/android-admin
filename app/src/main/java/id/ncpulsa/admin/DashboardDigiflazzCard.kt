@@ -227,4 +227,3 @@ fun DashboardDigiflazzCard(
             }
         }
     }
-}
