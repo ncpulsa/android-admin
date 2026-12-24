@@ -138,7 +138,7 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                     }
                 } }
                 item { Text("Riwayat permintaan Deposit Digiflazz", color = Ink, fontWeight = FontWeight.Bold) }
-                val history = data.logs.filter { it.reference.matches(Regex("(?i)nc\\d{5}")) }
+                val history = data.logs.filter { Regex("(?i)nc\\d{5}").containsMatchIn(it.reference) }
                 if (history.isEmpty()) item { Text("Belum ada riwayat deposit.", color = Muted, fontSize = 11.sp) }
                 items(history, key = { it.id }) { log ->
                     Card(shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
