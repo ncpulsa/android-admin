@@ -6,27 +6,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.QrCode2
-import androidx.compose.material.icons.filled.SmartToy
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material.icons.filled.PhoneAndroid
+import androidx.compose.material.icons.filled.Security
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,14 +28,9 @@ import id.ncpulsa.admin.Ink
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.Teal
 
-/**
- * Separate transaction-bot workspace. Intentionally has no OTP/provider access
- * and does not claim a WhatsApp session exists before a supported transport is ready.
- */
+/** Separate status page for a future WhatsApp OTP backup provider. */
 @Composable
 internal fun WhatsAppServerScreen(modifier: Modifier = Modifier) {
-    var phoneNumber by rememberSaveable { mutableStateOf("") }
-
     Column(
         modifier = modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
@@ -59,21 +45,17 @@ internal fun WhatsAppServerScreen(modifier: Modifier = Modifier) {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.SmartToy, contentDescription = null, tint = Teal)
+                    Icon(Icons.Default.PhoneAndroid, contentDescription = null, tint = Teal)
                     Text(
-                        " Status Server WhatsApp",
+                        "  Server WhatsApp — OTP Cadangan",
                         color = Ink,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 16.sp
                     )
                 }
+                Text("Belum dikonfigurasi", color = Color(0xFF9A6700), fontWeight = FontWeight.SemiBold)
                 Text(
-                    "Transport belum tersedia",
-                    color = Color(0xFF9A6700),
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    "Server belum terhubung. QR dan status Online tidak akan ditampilkan sebelum metode koneksi yang aman tersedia.",
+                    "Halaman ini disiapkan khusus untuk provider OTP cadangan yang berjalan melalui perangkat Android. Belum ada koneksi atau pengiriman yang diaktifkan.",
                     color = Muted,
                     style = MaterialTheme.typography.bodySmall
                 )
@@ -87,45 +69,16 @@ internal fun WhatsAppServerScreen(modifier: Modifier = Modifier) {
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text("Nomor WhatsApp bot", color = Ink, fontWeight = FontWeight.SemiBold)
-                OutlinedTextField(
-                    value = phoneNumber,
-                    onValueChange = { phoneNumber = it.filter { char -> char.isDigit() || char == '+' }.take(16) },
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                    placeholder = { Text("+62xxxxxxxxxx") },
-                    label = { Text("Nomor server") }
-                )
-                Button(
-                    onClick = {},
-                    enabled = false,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = ButtonDefaults.buttonColors(containerColor = Teal)
-                ) {
-                    Icon(Icons.Default.QrCode2, contentDescription = null)
-                    Text("  Pairing QR belum tersedia")
-                }
-            }
-        }
-
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White)
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
+                verticalArrangement = Arrangement.spacedBy(9.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Default.Info, contentDescription = null, tint = Teal)
-                    Text("  Bot transaksi", color = Ink, fontWeight = FontWeight.SemiBold)
+                    Icon(Icons.Default.Security, contentDescription = null, tint = Teal)
+                    Text("  Aturan penggunaan cadangan", color = Ink, fontWeight = FontWeight.SemiBold)
                 }
-                Text("Belum aktif — koneksi WhatsApp belum dikonfigurasi.", color = Muted, fontSize = 13.sp)
-                Spacer(Modifier.height(2.dp))
-                Text("Riwayat pesan: 24 jam (rencana retensi)", color = Muted, fontSize = 12.sp)
+                Text("• OTP utama yang sekarang berjalan tetap menjadi jalur utama.", color = Ink, fontSize = 13.sp)
+                Text("• Pengalihan ke WhatsApp cadangan dilakukan manual oleh admin pada tahap awal.", color = Ink, fontSize = 13.sp)
+                Text("• Satu permintaan OTP hanya boleh dikirim melalui satu provider; tidak boleh terkirim ganda.", color = Ink, fontSize = 13.sp)
+                Text("• Jika perangkat atau koneksi offline, provider cadangan berstatus tidak tersedia.", color = Ink, fontSize = 13.sp)
             }
         }
 
@@ -134,12 +87,18 @@ internal fun WhatsAppServerScreen(modifier: Modifier = Modifier) {
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = Color(0xFFEAF7F8))
         ) {
-            Text(
-                "WhatsApp OTP tetap berjalan melalui pengaturan dan provider yang sudah ada. Halaman ini khusus bot transaksi dan tidak mengubah OTP.",
-                modifier = Modifier.padding(14.dp),
-                color = Color(0xFF17445A),
-                style = MaterialTheme.typography.bodySmall
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(14.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                Icon(Icons.Default.Info, contentDescription = null, tint = Color(0xFF17445A))
+                Spacer(Modifier.padding(start = 4.dp))
+                Text(
+                    "Provider WhatsApp OTP existing (termasuk Fonnte dan HTTP fallback), konfigurasi, kredensial, urutan failover, serta alur verifikasinya tidak disentuh oleh fitur ini. Pairing QR dan tombol aktif baru akan ditambahkan setelah transport yang aman dan kompatibel tersedia.",
+                    color = Color(0xFF17445A),
+                    style = MaterialTheme.typography.bodySmall
+                )
+            }
         }
     }
 }
