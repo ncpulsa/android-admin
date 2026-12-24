@@ -15,6 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.LocalAdminReloadSignal
 import id.ncpulsa.admin.Line
 import id.ncpulsa.admin.Muted
 import id.ncpulsa.admin.TealDark
@@ -28,6 +29,7 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val repo = remember(context) { AdminProviderRepository(context) }
     val scope = rememberCoroutineScope()
+    val reloadSignal = LocalAdminReloadSignal.current
     var snapshot by remember { mutableStateOf<DigiflazzProviderSnapshot?>(null) }
     var privileged by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
@@ -45,20 +47,18 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
             .onFailure { error = it.message ?: "Status deposit gagal dimuat." }
         loading = false
     } }
-    LaunchedEffect(repo) {
+    LaunchedEffect(repo, reloadSignal) {
         runCatching { repo.currentAdminRole() }.onSuccess { privileged = it == "Super Admin" || it == "Developer" }
             .onFailure { error = it.message ?: "Hak akses admin gagal diperiksa." }
         load()
     }
     val methods = if (type == "individual") listOf("Flip", "ShopeePay") else listOf("BCA", "MANDIRI", "BRI", "BNI")
     Column(modifier.fillMaxSize().padding(16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text("Deposit Buyer Digiflazz", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Text("Khusus pengisian saldo Buyer Digiflazz, terpisah dari deposit member.", color = Muted, fontSize = 11.sp)
-            }
-            TextButton(enabled = !loading && !working, onClick = { load() }) { Text("Muat ulang") }
-        }
+        Text(
+            "Khusus pengisian saldo Buyer Digiflazz, terpisah dari deposit member.",
+            color = Muted,
+            fontSize = 11.sp
+        )
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
         message?.let { Text(it, color = TealDark, fontSize = 11.sp) }
         snapshot?.let { data ->
