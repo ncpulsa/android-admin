@@ -220,7 +220,7 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                                 val statusLabel = when (log.depositStatus) {
                                     "pending" -> "Menunggu verifikasi pembayaran"
                                     "success" -> "Berhasil • saldo Buyer terverifikasi"
-                                    "failed" -> "Gagal • pembayaran terverifikasi gagal"
+                                    "failed" -> if (log.depositFailureStage == "ticket_creation") "Gagal • tiket tidak berhasil dibuat" else "Gagal • pembayaran terverifikasi gagal"
                                     else -> log.depositStatus
                                 }
                                 Text("Status: $statusLabel", color = if (log.depositStatus == "failed") MaterialTheme.colorScheme.error else TealDark, fontSize = 10.sp)
