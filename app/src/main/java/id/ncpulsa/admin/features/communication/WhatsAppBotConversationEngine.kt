@@ -135,6 +135,7 @@ internal class WhatsAppBotConversationEngine(private val catalog: BotCatalog) {
             showProducts(current.copy(product = null, destination = null), category, current.operator)
         }
         BotStage.CONFIRMATION -> BotReply(current.copy(stage = BotStage.DESTINATION, destination = null), "Masukkan kembali tujuan transaksi.")
+        }
     }
 
     private fun promptAgain(current: BotConversation): BotReply {
@@ -151,6 +152,7 @@ internal class WhatsAppBotConversationEngine(private val catalog: BotCatalog) {
         }
         BotStage.DESTINATION -> BotReply(current, "Tujuan belum valid. Masukkan kembali nomor/ID tujuan.")
         BotStage.CONFIRMATION -> BotReply(current, "Ketik 1 untuk Konfirmasi atau 2 untuk Batal.", listOf(BotOption("1", "Konfirmasi"), BotOption("2", "Batal")))
+        }
     }
 
     private fun availableProducts(category: BotProductCategory, operator: String?) =
