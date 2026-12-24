@@ -82,9 +82,46 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                                 FilterChip(selected = type == "company", onClick = { type = "company"; bank = "BCA"; result = null }, label = { Text("Perusahaan") })
                             }
                             Text("Metode pembayaran", color = Muted, fontSize = 10.sp)
-                            methods.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                row.forEach { method -> FilterChip(selected = bank == method, onClick = { bank = method; result = null }, label = { Text(method) }) }
-                            } }
+                            var methodMenuExpanded by remember { mutableStateOf(false) }
+                            Box(Modifier.fillMaxWidth()) {
+                                OutlinedTextField(
+                                    value = bank,
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    modifier = Modifier.fillMaxWidth(),
+                                    label = { Text("Pilih metode pembayaran") },
+                                    trailingIcon = {
+                                        IconButton(onClick = { methodMenuExpanded = !methodMenuExpanded }) {
+                                            Icon(
+                                                if (methodMenuExpanded) androidx.compose.material.icons.Icons.Default.ExpandLess
+                                                else androidx.compose.material.icons.Icons.Default.ExpandMore,
+                                                contentDescription = "Pilih metode pembayaran"
+                                            )
+                                        }
+                                    },
+                                    singleLine = true,
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                DropdownMenu(
+                                    expanded = methodMenuExpanded,
+                                    onDismissRequest = { methodMenuExpanded = false },
+                                    modifier = Modifier.fillMaxWidth(0.88f)
+                                ) {
+                                    methods.forEach { method ->
+                                        DropdownMenuItem(
+                                            text = { Text(method, fontWeight = if (bank == method) FontWeight.Bold else FontWeight.Normal) },
+                                            onClick = {
+                                                bank = method
+                                                result = null
+                                                methodMenuExpanded = false
+                                            },
+                                            trailingIcon = if (bank == method) {
+                                                { Icon(androidx.compose.material.icons.Icons.Default.Check, contentDescription = "Dipilih", tint = TealDark) }
+                                            } else null
+                                        )
+                                    }
+                                }
+                            }
                             OutlinedTextField(amount, { v -> if (v.length <= 12 && v.all(Char::isDigit)) amount = v },
                                 modifier = Modifier.fillMaxWidth(), label = { Text("Nominal minimal Rp200.000") }, singleLine = true)
                             OutlinedTextField(owner, { if (it.length <= 100) owner = it },

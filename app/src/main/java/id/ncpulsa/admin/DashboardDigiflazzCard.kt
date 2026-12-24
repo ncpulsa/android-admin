@@ -170,82 +170,57 @@ fun DashboardDigiflazzCard(
                 } else {
                     Column(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 13.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(7.dp)
                     ) {
-                        Row(
-                            Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(
-                                Icons.Default.AccountBalanceWallet,
-                                contentDescription = null,
-                                tint = Color.White.copy(alpha = 0.92f),
-                                modifier = Modifier.size(18.dp)
-                            )
+                        // Layout follows Member: heading row, balance/action row, supporting details.
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, tint = Color.White.copy(alpha = 0.92f), modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(7.dp))
-                            Text(
-                                "SALDO DIGIFLAZZ",
-                                color = Color.White.copy(alpha = 0.88f),
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
-                            )
+                            Text("SALDO DIGIFLAZZ", color = Color.White.copy(alpha = 0.88f), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                Icon(Icons.Default.VerifiedUser, contentDescription = null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(14.dp))
-                                Text("Provider Aktif", color = Color.White, fontSize = 9.sp, fontWeight = FontWeight.Bold)
-                            }
-                            if (showDepositButton) {
-                                OutlinedButton(
-                                    onClick = onDeposit,
-                                    border = BorderStroke(1.dp, Color.White),
-                                    colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Color(0xFF1596B0)),
-                                    contentPadding = PaddingValues(horizontal = 9.dp, vertical = 2.dp)
-                                ) {
-                                    Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, modifier = Modifier.size(14.dp))
-                                    Spacer(Modifier.width(4.dp))
-                                    Text("Deposit", fontSize = 10.sp, fontWeight = FontWeight.Bold)
-                                }
-                            }
-                            if (!loading) {
+                            Icon(Icons.Default.VerifiedUser, contentDescription = "Provider aktif", tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Provider Aktif", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                            Spacer(Modifier.width(3.dp))
+                            if (loading) {
+                                CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
+                            } else {
                                 IconButton(onClick = onRefresh, modifier = Modifier.size(30.dp)) {
                                     Icon(Icons.Default.Refresh, contentDescription = "Refresh saldo Digiflazz", tint = Color.White, modifier = Modifier.size(18.dp))
                                 }
-                            } else {
-                                CircularProgressIndicator(modifier = Modifier.size(19.dp), color = Color.White, strokeWidth = 2.dp)
                             }
                         }
-                        Text(
-                            formattedAmount,
-                            color = Color.White,
-                            fontSize = 23.sp,
-                            fontWeight = FontWeight.ExtraBold,
-                            maxLines = 1,
-                            softWrap = false
-                        )
                         Row(
                             Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(9.dp)
                         ) {
-                            Column(
-                                Modifier.weight(1f),
-                                verticalArrangement = Arrangement.spacedBy(1.dp)
-                            ) {
-                                Text(
-                                    "Saldo provider Digiflazz",
-                                    color = Color.White.copy(alpha = 0.8f),
-                                    fontSize = 10.sp
-                                )
-                                Text(
-                                    "Mode ${mode.replaceFirstChar { it.uppercase() }}",
-                                    color = Color.White,
-                                    fontSize = 10.sp,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                            Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
+                                if (loading) CircularProgressIndicator(color = Color.White, modifier = Modifier.size(21.dp), strokeWidth = 2.dp)
+                                else Text(formattedAmount, color = Color.White, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                            }
+                            if (showDepositButton) {
+                                androidx.compose.material3.Button(
+                                    onClick = onDeposit,
+                                    colors = ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = Color(0xFF1596B0)),
+                                    shape = RoundedCornerShape(24.dp),
+                                    contentPadding = PaddingValues(horizontal = 13.dp, vertical = 7.dp),
+                                    modifier = Modifier.height(38.dp)
+                                ) {
+                                    Icon(Icons.Default.AccountBalanceWallet, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text("Deposit", fontWeight = FontWeight.Bold, fontSize = 12.sp)
+                                }
                             }
                         }
-                        if (error != null) {
-                            Text(error, color = Color(0xFFFFE1DE), fontSize = 11.sp)
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                                Text("Saldo provider Digiflazz", color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
+                                Text("Mode ${mode.replaceFirstChar { it.uppercase() }}", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                            }
                         }
+                        if (error != null) Text(error, color = Color(0xFFFFE1DE), fontSize = 11.sp)
+                    }
                     }
                 }
             }
