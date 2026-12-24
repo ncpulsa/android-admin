@@ -1,0 +1,163 @@
+package id.ncpulsa.admin.features.provider
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import id.ncpulsa.admin.Ink
+import id.ncpulsa.admin.Line
+import id.ncpulsa.admin.Muted
+import id.ncpulsa.admin.TealDark
+import id.ncpulsa.admin.data.provider.AdminProviderRepository
+import id.ncpulsa.admin.data.provider.DigiflazzProviderSnapshot
+import kotlinx.coroutines.launch
+import org.json.JSONObject
+
+@Composable
+internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    val repo = remember(context) { AdminProviderRepository(context) }
+    val scope = rememberCoroutineScope()
+    var snapshot by remember { mutableStateOf<DigiflazzProviderSnapshot?>(null) }
+    var privileged by remember { mutableStateOf(false) }
+    var loading by remember { mutableStateOf(false) }
+    var working by remember { mutableStateOf(false) }
+    var type by remember { mutableStateOf("individual") }
+    var bank by remember { mutableStateOf("Flip") }
+    var amount by remember { mutableStateOf("200000") }
+    var owner by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf<JSONObject?>(null) }
+    var error by remember { mutableStateOf<String?>(null) }
+    var message by remember { mutableStateOf<String?>(null) }
+    fun load() { scope.launch {
+        loading = true
+        runCatching { repo.digiflazzSnapshot() }.onSuccess { snapshot = it }
+            .onFailure { error = it.message ?: "Status deposit gagal dimuat." }
+        loading = false
+    } }
+    LaunchedEffect(repo) {
+        runCatching { repo.currentAdminRole() }.onSuccess { privileged = it == "Super Admin" || it == "Developer" }
+            .onFailure { error = it.message ?: "Hak akses admin gagal diperiksa." }
+        load()
+    }
+    val methods = if (type == "individual") listOf("Flip", "ShopeePay") else listOf("BCA", "MANDIRI", "BRI", "BNI")
+    Column(modifier.fillMaxSize().padding(16.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text("Deposit Buyer Digiflazz", color = Ink, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text("Khusus pengisian saldo Buyer Digiflazz, terpisah dari deposit member.", color = Muted, fontSize = 11.sp)
+            }
+            TextButton(enabled = !loading && !working, onClick = { load() }) { Text("Muat ulang") }
+        }
+        error?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 11.sp) }
+        message?.let { Text(it, color = TealDark, fontSize = 11.sp) }
+        snapshot?.let { data ->
+            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Status Production", color = Ink, fontWeight = FontWeight.Bold)
+                            Text(if (data.productionEnabled) "AKTIF" else "NONAKTIF", color = if (data.productionEnabled) TealDark else MaterialTheme.colorScheme.error)
+                            Text("Production Key: " + if (data.credentialsConfigured) "tersimpan" else "belum tersimpan", color = Muted, fontSize = 10.sp)
+                            Text("Sakelar Production dikelola dari menu Provider dan tidak diaktifkan otomatis di halaman ini.", color = Muted, fontSize = 10.sp)
+                        }
+                    }
+                }
+                item {
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Buat tiket deposit", color = Ink, fontWeight = FontWeight.Bold)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                FilterChip(selected = type == "individual", onClick = { type = "individual"; bank = "Flip"; result = null }, label = { Text("Perorangan") })
+                                FilterChip(selected = type == "company", onClick = { type = "company"; bank = "BCA"; result = null }, label = { Text("Perusahaan") })
+                            }
+                            Text("Metode pembayaran", color = Muted, fontSize = 10.sp)
+                            methods.chunked(2).forEach { row -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                row.forEach { method -> FilterChip(selected = bank == method, onClick = { bank = method; result = null }, label = { Text(method) }) }
+                            } }
+                            OutlinedTextField(amount, { v -> if (v.length <= 12 && v.all(Char::isDigit)) amount = v },
+                                modifier = Modifier.fillMaxWidth(), label = { Text("Nominal minimal Rp200.000") }, singleLine = true)
+                            OutlinedTextField(owner, { if (it.length <= 100) owner = it },
+                                modifier = Modifier.fillMaxWidth(), label = { Text("Nama pemilik rekening / akun") }, singleLine = true)
+                            Text("Ref ID otomatis dari server: nc + 5 angka.", color = Muted, fontSize = 10.sp)
+                            Button(
+                                enabled = privileged && data.productionEnabled && !working &&
+                                    (amount.toLongOrNull()?.let { it in 200_000L..1_000_000_000L } == true) && owner.isNotBlank(),
+                                onClick = { scope.launch {
+                                    working = true; error = null; result = null
+                                    runCatching { repo.createDigiflazzDeposit(amount.toLong(), type, bank, owner) }
+                                        .onSuccess { result = it; message = "Tiket deposit berhasil diminta. Ikuti nominal akhir dan catatan transfer." }
+                                        .onFailure { error = it.message ?: "Tiket deposit gagal dibuat." }
+                                    working = false
+                                } }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) { Text(if (working) "Memproses…" else "Buat tiket deposit") }
+                            if (!data.productionEnabled) Text("Gerbang Production nonaktif. Tiket belum dapat dibuat.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                            if (!privileged) Text("Hanya Super Admin atau Developer yang dapat membuat tiket.", color = MaterialTheme.colorScheme.error, fontSize = 10.sp)
+                        }
+                    }
+                }
+                result?.optJSONObject("data")?.let { ticket -> item {
+                    val account = ticket.optString("account_no", "-")
+                    val finalAmount = ticket.optLong("amount")
+                    Card(colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Text("Instruksi pembayaran", color = Ink, fontWeight = FontWeight.Bold)
+                            DepositInfo("Ref ID", result?.optString("ref_id", "-") ?: "-")
+                            DepositInfo("Metode", ticket.optString("payment_method", bank))
+                            DepositInfo("Bank tujuan", ticket.optString("bank", bank))
+                            Text("Nomor rekening / VA", color = Muted, fontSize = 10.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(account, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold)
+                                OutlinedButton(enabled = account != "-", onClick = {
+                                    val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                    clip.setPrimaryClip(android.content.ClipData.newPlainText("Nomor rekening", account))
+                                    android.widget.Toast.makeText(context, "Nomor rekening disalin", android.widget.Toast.LENGTH_SHORT).show()
+                                }) { Text("Salin") }
+                            }
+                            Text("Jumlah bayar", color = Muted, fontSize = 10.sp)
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text("Rp " + String.format(java.util.Locale("id", "ID"), "%,d", finalAmount).replace(',', '.'), Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold)
+                                OutlinedButton(enabled = finalAmount > 0, onClick = {
+                                    val clip = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                                    clip.setPrimaryClip(android.content.ClipData.newPlainText("Jumlah bayar", finalAmount.toString()))
+                                    android.widget.Toast.makeText(context, "Jumlah bayar disalin", android.widget.Toast.LENGTH_SHORT).show()
+                                }) { Text("Salin") }
+                            }
+                            DepositInfo("Catatan transfer", ticket.optString("notes", "-"))
+                        }
+                    }
+                } }
+                item { Text("Riwayat permintaan Deposit Digiflazz", color = Ink, fontWeight = FontWeight.Bold) }
+                val history = data.logs.filter { it.reference.matches(Regex("(?i)nc\\d{5}")) }
+                if (history.isEmpty()) item { Text("Belum ada riwayat deposit.", color = Muted, fontSize = 11.sp) }
+                items(history, key = { it.id }) { log ->
+                    Card(shape = RoundedCornerShape(10.dp), colors = CardDefaults.cardColors(containerColor = Color.White), border = BorderStroke(1.dp, Line)) {
+                        Column(Modifier.fillMaxWidth().padding(10.dp)) {
+                            Text(log.reference, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                            Text("HTTP ${log.httpStatus} • ${log.createdAt} • ${log.durationMs} ms", color = Muted, fontSize = 9.sp)
+                        }
+                    }
+                }
+            }
+        }
+        if (snapshot == null && !loading && error == null) Text("Status deposit belum tersedia.", color = Muted)
+    }
+}
+
+@Composable
+private fun DepositInfo(label: String, value: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(label, color = Muted, fontSize = 10.sp)
+        Text(value, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
