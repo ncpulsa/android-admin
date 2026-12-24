@@ -27,7 +27,7 @@ internal object AdminPermissionPolicy {
     )
 
     private val superAdminOnly = setOf(
-        "Keamanan Identitas", "Email SMTP", "WhatsApp OTP", "WhatsApp CS",
+        "Keamanan Identitas", "Email SMTP", "WhatsApp OTP", "WhatsApp CS", "Server WhatsApp",
         "Google Drive", "Manajemen Admin", "Permintaan Hapus Akun", "Akun Demo Play Store"
     )
 
