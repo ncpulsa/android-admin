@@ -26,7 +26,14 @@ internal object FcmTokenStore {
 
     @Synchronized fun save(context: Context, token: String) {
         requireValid(token)
+        val prefs = preferences(context)
+        val legacy = prefs.getString("registration_token", null)
         write(context, TOKEN_KEY, token)
+        if (!legacy.isNullOrBlank() && legacy != token && runCatching { requireValid(legacy) }.isSuccess) {
+            // Queue the old registration for revocation instead of silently orphaning it.
+            savePendingRevoke(context, legacy)
+        }
+        prefs.edit().remove("registration_token").apply()
     }
 
     @Synchronized
