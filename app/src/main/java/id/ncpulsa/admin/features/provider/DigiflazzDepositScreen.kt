@@ -301,5 +301,5 @@ private fun DepositInfo(label: String, value: String) {
 private fun copyDepositValue(context: android.content.Context, label: String, value: String) {
     val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
     clipboard.setPrimaryClip(android.content.ClipData.newPlainText(label, value))
-    android.widget.Toast.makeText(context, "$"+"label disalin", android.widget.Toast.LENGTH_SHORT).show()
+    android.widget.Toast.makeText(context, label + " disalin", android.widget.Toast.LENGTH_SHORT).show()
 }
