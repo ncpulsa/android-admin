@@ -209,13 +209,13 @@ private fun ReportDatePickerDialog(
         } else {
             dateToUtcMillis(initialValue) ?: todayUtcMillis()
         }
-        val minDate = dateToUtcMillis("1970-01-01") ?: 0L
+        val minDate = dateToUtcMillis("2016-01-01") ?: 0L
         val maxDate = dateToUtcMillis("2100-12-31") ?: Long.MAX_VALUE
         pickerDate.coerceIn(minDate, maxDate)
     }
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialMillis,
-        yearRange = 1970..2100
+        yearRange = 2016..2100
     )
     DatePickerDialog(
         onDismissRequest = onDismiss,
