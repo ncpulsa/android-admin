@@ -31,7 +31,9 @@ internal object FcmTokenStore {
 
     @Synchronized
     fun read(context: Context): String? {
-        readValue(context, TOKEN_KEY)?.let { return it }
+        readValue(context, TOKEN_KEY)?.let { token ->
+            return token.takeIf { runCatching { requireValid(it) }.isSuccess }
+        }
         // One-time migration from the previous private-but-unencrypted preference key.
         val prefs = preferences(context)
         val legacy = prefs.getString("registration_token", null) ?: return null
@@ -48,12 +50,22 @@ internal object FcmTokenStore {
 
     @Synchronized fun savePendingRevoke(context: Context, token: String) {
         requireValid(token)
-        write(context, PENDING_REVOKE_KEY, token)
+        val pending = readPendingRevokes(context)
+        if (token !in pending) write(context, PENDING_REVOKE_KEY, (pending + token).joinToString("\n"))
     }
 
-    @Synchronized fun readPendingRevoke(context: Context): String? = readValue(context, PENDING_REVOKE_KEY)
+    @Synchronized
+    fun readPendingRevokes(context: Context): List<String> =
+        readValue(context, PENDING_REVOKE_KEY).orEmpty()
+            .split('\n')
+            .filter { it.isNotBlank() && runCatching { requireValid(it) }.isSuccess }
 
-    @Synchronized fun clearPendingRevoke(context: Context) = remove(context, PENDING_REVOKE_KEY)
+    @Synchronized
+    fun clearPendingRevoke(context: Context, token: String) {
+        val remaining = readPendingRevokes(context).filterNot { it == token }
+        if (remaining.isEmpty()) remove(context, PENDING_REVOKE_KEY)
+        else write(context, PENDING_REVOKE_KEY, remaining.joinToString("\n"))
+    }
 
     @Synchronized fun clear(context: Context) = remove(context, TOKEN_KEY)
 
@@ -75,7 +87,7 @@ internal object FcmTokenStore {
             require(payload.size > IV_LENGTH)
             val cipher = Cipher.getInstance(TRANSFORMATION)
             cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, payload.copyOfRange(0, IV_LENGTH)))
-            cipher.doFinal(payload.copyOfRange(IV_LENGTH, payload.size)).toString(Charsets.UTF_8).also(::requireValid)
+            cipher.doFinal(payload.copyOfRange(IV_LENGTH, payload.size)).toString(Charsets.UTF_8)
         } catch (_: Exception) {
             // Corrupt or invalidated ciphertext must not crash login/logout.
             remove(context, key)
