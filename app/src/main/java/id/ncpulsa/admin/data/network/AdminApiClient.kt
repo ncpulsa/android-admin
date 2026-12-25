@@ -731,7 +731,10 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
         // Super Admin may perform all actions. Admin Deposit may only decide member deposits.
         // Other roles remain read-only; session housekeeping is available to every role.
         val isReadOnlyMethod = method.equals("GET", ignoreCase = true) || method.equals("HEAD", ignoreCase = true)
-        val isSessionMaintenance = path == "/api/auth/logout" || path.startsWith("/api/admin/push-token/")
+        val isSessionMaintenance =
+            (path == "/api/auth/logout" && method.equals("POST", ignoreCase = true)) ||
+                (path == "/api/admin/push-token/" &&
+                    (method.equals("POST", ignoreCase = true) || method.equals("DELETE", ignoreCase = true)))
         if (authenticated && !isReadOnlyMethod && !isSessionMaintenance) {
             val identity = currentAdmin()
             val isSuperAdmin = identity.role.equals("Super Admin", ignoreCase = true)
