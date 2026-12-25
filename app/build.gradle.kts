@@ -17,7 +17,11 @@ android {
         versionCode = providers.environmentVariable("NCPULSA_VERSION_CODE").orElse("2").get().toInt()
         versionName = providers.environmentVariable("NCPULSA_VERSION_NAME").orElse("0.1.1-design").get()
     }
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        // Required by the profile screen to display the installed app version.
+        buildConfig = true
+    }
 
     // Release signing material is injected only by the protected GitHub Actions
     // workflow. Never commit the keystore or passwords to the repository.

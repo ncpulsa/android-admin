@@ -193,6 +193,7 @@ internal fun ReportsScreen(modifier: Modifier = Modifier) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ReportDatePickerDialog(
     title: String,
