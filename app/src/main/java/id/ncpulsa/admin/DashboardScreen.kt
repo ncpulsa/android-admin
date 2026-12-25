@@ -169,14 +169,30 @@ internal fun DashboardScreen(
         ) {
             item { DashboardMenuGrid(menuItems = menuItems, onNavigate = onNavigate) }
             item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Ringkasan Bisnis", fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(
+                            Brush.horizontalGradient(
+                                listOf(Color(0xFF17A2B8), Color(0xFF1596B0))
+                            ),
+                            RoundedCornerShape(14.dp)
+                        )
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        "Ringkasan Bisnis",
+                        fontSize = 16.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Color.White
+                    )
                     Spacer(Modifier.weight(1f))
                     if (loading) {
                         CircularProgressIndicator(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
-                            color = Teal
+                            color = Color.White
                         )
                     }
                 }
