@@ -29,7 +29,22 @@ internal object FcmTokenStore {
         write(context, TOKEN_KEY, token)
     }
 
-    @Synchronized fun read(context: Context): String? = readValue(context, TOKEN_KEY)
+    @Synchronized
+    fun read(context: Context): String? {
+        readValue(context, TOKEN_KEY)?.let { return it }
+        // One-time migration from the previous private-but-unencrypted preference key.
+        val prefs = preferences(context)
+        val legacy = prefs.getString("registration_token", null) ?: return null
+        return runCatching {
+            requireValid(legacy)
+            write(context, TOKEN_KEY, legacy)
+            prefs.edit().remove("registration_token").apply()
+            legacy
+        }.getOrElse {
+            prefs.edit().remove("registration_token").apply()
+            null
+        }
+    }
 
     @Synchronized fun savePendingRevoke(context: Context, token: String) {
         requireValid(token)
