@@ -178,10 +178,6 @@ fun DashboardDigiflazzCard(
                             Spacer(Modifier.width(7.dp))
                             Text("SALDO DIGIFLAZZ", color = Color.White.copy(alpha = 0.88f), fontSize = 10.sp, fontWeight = FontWeight.Bold)
                             Spacer(Modifier.weight(1f))
-                            Icon(Icons.Default.VerifiedUser, contentDescription = "Provider aktif", tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(16.dp))
-                            Spacer(Modifier.width(4.dp))
-                            Text("Provider Aktif", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.width(3.dp))
                             if (loading) {
                                 CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color.White, strokeWidth = 2.dp)
                             } else {
@@ -217,6 +213,11 @@ fun DashboardDigiflazzCard(
                             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                                 Text("Saldo provider Digiflazz", color = Color.White.copy(alpha = 0.8f), fontSize = 10.sp)
                                 Text("Mode ${mode.replaceFirstChar { it.uppercase() }}", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+                            }
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Default.VerifiedUser, contentDescription = "Provider aktif", tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(14.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Provider Aktif", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
                             }
                         }
                         if (error != null) Text(error, color = Color(0xFFFFE1DE), fontSize = 11.sp)
