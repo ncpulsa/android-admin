@@ -65,7 +65,6 @@ internal fun ChatScreen(modifier: Modifier = Modifier, onBackToDashboard: () -> 
     var showContactDetails by remember { mutableStateOf(false) }
     var showDeleteConfirmation by remember { mutableStateOf(false) }
     var showCloseConfirmation by remember { mutableStateOf(false) }
-    var isSuperAdmin by remember { mutableStateOf(false) }
     var chatActionLoading by remember { mutableStateOf(false) }
 
     fun refreshTickets() {
@@ -174,11 +173,6 @@ internal fun ChatScreen(modifier: Modifier = Modifier, onBackToDashboard: () -> 
         }
     }
 
-    LaunchedEffect(repository) {
-        runCatching { repository.currentAdminRole() }
-            .onSuccess { isSuperAdmin = it == "Super Admin" }
-            .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
-    }
     LaunchedEffect(filter) { refreshTickets() }
     val filtered = tickets.filter {
         val q = search.trim().lowercase(Locale("id", "ID"))
@@ -220,7 +214,6 @@ internal fun ChatScreen(modifier: Modifier = Modifier, onBackToDashboard: () -> 
             onResolve = ::resolveSelectedTicket,
             onClose = { showCloseConfirmation = true },
             onDelete = { showDeleteConfirmation = true },
-            isSuperAdmin = isSuperAdmin,
             actionLoading = chatActionLoading
         )
     }
@@ -368,7 +361,6 @@ private fun ChatConversation(
     onResolve: () -> Unit,
     onClose: () -> Unit,
     onDelete: () -> Unit,
-    isSuperAdmin: Boolean,
     actionLoading: Boolean
 ) {
     val listState = rememberLazyListState()
