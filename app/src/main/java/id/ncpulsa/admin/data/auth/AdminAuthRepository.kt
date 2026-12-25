@@ -29,16 +29,29 @@ internal class AdminAuthRepository(context: Context) {
 
     suspend fun logout() {
         val token = FcmTokenStore.read(appContext)
-        try {
-            withContext(Dispatchers.IO) { api.logout(token) }
-        } finally {
-            FcmTokenStore.clear(appContext)
+        val revoked = withContext(Dispatchers.IO) { api.logout(token) }
+        if (!revoked && !token.isNullOrBlank()) {
+            // Keep every failed token revocation; FCM tokens can rotate between sessions.
+            FcmTokenStore.savePendingRevoke(appContext, token)
         }
+        FcmTokenStore.clear(appContext)
     }
 
     suspend fun registerCurrentDevice() {
         if (sessionStore.read().isNullOrBlank()) return
         try {
+            // Retry any previous server-side revoke before registering the current token.
+            FcmTokenStore.readPendingRevokes(appContext).forEach { pendingRevoke ->
+                val revoked = try {
+                    withContext(Dispatchers.IO) { api.revokePushToken(pendingRevoke) }
+                    true
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                }
+                if (revoked) FcmTokenStore.clearPendingRevoke(appContext, pendingRevoke)
+            }
             val token = FirebaseMessaging.getInstance().token.await()
             FcmTokenStore.save(appContext, token)
             withContext(Dispatchers.IO) { api.registerPushToken(token) }

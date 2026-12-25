@@ -22,10 +22,13 @@ import kotlinx.coroutines.launch
  var rows by remember{mutableStateOf<List<AccountDeletionRequest>>(emptyList())};var status by remember{mutableStateOf("all")};var page by remember{mutableStateOf(0)}
  var loading by remember{mutableStateOf(false)};var error by remember{mutableStateOf<String?>(null)}
  var isSuperAdmin by remember{mutableStateOf(false)}
- var selected by remember{mutableStateOf<AccountDeletionRequest?>(null)};var decision by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var actionLoading by remember{mutableStateOf(false)};var message by remember{mutableStateOf<String?>(null)}
- fun load(){scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}}
- LaunchedEffect(status,reloadSignal){page=0;load()}
- LaunchedEffect(repo){runCatching{repo.currentAdminRole()}.onSuccess{isSuperAdmin=it=="Super Admin"}.onFailure{error=it.message?:"Peran admin gagal diverifikasi."}}
+ var selected by remember{mutableStateOf<AccountDeletionRequest?>(null)};var decision by remember{mutableStateOf("")};var note by remember{mutableStateOf("")};var deletionAcknowledged by remember{mutableStateOf(false)};var actionLoading by remember{mutableStateOf(false)};var message by remember{mutableStateOf<String?>(null)}
+ fun load(){
+  if(!isSuperAdmin){rows=emptyList();return}
+  scope.launch{loading=true;error=null;runCatching{repo.deletionRequests(status)}.onSuccess{rows=it}.onFailure{error=it.message?:"Permintaan penghapusan gagal dimuat."};loading=false}
+ }
+ LaunchedEffect(repo){runCatching{repo.currentAdminRole()}.onSuccess{isSuperAdmin=it=="Super Admin"}.onFailure{rows=emptyList();error=it.message?:"Peran admin gagal diverifikasi."}}
+ LaunchedEffect(status,reloadSignal,isSuperAdmin){page=0;if(isSuperAdmin)load() else rows=emptyList()}
  val filters=listOf("all" to "Semua","requested" to "Menunggu","approved" to "Disetujui","rejected" to "Ditolak","completed" to "Selesai")
  val pageCount=((rows.size+9)/10).coerceAtLeast(1)
  val visibleRows=rows.drop(page*10).take(10)
@@ -50,7 +53,7 @@ import kotlinx.coroutines.launch
       Button(onClick={selected=r;decision="approved";note=""},modifier=Modifier.weight(1f).heightIn(min = 48.dp)){Text("Setujui", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
      }
     } else if(isSuperAdmin && r.status=="approved"){
-     Button(onClick={selected=r;decision="complete"},modifier=Modifier.fillMaxWidth().heightIn(min = 48.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Hapus akun", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
+     Button(onClick={selected=r;decision="complete";deletionAcknowledged=false},modifier=Modifier.fillMaxWidth().heightIn(min = 48.dp),colors=ButtonDefaults.buttonColors(containerColor=MaterialTheme.colorScheme.error)){Text("Selesaikan anonimisasi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}
     }
    }
    if(rows.isEmpty()&&!loading&&error==null)item{Text("Tidak ada permintaan pada filter ini.",fontSize=11.sp)}
@@ -66,22 +69,27 @@ import kotlinx.coroutines.launch
   val completing=decision=="complete"
   AlertDialog(
    onDismissRequest={if(!actionLoading)selected=null},
-   title={Text(when(decision){"approved"->"Setujui permintaan?";"rejected"->"Tolak permintaan?";else->"Hapus data akun permanen?"})},
+   title={Text(when(decision){"approved"->"Setujui permintaan?";"rejected"->"Tolak permintaan?";else->"Selesaikan anonimisasi akun?"})},
    text={Column(verticalArrangement=Arrangement.spacedBy(8.dp)){
     Text(target.name.ifBlank{target.username}+" • @"+target.username)
-    if(completing) Text("Profil akan dianonimkan dan dokumen identitas dihapus dari Google Drive. Riwayat transaksi/keuangan tetap dipertahankan. Pastikan saldo, komisi, dan transaksi sudah selesai.",color=MaterialTheme.colorScheme.error)
-    else OutlinedTextField(value=note,onValueChange={if(it.length<=500)note=it},label={Text("Catatan admin (opsional)")},minLines=2,maxLines=4)
+    if(completing) {
+     Text("Tindakan ini akan menganonimkan profil dan menghapus dokumen identitas dari Google Drive. Riwayat transaksi serta catatan keuangan TIDAK dihapus. Pastikan saldo wallet dan komisi sudah nol serta seluruh kewajiban akun telah diselesaikan.",color=MaterialTheme.colorScheme.error)
+     Row(verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+      Checkbox(checked=deletionAcknowledged,onCheckedChange={deletionAcknowledged=it})
+      Text("Saya memahami konsekuensi anonimisasi dan penghapusan dokumen identitas.")
+     }
+    } else OutlinedTextField(value=note,onValueChange={if(it.length<=500)note=it},label={Text("Catatan admin (opsional)")},minLines=2,maxLines=4)
    }},
-   confirmButton={Button(modifier = Modifier.heightIn(min = 48.dp), enabled=!actionLoading,onClick={
+   confirmButton={Button(modifier = Modifier.heightIn(min = 48.dp), enabled=!actionLoading && (!completing || deletionAcknowledged),onClick={
     scope.launch{
      actionLoading=true
      runCatching{if(completing)repo.completeDeletion(target.id) else repo.decideDeletion(target.id,decision,note)}
-      .onSuccess{message=when(decision){"approved"->"Permintaan disetujui dan akses akun dikunci.";"rejected"->"Permintaan penghapusan ditolak.";else->"Penghapusan/anonymisasi akun selesai."};selected=null;load()}
+      .onSuccess{message=when(decision){"approved"->"Permintaan disetujui dan akses akun dikunci.";"rejected"->"Permintaan penghapusan ditolak.";else->"Anonimisasi profil dan penghapusan dokumen identitas selesai. Riwayat keuangan tetap disimpan."};selected=null;deletionAcknowledged=false;load()}
       .onFailure{error=it.message?:"Tindakan gagal diproses."}
      actionLoading=false
     }
    },colors=ButtonDefaults.buttonColors(containerColor=if(completing)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)){
-    Text(if(actionLoading)"Memproses..." else when(decision){"approved"->"Ya, Setujui";"rejected"->"Ya, Tolak";else->"Hapus permanen"}, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    Text(if(actionLoading)"Memproses..." else when(decision){"approved"->"Ya, Setujui";"rejected"->"Ya, Tolak";else->"Ya, anonimisasi akun"}, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
    }},
    dismissButton={TextButton(modifier = Modifier.heightIn(min = 48.dp), enabled=!actionLoading,onClick={selected=null}){Text("Batal", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)}}
   )

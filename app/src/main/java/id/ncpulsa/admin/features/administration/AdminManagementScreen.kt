@@ -52,10 +52,20 @@ internal fun AdminManagementScreen(modifier: Modifier = Modifier) {
         }
     }
     LaunchedEffect(repo) {
-        runCatching { repo.currentAdminRole() }.onSuccess { isSuperAdmin = it == "Super Admin" }
-            .onFailure { error = it.message ?: "Peran admin gagal diverifikasi." }
+        runCatching { repo.currentAdminRole() }
+            .onSuccess { isSuperAdmin = it == "Super Admin" }
+            .onFailure {
+                admins = emptyList()
+                roles = emptyList()
+                error = it.message ?: "Peran admin gagal diverifikasi."
+            }
     }
-    LaunchedEffect(repo, reloadSignal) { load() }
+    LaunchedEffect(repo, reloadSignal, isSuperAdmin) {
+        if (isSuperAdmin) load() else {
+            admins = emptyList()
+            roles = emptyList()
+        }
+    }
 
     Column(modifier.fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(9.dp)) {
         

@@ -114,24 +114,42 @@ internal fun AdminShell(
         onLogout()
     }
     val activity = context as? Activity
-    // Navigation is intentionally role-independent: every admin sees the same menu structure.
-    // Data visibility remains controlled by the existing API permission checks.
-    val canOpen: (String) -> Boolean = { true }
-    val visibleGroups = AdminMenuGroups.all
+    // Apply the existing server-aligned permission map to navigation as well as API mutations.
+    // The server remains authoritative; this also prevents unauthorized screens from loading data.
+    val canOpen: (String) -> Boolean = { menu ->
+        when (menu) {
+            "Profil" -> true
+            "Pengaturan" -> AdminMenuGroups.all.firstOrNull { it.title == "Pengaturan" }
+                ?.items.orEmpty().any { AdminPermissionPolicy.canOpen(admin, it) }
+            else -> AdminPermissionPolicy.canOpen(admin, menu)
+        }
+    }
+    val visibleGroups = AdminMenuGroups.all.mapNotNull { group ->
+        val allowedItems = group.items.filter { AdminPermissionPolicy.canOpen(admin, it) }
+        if (allowedItems.isEmpty()) null else group.copy(items = allowedItems)
+    }
     val settingsItems = visibleGroups.firstOrNull { it.title == "Pengaturan" }?.items.orEmpty()
     val canOpenSettingsHub = settingsItems.isNotEmpty()
-    val safeMenu = activeMenu.ifBlank { "Ringkasan" }
+    val safeMenu = activeMenu.takeIf(canOpen)
+        ?: AdminPermissionPolicy.firstAllowedMenu(admin, AdminMenuGroups.all.flatMap { it.items })
+        ?: "Akses Ditolak"
     LaunchedEffect(admin, safeMenu, reloadSignal) {
-        val depositCount = runCatching { badgeRepository.depositPendingCount() }.getOrNull()
-        val transactionCount = runCatching { badgeRepository.transactionPendingCount() }.getOrNull()
-        val chatCount = runCatching { badgeRepository.newChatTicketCount() }.getOrNull()
+        val depositCount = if (canOpen("Deposit")) runCatching { badgeRepository.depositPendingCount() }.getOrNull() else 0
+        val transactionCount = if (canOpen("Transaksi")) runCatching { badgeRepository.transactionPendingCount() }.getOrNull() else 0
+        val chatCount = if (canOpen("Chat")) runCatching { badgeRepository.newChatTicketCount() }.getOrNull() else 0
         navigationBadgeCounts = navigationBadgeCounts.copy(
-            depositPending = depositCount ?: navigationBadgeCounts.depositPending,
-            transactionPending = transactionCount ?: navigationBadgeCounts.transactionPending,
-            newChatTickets = chatCount ?: navigationBadgeCounts.newChatTickets
+            depositPending = depositCount ?: if (canOpen("Deposit")) navigationBadgeCounts.depositPending else 0,
+            transactionPending = transactionCount ?: if (canOpen("Transaksi")) navigationBadgeCounts.transactionPending else 0,
+            newChatTickets = chatCount ?: if (canOpen("Chat")) navigationBadgeCounts.newChatTickets else 0
         )
     }
-    val safeSelect: (String) -> Unit = { menu -> onMenuSelected(menu) }
+    val safeSelect: (String) -> Unit = { menu ->
+        if (canOpen(menu)) onMenuSelected(menu)
+        else {
+            accessDeniedOpen = true
+            onMenuSelected("Akses Ditolak")
+        }
+    }
 
     LaunchedEffect(Unit) {
         AdminAccessDeniedSignal.events.collect { accessDeniedOpen = true }
