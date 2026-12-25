@@ -727,13 +727,18 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     private fun execute(path: String, method: String, body: String? = null, authenticated: Boolean): okhttp3.Response {
-        // Enforce the APK Admin read-only rule centrally so no screen or repository can bypass it.
-        // Session housekeeping remains available to every role; all business/configuration writes are Super Admin only.
+        // Enforce role access centrally so no screen or repository can bypass it.
+        // Super Admin may perform all actions. Admin Deposit may only decide member deposits.
+        // Other roles remain read-only; session housekeeping is available to every role.
         val isReadOnlyMethod = method.equals("GET", ignoreCase = true) || method.equals("HEAD", ignoreCase = true)
         val isSessionMaintenance = path == "/api/auth/logout" || path.startsWith("/api/admin/push-token/")
         if (authenticated && !isReadOnlyMethod && !isSessionMaintenance) {
-            val currentRole = currentAdmin().role
-            if (!currentRole.equals("Super Admin", ignoreCase = true)) {
+            val identity = currentAdmin()
+            val isSuperAdmin = identity.role.equals("Super Admin", ignoreCase = true)
+            val isDepositDecision = method.equals("POST", ignoreCase = true) &&
+                Regex("^/api/deposits/[A-Za-z0-9_-]{1,128}/decision$").matches(path)
+            val isDepositAdmin = identity.role.equals("Admin Deposit", ignoreCase = true)
+            if (!isSuperAdmin && !(isDepositAdmin && isDepositDecision)) {
                 AdminAccessDeniedSignal.notifyDenied()
                 throw AdminApiException(403, "Anda belum Ada izin")
             }
