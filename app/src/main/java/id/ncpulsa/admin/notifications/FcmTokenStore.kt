@@ -1,34 +1,88 @@
 package id.ncpulsa.admin.notifications
 
 import android.content.Context
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
+import android.util.Base64
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 /**
- * Keeps the current FCM registration token in private app storage for later
- * API registration. This store never transmits or logs the token.
+ * Keeps FCM registration data encrypted with an Android Keystore AES-GCM key.
+ * A failed server-side revoke is retained separately so a later authenticated
+ * session can retry without losing the token when a new token is registered.
  */
 internal object FcmTokenStore {
     private const val PREFS = "ncpulsa_fcm"
-    private const val TOKEN_KEY = "registration_token"
+    private const val TOKEN_KEY = "encrypted_registration_token"
+    private const val PENDING_REVOKE_KEY = "encrypted_pending_revoke_token"
+    private const val KEY_ALIAS = "ncpulsa_admin_fcm_v1"
+    private const val ANDROID_KEY_STORE = "AndroidKeyStore"
+    private const val TRANSFORMATION = "AES/GCM/NoPadding"
+    private const val IV_LENGTH = 12
 
-    fun save(context: Context, token: String) {
-        require(token.length in 100..4096 && !token.any(Char::isWhitespace))
-        context.applicationContext
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .putString(TOKEN_KEY, token)
-            .apply()
+    @Synchronized fun save(context: Context, token: String) {
+        requireValid(token)
+        write(context, TOKEN_KEY, token)
     }
 
-    fun read(context: Context): String? =
-        context.applicationContext
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(TOKEN_KEY, null)
+    @Synchronized fun read(context: Context): String? = readValue(context, TOKEN_KEY)
 
-    fun clear(context: Context) {
-        context.applicationContext
-            .getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit()
-            .remove(TOKEN_KEY)
-            .apply()
+    @Synchronized fun savePendingRevoke(context: Context, token: String) {
+        requireValid(token)
+        write(context, PENDING_REVOKE_KEY, token)
+    }
+
+    @Synchronized fun readPendingRevoke(context: Context): String? = readValue(context, PENDING_REVOKE_KEY)
+
+    @Synchronized fun clearPendingRevoke(context: Context) = remove(context, PENDING_REVOKE_KEY)
+
+    @Synchronized fun clear(context: Context) = remove(context, TOKEN_KEY)
+
+    private fun requireValid(token: String) {
+        require(token.length in 100..4096 && !token.any(Char::isWhitespace))
+    }
+
+    private fun write(context: Context, key: String, value: String) {
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(Cipher.ENCRYPT_MODE, getOrCreateKey())
+        val payload = cipher.iv + cipher.doFinal(value.toByteArray(Charsets.UTF_8))
+        preferences(context).edit().putString(key, Base64.encodeToString(payload, Base64.NO_WRAP)).apply()
+    }
+
+    private fun readValue(context: Context, key: String): String? {
+        val encoded = preferences(context).getString(key, null) ?: return null
+        return try {
+            val payload = Base64.decode(encoded, Base64.NO_WRAP)
+            require(payload.size > IV_LENGTH)
+            val cipher = Cipher.getInstance(TRANSFORMATION)
+            cipher.init(Cipher.DECRYPT_MODE, getOrCreateKey(), GCMParameterSpec(128, payload.copyOfRange(0, IV_LENGTH)))
+            cipher.doFinal(payload.copyOfRange(IV_LENGTH, payload.size)).toString(Charsets.UTF_8).also(::requireValid)
+        } catch (_: Exception) {
+            // Corrupt or invalidated ciphertext must not crash login/logout.
+            remove(context, key)
+            null
+        }
+    }
+
+    private fun remove(context: Context, key: String) { preferences(context).edit().remove(key).apply() }
+
+    private fun preferences(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+
+    private fun getOrCreateKey(): SecretKey {
+        val keyStore = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
+        (keyStore.getKey(KEY_ALIAS, null) as? SecretKey)?.let { return it }
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEY_STORE)
+        generator.init(KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setRandomizedEncryptionRequired(true)
+            .setUserAuthenticationRequired(false)
+            .build())
+        return generator.generateKey()
     }
 }
