@@ -423,7 +423,7 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     fun digiflazzLogs(): JSONObject {
-        val response = execute("/api/provider/digiflazz/logs", "GET", authenticated = true)
+        val response = execute("/api/provider/digiflazz/logs?limit=100", "GET", authenticated = true)
         return response.use { result -> JSONObject(result.body?.string().orEmpty()) }
     }
 
