@@ -727,28 +727,9 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     private fun execute(path: String, method: String, body: String? = null, authenticated: Boolean): okhttp3.Response {
-        // Enforce role access centrally so no screen or repository can bypass it.
-        // Super Admin may perform all actions. Admin Deposit may only decide member deposits.
-        // Other roles remain read-only; session housekeeping is available to every role.
-        val isReadOnlyMethod = method.equals("GET", ignoreCase = true) || method.equals("HEAD", ignoreCase = true)
-        val isSessionMaintenance =
-            (path == "/api/auth/logout" && method.equals("POST", ignoreCase = true)) ||
-                (path == "/api/admin/push-token/" &&
-                    (method.equals("POST", ignoreCase = true) || method.equals("DELETE", ignoreCase = true)))
-        if (authenticated && !isReadOnlyMethod && !isSessionMaintenance) {
-            val identity = currentAdmin()
-            val isSuperAdmin = identity.role.equals("Super Admin", ignoreCase = true)
-            val isDepositDecision = method.equals("POST", ignoreCase = true) &&
-                Regex("^/api/deposits/[A-Za-z0-9_-]{1,128}/decision$").matches(path)
-            val isDepositAdmin = identity.role.equals("Admin Deposit", ignoreCase = true)
-            // Every authenticated admin role may reply to an active livechat.
-            // Ticket status changes and permanent deletion remain restricted.
-            val isChatReply = method.equals("POST", ignoreCase = true) &&
-                Regex("^/api/support/tickets/[A-Za-z0-9_-]{1,128}/reply$").matches(path)
-            if (!isSuperAdmin && !(isDepositAdmin && isDepositDecision) && !isChatReply) {
-                AdminAccessDeniedSignal.notifyDenied()
-                throw AdminApiException(403, "Anda belum Ada izin")
-            }
+        if (authenticated && !AdminRoleAccessPolicy.allows(currentAdmin().role, method, path)) {
+            AdminAccessDeniedSignal.notifyDenied()
+            throw AdminApiException(403, "Anda belum Ada izin")
         }
         val builder = Request.Builder().url(API_BASE + path)
             .header("Accept", "application/json").header("Origin", APP_ORIGIN)
