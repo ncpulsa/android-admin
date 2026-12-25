@@ -459,8 +459,11 @@ private fun ChatConversation(
                 BasicTextField(
                     value = draft,
                     onValueChange = onDraft,
-                    modifier = Modifier.weight(1f).clip(RoundedCornerShape(22.dp)).background(Color.White)
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp, max = 112.dp)
+                        .clip(RoundedCornerShape(22.dp)).background(Color.White)
                         .border(1.dp, Line, RoundedCornerShape(22.dp)).padding(horizontal = 15.dp, vertical = 12.dp),
+                    minLines = 1,
+                    maxLines = 4,
                     textStyle = androidx.compose.ui.text.TextStyle(color = Ink, fontSize = 14.sp),
                     decorationBox = { inner ->
                         Box {
