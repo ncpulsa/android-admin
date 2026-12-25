@@ -30,22 +30,18 @@ internal class AdminAuthRepository(context: Context) {
     suspend fun logout() {
         val token = FcmTokenStore.read(appContext)
         val revoked = withContext(Dispatchers.IO) { api.logout(token) }
-        if (revoked || token.isNullOrBlank()) {
-            FcmTokenStore.clear(appContext)
-            FcmTokenStore.clearPendingRevoke(appContext)
-        } else {
-            // Preserve the token for a retry after the next successful login.
+        if (!revoked && !token.isNullOrBlank()) {
+            // Keep every failed token revocation; FCM tokens can rotate between sessions.
             FcmTokenStore.savePendingRevoke(appContext, token)
-            FcmTokenStore.clear(appContext)
         }
+        FcmTokenStore.clear(appContext)
     }
 
     suspend fun registerCurrentDevice() {
         if (sessionStore.read().isNullOrBlank()) return
         try {
             // Retry any previous server-side revoke before registering the current token.
-            val pendingRevoke = FcmTokenStore.readPendingRevoke(appContext)
-            if (!pendingRevoke.isNullOrBlank()) {
+            FcmTokenStore.readPendingRevokes(appContext).forEach { pendingRevoke ->
                 val revoked = try {
                     withContext(Dispatchers.IO) { api.revokePushToken(pendingRevoke) }
                     true
@@ -54,7 +50,7 @@ internal class AdminAuthRepository(context: Context) {
                 } catch (_: Exception) {
                     false
                 }
-                if (revoked) FcmTokenStore.clearPendingRevoke(appContext)
+                if (revoked) FcmTokenStore.clearPendingRevoke(appContext, pendingRevoke)
             }
             val token = FirebaseMessaging.getInstance().token.await()
             FcmTokenStore.save(appContext, token)
