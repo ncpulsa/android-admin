@@ -49,6 +49,7 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
     var editLevel by remember { mutableStateOf("user") }
     var editStatus by remember { mutableStateOf("active") }
     var statusMenuExpanded by remember { mutableStateOf(false) }
+    var roleMenuExpanded by remember { mutableStateOf(false) }
     var newPassword by remember { mutableStateOf("") }
     var actionLoading by remember { mutableStateOf(false) }
     var isSuperAdmin by remember { mutableStateOf(false) }
@@ -121,7 +122,9 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                     editName = user.name
                     editEmail = user.email
                     editPhone = user.phone
-                    editLevel = user.level.ifBlank { "user" }
+                    editLevel = user.level.ifBlank { "user" }.lowercase(Locale.ROOT)
+                    roleMenuExpanded = false
+                    statusMenuExpanded = false
                     editStatus = user.status.ifBlank { "active" }
                     newPassword = ""
                 }
@@ -166,7 +169,43 @@ internal fun UsersScreen(modifier: Modifier = Modifier) {
                             OutlinedTextField(editName, { editName = it }, label = { Text("Nama") }, singleLine = true)
                             OutlinedTextField(editEmail, { editEmail = it }, label = { Text("Email") }, singleLine = true)
                             OutlinedTextField(editPhone, { editPhone = it }, label = { Text("Nomor HP") }, singleLine = true)
-                            OutlinedTextField(editLevel, { editLevel = it }, label = { Text("Level: user / reseller / agen") }, singleLine = true)
+                            ExposedDropdownMenuBox(
+                                expanded = roleMenuExpanded,
+                                onExpandedChange = { roleMenuExpanded = it }
+                            ) {
+                                OutlinedTextField(
+                                    value = when (editLevel) {
+                                        "reseller" -> "Reseller"
+                                        "agen" -> "Agen"
+                                        else -> "User"
+                                    },
+                                    onValueChange = {},
+                                    readOnly = true,
+                                    label = { Text("Role member") },
+                                    trailingIcon = {
+                                        ExposedDropdownMenuDefaults.TrailingIcon(expanded = roleMenuExpanded)
+                                    },
+                                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                                )
+                                ExposedDropdownMenu(
+                                    expanded = roleMenuExpanded,
+                                    onDismissRequest = { roleMenuExpanded = false }
+                                ) {
+                                    listOf(
+                                        "user" to "User",
+                                        "reseller" to "Reseller",
+                                        "agen" to "Agen"
+                                    ).forEach { (value, label) ->
+                                        DropdownMenuItem(
+                                            text = { Text(label) },
+                                            onClick = {
+                                                editLevel = value
+                                                roleMenuExpanded = false
+                                            }
+                                        )
+                                    }
+                                }
+                            }
                             ExposedDropdownMenuBox(
                                 expanded = statusMenuExpanded,
                                 onExpandedChange = { statusMenuExpanded = it }
