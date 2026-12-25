@@ -71,8 +71,8 @@ fun DashboardDigiflazzCard(
             ) {
                 val centerX = size.width / 2f
                 val curve = Path().apply {
-                    moveTo(centerX - 24.dp.toPx(), 0f)
-                    quadraticTo(centerX, 16.dp.toPx(), centerX + 24.dp.toPx(), 0f)
+                    moveTo(centerX - 14.dp.toPx(), 0f)
+                    quadraticTo(centerX, 16.dp.toPx(), centerX + 14.dp.toPx(), 0f)
                 }
                 drawPath(
                     path = curve,
