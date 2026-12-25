@@ -686,11 +686,14 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
             JSONObject().put("token", token).toString(), true).close()
     }
 
-    fun logout(token: String?) {
-        runCatching { revokePushToken(token) }
+    fun logout(token: String?): Boolean {
+        // Keep revocation outcome separate from session logout: local callers
+        // retain the token in encrypted pending storage when the network fails.
+        val tokenRevoked = runCatching { revokePushToken(token) }.isSuccess
         runCatching { execute("/api/auth/logout", "POST", "{}", true).close() }
         sessionStore.clear()
         AdminApiMemoryCache.clear()
+        return tokenRevoked
     }
 
     private fun cachedJson(path: String, ttlMillis: Long, loader: () -> JSONObject): JSONObject {
