@@ -5,6 +5,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class AdminRoleAccessPolicyTest {
+    @Test fun readRequestsDoNotTriggerRoleLookup() {
+        assertFalse(AdminRoleAccessPolicy.requiresRoleCheck("GET"))
+        assertFalse(AdminRoleAccessPolicy.requiresRoleCheck("HEAD"))
+        assertTrue(AdminRoleAccessPolicy.requiresRoleCheck("POST"))
+        assertTrue(AdminRoleAccessPolicy.requiresRoleCheck("PATCH"))
+        assertTrue(AdminRoleAccessPolicy.requiresRoleCheck("DELETE"))
+    }
+
     @Test fun allRolesCanRead() {
         listOf("Super Admin", "Admin Deposit", "Admin", "Support").forEach { role ->
             assertTrue(AdminRoleAccessPolicy.allows(role, "GET", "/api/users"))
