@@ -727,6 +727,17 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     private fun execute(path: String, method: String, body: String? = null, authenticated: Boolean): okhttp3.Response {
+        // Enforce the APK Admin read-only rule centrally so no screen or repository can bypass it.
+        // Session housekeeping remains available to every role; all business/configuration writes are Super Admin only.
+        val isReadOnlyMethod = method.equals("GET", ignoreCase = true) || method.equals("HEAD", ignoreCase = true)
+        val isSessionMaintenance = path == "/api/auth/logout" || path.startsWith("/api/admin/push-token/")
+        if (authenticated && !isReadOnlyMethod && !isSessionMaintenance) {
+            val currentRole = currentAdmin().role
+            if (!currentRole.equals("Super Admin", ignoreCase = true)) {
+                AdminAccessDeniedSignal.notifyDenied()
+                throw AdminApiException(403, "Anda belum Ada izin")
+            }
+        }
         val builder = Request.Builder().url(API_BASE + path)
             .header("Accept", "application/json").header("Origin", APP_ORIGIN)
             .header("Cache-Control", "no-store")
