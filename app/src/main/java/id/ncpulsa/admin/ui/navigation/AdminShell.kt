@@ -134,13 +134,13 @@ internal fun AdminShell(
         ?: AdminPermissionPolicy.firstAllowedMenu(admin, AdminMenuGroups.all.flatMap { it.items })
         ?: "Akses Ditolak"
     LaunchedEffect(admin, safeMenu, reloadSignal) {
-        val depositCount = runCatching { badgeRepository.depositPendingCount() }.getOrNull()
-        val transactionCount = runCatching { badgeRepository.transactionPendingCount() }.getOrNull()
-        val chatCount = runCatching { badgeRepository.newChatTicketCount() }.getOrNull()
+        val depositCount = if (canOpen("Deposit")) runCatching { badgeRepository.depositPendingCount() }.getOrNull() else 0
+        val transactionCount = if (canOpen("Transaksi")) runCatching { badgeRepository.transactionPendingCount() }.getOrNull() else 0
+        val chatCount = if (canOpen("Chat")) runCatching { badgeRepository.newChatTicketCount() }.getOrNull() else 0
         navigationBadgeCounts = navigationBadgeCounts.copy(
-            depositPending = depositCount ?: navigationBadgeCounts.depositPending,
-            transactionPending = transactionCount ?: navigationBadgeCounts.transactionPending,
-            newChatTickets = chatCount ?: navigationBadgeCounts.newChatTickets
+            depositPending = depositCount ?: if (canOpen("Deposit")) navigationBadgeCounts.depositPending else 0,
+            transactionPending = transactionCount ?: if (canOpen("Transaksi")) navigationBadgeCounts.transactionPending else 0,
+            newChatTickets = chatCount ?: if (canOpen("Chat")) navigationBadgeCounts.newChatTickets else 0
         )
     }
     val safeSelect: (String) -> Unit = { menu ->
