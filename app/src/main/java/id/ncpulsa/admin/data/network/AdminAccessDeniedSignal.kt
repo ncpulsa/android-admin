@@ -1,14 +1,16 @@
 package id.ncpulsa.admin.data.network
 
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.receiveAsFlow
 
 /** Thread-safe one-shot signal used to display the NcPulsa access-denied dialog. */
 internal object AdminAccessDeniedSignal {
-    private val mutableEvents = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val events = mutableEvents.asSharedFlow()
+    // Queue events until AdminShell starts collecting; SharedFlow without replay
+    // can drop an event emitted before its first subscriber is active.
+    private val eventChannel = Channel<Unit>(Channel.UNLIMITED)
+    val events = eventChannel.receiveAsFlow()
 
     fun notifyDenied() {
-        mutableEvents.tryEmit(Unit)
+        eventChannel.trySend(Unit)
     }
 }
