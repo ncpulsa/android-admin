@@ -239,7 +239,7 @@ internal fun ChatScreen(modifier: Modifier = Modifier, onBackToDashboard: () -> 
             }
         )
     }
-    if (showDeleteConfirmation && selected?.status == "closed" && isSuperAdmin) {
+    if (showDeleteConfirmation && selected?.status == "closed") {
         AlertDialog(
             onDismissRequest = { if (!chatActionLoading) showDeleteConfirmation = false },
             title = { Text("Hapus percakapan permanen?") },
@@ -418,7 +418,7 @@ private fun ChatConversation(
                     }
                 }
             }
-        } else if (isSuperAdmin) {
+        } else {
             Row(
                 Modifier.fillMaxWidth().background(Color.White).padding(horizontal = 14.dp, vertical = 5.dp),
                 horizontalArrangement = Arrangement.End
