@@ -475,7 +475,7 @@ private fun AdminScreenContent(
             onNotifications = onNotifications,
             modifier = modifier
         )
-        "Profil" -> AdminProfileScreen(admin = admin, onLogout = onLogout, modifier = modifier)
+        "Profil" -> ProfessionalAdminProfileScreen(admin = admin, onLogout = onLogout, modifier = modifier)
         "Pengaturan" -> AdminSettingsHubScreen(menuItems = menuItems, onNavigate = onNavigate, modifier = modifier)
         "Pengguna" -> UsersScreen(modifier = modifier)
         "Verifikasi Identitas" -> VerificationScreen(modifier = modifier)
