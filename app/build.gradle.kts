@@ -5,6 +5,14 @@ plugins {
     id("com.google.gms.google-services")
 }
 
+val releaseSigningValues = listOf(
+    "NCPULSA_ADMIN_KEYSTORE_PATH",
+    "NCPULSA_ADMIN_STORE_PASSWORD",
+    "NCPULSA_ADMIN_KEY_ALIAS",
+    "NCPULSA_ADMIN_KEY_PASSWORD"
+).map { providers.environmentVariable(it).orNull }
+val releaseSigningConfigured = releaseSigningValues.all { !it.isNullOrBlank() }
+
 android {
     namespace = "id.ncpulsa.admin"
     compileSdk = 35
@@ -24,16 +32,16 @@ android {
     }
 
     // Release signing material is injected only by the protected GitHub Actions
-    // workflow. Never commit the keystore or passwords to the repository.
+    // workflow. Debug/test tasks must not require release secrets at configuration time.
     signingConfigs {
         create("release") {
-            storeFile = file(
-                providers.environmentVariable("NCPULSA_ADMIN_KEYSTORE_PATH").get()
-            )
-            storeType = "PKCS12"
-            storePassword = providers.environmentVariable("NCPULSA_ADMIN_STORE_PASSWORD").get()
-            keyAlias = providers.environmentVariable("NCPULSA_ADMIN_KEY_ALIAS").get()
-            keyPassword = providers.environmentVariable("NCPULSA_ADMIN_KEY_PASSWORD").get()
+            if (releaseSigningConfigured) {
+                storeFile = file(releaseSigningValues[0]!!)
+                storeType = "PKCS12"
+                storePassword = releaseSigningValues[1]!!
+                keyAlias = releaseSigningValues[2]!!
+                keyPassword = releaseSigningValues[3]!!
+            }
         }
     }
 
@@ -48,7 +56,9 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseSigningConfigured) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
@@ -57,6 +67,22 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     kotlinOptions { jvmTarget = "17" }
+}
+
+// Fail release packaging explicitly if the protected signing secrets are absent.
+// Unit tests and debug compilation remain independent of these release-only secrets.
+val validateReleaseSigning by tasks.registering {
+    doLast {
+        check(releaseSigningConfigured) {
+            "Release signing secrets are required: NCPULSA_ADMIN_KEYSTORE_PATH, " +
+                "NCPULSA_ADMIN_STORE_PASSWORD, NCPULSA_ADMIN_KEY_ALIAS, and NCPULSA_ADMIN_KEY_PASSWORD."
+        }
+    }
+}
+tasks.configureEach {
+    if (name == "assembleRelease" || name == "bundleRelease") {
+        dependsOn(validateReleaseSigning)
+    }
 }
 
 dependencies {

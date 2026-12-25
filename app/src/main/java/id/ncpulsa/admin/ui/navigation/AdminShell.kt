@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ncpulsa.admin.data.network.AdminIdentity
+import id.ncpulsa.admin.data.network.AdminAccessDeniedSignal
 import id.ncpulsa.admin.data.navigation.AdminNavigationBadgeRepository
 import id.ncpulsa.admin.data.navigation.AdminNavigationBadgeCounts
 import id.ncpulsa.admin.data.provider.AdminProviderRepository
@@ -73,6 +74,7 @@ internal fun AdminShell(
     onLogout: () -> Unit
 ) {
     var loginLogsOpen by remember { mutableStateOf(false) }
+    var accessDeniedOpen by remember { mutableStateOf(false) }
     var reloadSignal by remember { mutableIntStateOf(0) }
     var exitConfirmationOpen by remember { mutableStateOf(false) }
     var logoutConfirmationOpen by remember { mutableStateOf(false) }
@@ -112,21 +114,13 @@ internal fun AdminShell(
         onLogout()
     }
     val activity = context as? Activity
-    val canOpen: (String) -> Boolean = { menu -> AdminPermissionPolicy.canOpen(admin, menu) }
-    val visibleGroups = remember(admin) {
-        AdminMenuGroups.all.mapNotNull { group ->
-            val allowed = group.items.filter { AdminPermissionPolicy.canOpen(admin, it) }
-            if (allowed.isEmpty()) null else group.copy(items = allowed)
-        }
-    }
+    // Navigation is intentionally role-independent: every admin sees the same menu structure.
+    // Data visibility remains controlled by the existing API permission checks.
+    val canOpen: (String) -> Boolean = { true }
+    val visibleGroups = AdminMenuGroups.all
     val settingsItems = visibleGroups.firstOrNull { it.title == "Pengaturan" }?.items.orEmpty()
     val canOpenSettingsHub = settingsItems.isNotEmpty()
-    val safeMenu = when {
-        activeMenu == "Profil" -> "Profil"
-        activeMenu == "Pengaturan" && canOpenSettingsHub -> "Pengaturan"
-        canOpen(activeMenu) -> activeMenu
-        else -> AdminPermissionPolicy.firstAllowedMenu(admin, AdminMenuGroups.all.flatMap { it.items }) ?: "Akses Ditolak"
-    }
+    val safeMenu = activeMenu.ifBlank { "Ringkasan" }
     LaunchedEffect(admin, safeMenu, reloadSignal) {
         val depositCount = runCatching { badgeRepository.depositPendingCount() }.getOrNull()
         val transactionCount = runCatching { badgeRepository.transactionPendingCount() }.getOrNull()
@@ -137,12 +131,10 @@ internal fun AdminShell(
             newChatTickets = chatCount ?: navigationBadgeCounts.newChatTickets
         )
     }
-    val safeSelect: (String) -> Unit = { menu ->
-        when {
-            menu == "Profil" -> onMenuSelected(menu)
-            menu == "Pengaturan" && canOpenSettingsHub -> onMenuSelected(menu)
-            canOpen(menu) -> onMenuSelected(menu)
-        }
+    val safeSelect: (String) -> Unit = { menu -> onMenuSelected(menu) }
+
+    LaunchedEffect(Unit) {
+        AdminAccessDeniedSignal.events.collect { accessDeniedOpen = true }
     }
 
     BackHandler {
@@ -317,6 +309,16 @@ internal fun AdminShell(
 
     if (loginLogsOpen) {
         AdminLoginLogDialog(onDismiss = { loginLogsOpen = false })
+    }
+    if (accessDeniedOpen) {
+        AlertDialog(
+            onDismissRequest = { accessDeniedOpen = false },
+            title = { Text("Akses Ditolak") },
+            text = { Text("Anda belum Ada izin") },
+            confirmButton = {
+                TextButton(onClick = { accessDeniedOpen = false }) { Text("Mengerti") }
+            }
+        )
     }
     if (logoutConfirmationOpen) {
         AlertDialog(

@@ -333,7 +333,7 @@ private fun UserCard(user: AdminUserData, isSuperAdmin: Boolean, onAction: (Stri
                 OutlinedButton(onClick = { onAction("edit") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Edit", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 OutlinedButton(onClick = { onAction("password") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Reset sandi", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
             }
-            if (isSuperAdmin) {
+            run {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     OutlinedButton(onClick = { onAction("unlock_pin") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Buka PIN", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                     OutlinedButton(onClick = { onAction("reset_pin") }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) { Text("Reset PIN", maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }

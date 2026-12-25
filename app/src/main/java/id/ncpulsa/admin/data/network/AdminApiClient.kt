@@ -727,6 +727,10 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     private fun execute(path: String, method: String, body: String? = null, authenticated: Boolean): okhttp3.Response {
+        if (authenticated && !AdminRoleAccessPolicy.allows(currentAdmin().role, method, path)) {
+            AdminAccessDeniedSignal.notifyDenied()
+            throw AdminApiException(403, "Anda belum Ada izin")
+        }
         val builder = Request.Builder().url(API_BASE + path)
             .header("Accept", "application/json").header("Origin", APP_ORIGIN)
             .header("Cache-Control", "no-store")
