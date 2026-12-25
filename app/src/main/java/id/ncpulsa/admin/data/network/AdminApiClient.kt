@@ -727,7 +727,9 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
     }
 
     private fun execute(path: String, method: String, body: String? = null, authenticated: Boolean): okhttp3.Response {
-        if (authenticated && !AdminRoleAccessPolicy.allows(currentAdmin().role, method, path)) {
+        if (authenticated && AdminRoleAccessPolicy.requiresRoleCheck(method) &&
+            !AdminRoleAccessPolicy.allows(currentAdmin().role, method, path)
+        ) {
             AdminAccessDeniedSignal.notifyDenied()
             throw AdminApiException(403, "Anda belum Ada izin")
         }
