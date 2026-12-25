@@ -253,9 +253,6 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(log.reference, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
                             Text("HTTP ${log.httpStatus} • ${log.createdAt} • ${log.durationMs} ms", color = Muted, fontSize = 9.sp)
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                                TextButton(onClick = { selectedDepositDetail = log }) { Text("Detail • Salin rekening & nominal") }
-                            }
                             if (log.depositStatus.isNotBlank()) {
                                 val statusLabel = when (log.depositStatus) {
                                     "pending" -> "Menunggu verifikasi pembayaran"
@@ -279,6 +276,13 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                                 }
                             } else {
                                 Text("Status tiket belum tercatat (riwayat lama).", color = Muted, fontSize = 10.sp)
+                            }
+                            OutlinedButton(
+                                onClick = { selectedDepositDetail = log },
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp),
+                                shape = RoundedCornerShape(10.dp)
+                            ) {
+                                Text("Detail")
                             }
                         }
                     }
