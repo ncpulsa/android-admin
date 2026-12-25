@@ -5,9 +5,16 @@ package id.ncpulsa.admin.data.network
  * Server authorization remains authoritative; this prevents accidental UI/API writes.
  */
 internal object AdminRoleAccessPolicy {
+    /**
+     * Read requests must never resolve the current role through the API client:
+     * currentAdmin() itself performs an authenticated GET /api/auth/me.
+     */
+    fun requiresRoleCheck(method: String): Boolean =
+        method.uppercase() != "GET" && method.uppercase() != "HEAD"
+
     fun allows(role: String, method: String, path: String): Boolean {
         val normalizedMethod = method.uppercase()
-        if (normalizedMethod == "GET" || normalizedMethod == "HEAD") return true
+        if (!requiresRoleCheck(normalizedMethod)) return true
 
         val sessionMaintenance =
             (path == "/api/auth/logout" && normalizedMethod == "POST") ||
