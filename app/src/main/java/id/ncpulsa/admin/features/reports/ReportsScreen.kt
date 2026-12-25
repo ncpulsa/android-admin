@@ -202,11 +202,20 @@ private fun ReportDatePickerDialog(
     onConfirm: (String) -> Unit
 ) {
     val initialMillis = remember(initialValue) {
-        dateToUtcMillis(initialValue) ?: todayUtcMillis()
+        // The all-history bounds are sentinels, not dates to show in the picker.
+        // In particular, 9999-12-31 is outside DatePickerState's supported year range.
+        val pickerDate = if (initialValue == "1970-01-01" || initialValue == "9999-12-31") {
+            todayUtcMillis()
+        } else {
+            dateToUtcMillis(initialValue) ?: todayUtcMillis()
+        }
+        val minDate = dateToUtcMillis("2016-01-01") ?: 0L
+        val maxDate = dateToUtcMillis("2100-12-31") ?: Long.MAX_VALUE
+        pickerDate.coerceIn(minDate, maxDate)
     }
     val state = rememberDatePickerState(
         initialSelectedDateMillis = initialMillis,
-        yearRange = 1970..2100
+        yearRange = 2016..2100
     )
     DatePickerDialog(
         onDismissRequest = onDismiss,
