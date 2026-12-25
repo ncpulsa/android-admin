@@ -101,9 +101,15 @@ internal class AdminProviderRepository(context: Context) {
             val row = arr.optJSONObject(i) ?: return@mapNotNull null
             val requestRef = row.optString("request_ref")
             if (requestRef.startsWith("deposit-reservation:")) return@mapNotNull null
+            val responseBody = runCatching { JSONObject(row.optString("response_body")) }.getOrNull()
+            val ticketData = responseBody?.optJSONObject("data") ?: responseBody
+            val rawAmount = ticketData?.opt("amount")?.toString().orEmpty().takeIf { it != "null" }.orEmpty()
             ProviderLog(row.optString("id"), row.optString("mode"), requestRef.substringAfterLast(':'),
                 row.optInt("http_status"), row.optLong("duration_ms"), row.optString("created_at"), "",
-                row.optString("deposit_status"), row.optString("deposit_resolved_at"), row.optString("deposit_failure_stage"))
+                row.optString("deposit_status"), row.optString("deposit_resolved_at"), row.optString("deposit_failure_stage"),
+                ticketData?.optString("account_no").orEmpty(), rawAmount,
+                ticketData?.optString("bank").orEmpty(), ticketData?.optString("payment_method").orEmpty(),
+                ticketData?.optString("notes").orEmpty())
         } }?.take(50).orEmpty()
     }
 
