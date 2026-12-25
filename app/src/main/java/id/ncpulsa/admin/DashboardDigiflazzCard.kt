@@ -4,7 +4,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -26,9 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -62,24 +58,6 @@ fun DashboardDigiflazzCard(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(modifier = Modifier.fillMaxWidth()) {
-            Canvas(
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .offset(y = 14.dp)
-                    .fillMaxWidth()
-                    .height(20.dp)
-            ) {
-                val centerX = size.width / 2f
-                val curve = Path().apply {
-                    moveTo(centerX - 14.dp.toPx(), 0f)
-                    quadraticTo(centerX, 16.dp.toPx(), centerX + 14.dp.toPx(), 0f)
-                }
-                drawPath(
-                    path = curve,
-                    color = Color(0xFF17A2B8),
-                    style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round)
-                )
-            }
             Card(
             modifier = Modifier
                 .fillMaxWidth()
