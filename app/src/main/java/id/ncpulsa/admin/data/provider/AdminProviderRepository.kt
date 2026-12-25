@@ -110,7 +110,7 @@ internal class AdminProviderRepository(context: Context) {
                 ticketData?.optString("account_no").orEmpty(), rawAmount,
                 ticketData?.optString("bank").orEmpty(), ticketData?.optString("payment_method").orEmpty(),
                 ticketData?.optString("notes").orEmpty())
-        } }?.take(50).orEmpty()
+        } }?.take(100).orEmpty()
     }
 
     private fun parseCatalogLogs(json: JSONObject): List<ProviderLog> {
