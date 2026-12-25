@@ -46,6 +46,7 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
     var error by remember { mutableStateOf<String?>(null) }
     var message by remember { mutableStateOf<String?>(null) }
     var statusAction by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var selectedDepositDetail by remember { mutableStateOf<id.ncpulsa.admin.data.provider.ProviderLog?>(null) }
     fun load() { scope.launch {
         loading = true
         runCatching { repo.digiflazzSnapshot() }.onSuccess { snapshot = it }
@@ -59,6 +60,38 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
     }
     val methods = if (type == "individual") listOf("Flip", "ShopeePay") else listOf("BCA", "MANDIRI", "BRI", "BNI")
     Column(modifier.fillMaxSize().padding(16.dp)) {
+        selectedDepositDetail?.let { detail ->
+            AlertDialog(
+                onDismissRequest = { selectedDepositDetail = null },
+                title = { Text("Detail tiket ${detail.reference}") },
+                text = {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        DepositInfo("Metode pembayaran", detail.depositPaymentMethod.ifBlank { "-" })
+                        DepositInfo("Bank tujuan", detail.depositBank.ifBlank { "-" })
+                        Text("Nomor rekening / VA", color = Muted, fontSize = 10.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(detail.depositAccountNo.ifBlank { "Data rekening tidak tersedia" }, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold)
+                            OutlinedButton(enabled = detail.depositAccountNo.isNotBlank(), onClick = {
+                                copyDepositValue(context, "Nomor rekening", detail.depositAccountNo)
+                            }) { Text("Salin") }
+                        }
+                        Text("Nominal transfer", color = Muted, fontSize = 10.sp)
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val amountLabel = detail.depositAmount.toLongOrNull()?.let {
+                                "Rp " + String.format(java.util.Locale("id", "ID"), "%,d", it).replace(',', '.')
+                            } ?: detail.depositAmount.ifBlank { "Data nominal tidak tersedia" }
+                            Text(amountLabel, Modifier.weight(1f), color = Ink, fontWeight = FontWeight.SemiBold)
+                            OutlinedButton(enabled = detail.depositAmount.isNotBlank(), onClick = {
+                                copyDepositValue(context, "Nominal transfer", detail.depositAmount)
+                            }) { Text("Salin") }
+                        }
+                        DepositInfo("Catatan transfer", detail.depositNotes.ifBlank { "-" })
+                        Text("Detail ini tetap dapat dibuka dari riwayat kapan saja.", color = Muted, fontSize = 10.sp)
+                    }
+                },
+                confirmButton = { TextButton(onClick = { selectedDepositDetail = null }) { Text("Tutup") } }
+            )
+        }
         statusAction?.let { (refId, newStatus) ->
             AlertDialog(
                 onDismissRequest = { statusAction = null },
@@ -220,6 +253,9 @@ internal fun DigiflazzDepositScreen(modifier: Modifier = Modifier) {
                         Column(Modifier.fillMaxWidth().padding(10.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                             Text(log.reference, color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
                             Text("HTTP ${log.httpStatus} • ${log.createdAt} • ${log.durationMs} ms", color = Muted, fontSize = 9.sp)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                                TextButton(onClick = { selectedDepositDetail = log }) { Text("Detail • Salin rekening & nominal") }
+                            }
                             if (log.depositStatus.isNotBlank()) {
                                 val statusLabel = when (log.depositStatus) {
                                     "pending" -> "Menunggu verifikasi pembayaran"
@@ -259,4 +295,11 @@ private fun DepositInfo(label: String, value: String) {
         Text(label, color = Muted, fontSize = 10.sp)
         Text(value, color = Ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
+}
+
+
+private fun copyDepositValue(context: android.content.Context, label: String, value: String) {
+    val clipboard = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+    clipboard.setPrimaryClip(android.content.ClipData.newPlainText(label, value))
+    android.widget.Toast.makeText(context, "$"+"label disalin", android.widget.Toast.LENGTH_SHORT).show()
 }
