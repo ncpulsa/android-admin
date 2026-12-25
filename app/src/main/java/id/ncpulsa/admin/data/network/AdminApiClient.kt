@@ -738,7 +738,11 @@ internal class AdminApiClient(private val sessionStore: AdminSessionStore) {
             val isDepositDecision = method.equals("POST", ignoreCase = true) &&
                 Regex("^/api/deposits/[A-Za-z0-9_-]{1,128}/decision$").matches(path)
             val isDepositAdmin = identity.role.equals("Admin Deposit", ignoreCase = true)
-            if (!isSuperAdmin && !(isDepositAdmin && isDepositDecision)) {
+            // Every authenticated admin role may reply to an active livechat.
+            // Ticket status changes and permanent deletion remain restricted.
+            val isChatReply = method.equals("POST", ignoreCase = true) &&
+                Regex("^/api/support/tickets/[A-Za-z0-9_-]{1,128}/reply$").matches(path)
+            if (!isSuperAdmin && !(isDepositAdmin && isDepositDecision) && !isChatReply) {
                 AdminAccessDeniedSignal.notifyDenied()
                 throw AdminApiException(403, "Anda belum Ada izin")
             }
