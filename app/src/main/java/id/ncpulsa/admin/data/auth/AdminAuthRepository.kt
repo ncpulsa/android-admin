@@ -46,9 +46,14 @@ internal class AdminAuthRepository(context: Context) {
             // Retry any previous server-side revoke before registering the current token.
             val pendingRevoke = FcmTokenStore.readPendingRevoke(appContext)
             if (!pendingRevoke.isNullOrBlank()) {
-                val revoked = runCatching {
+                val revoked = try {
                     withContext(Dispatchers.IO) { api.revokePushToken(pendingRevoke) }
-                }.isSuccess
+                    true
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    false
+                }
                 if (revoked) FcmTokenStore.clearPendingRevoke(appContext)
             }
             val token = FirebaseMessaging.getInstance().token.await()
